@@ -32,7 +32,19 @@ const schema = z.object({
   message: 'must be the https:// address of the live site, because emails link to it',
 });
 
-const parsed = schema.safeParse(process.env);
+// Render sets RENDER=true on every service. A local .env pasted there would run
+// the live site in development mode, so correct the two unsafe values.
+export function withHostDefaults(vars) {
+  if (vars.RENDER !== 'true') return vars;
+  return {
+    ...vars,
+    NODE_ENV: 'production',
+    // 0 is never right there: visitors always arrive through Render's proxies.
+    TRUST_PROXY: Number(vars.TRUST_PROXY) > 0 ? vars.TRUST_PROXY : '1',
+  };
+}
+
+const parsed = schema.safeParse(withHostDefaults(process.env));
 
 // Fail at startup with a clear message instead of failing later on a request.
 if (!parsed.success) {
@@ -45,3 +57,7 @@ if (!parsed.success) {
 
 export const env = parsed.data;
 export const isProduction = env.NODE_ENV === 'production';
+
+// The seed script's accounts have a password that is public on GitHub, so they
+// must never work on a live site. Nobody real can own an example.com address.
+export const isSampleAccount = (email, production = isProduction) => production && email.endsWith('@example.com');

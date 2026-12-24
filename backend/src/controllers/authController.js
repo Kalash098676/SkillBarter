@@ -1,4 +1,5 @@
 import bcrypt from 'bcrypt';
+import { isSampleAccount } from '../config/env.js';
 import { User } from '../models/index.js';
 import { sendLink, useLink } from '../services/emailLinks.js';
 import { canSendMail } from '../services/mailer.js';
@@ -19,6 +20,9 @@ const inBackground = (promise) => {
 
 export async function register(req, res) {
   const { name, email, city, password } = req.body;
+  if (isSampleAccount(email)) {
+    throw new AppError(400, 'Use your real email', { email: 'Use your real email' });
+  }
   const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
 
   let user;
@@ -50,7 +54,7 @@ export async function login(req, res) {
   const user = await User.findOne({ email }).select('+passwordHash').populate(skillFields);
 
   const passwordOk = await bcrypt.compare(password, user?.passwordHash ?? dummyHash);
-  if (!user || !passwordOk) throw new AppError(401, 'Email or password is incorrect');
+  if (!user || !passwordOk || isSampleAccount(email)) throw new AppError(401, 'Email or password is incorrect');
   if (user.isBlocked) throw new AppError(403, 'This account has been blocked');
 
   setAuthCookie(res, user);

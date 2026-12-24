@@ -1,3 +1,4 @@
+import { isSampleAccount } from '../config/env.js';
 import { User } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
 import { COOKIE_NAME, clearAuthCookie, readToken } from '../utils/token.js';
@@ -10,7 +11,7 @@ export async function requireAuth(req, res, next) {
 
   const user = await User.findById(token.userId);
   // A different version means the password was reset after this login.
-  if (!user || user.tokenVersion !== token.version) {
+  if (!user || user.tokenVersion !== token.version || isSampleAccount(user.email)) {
     clearAuthCookie(res);
     throw new AppError(401, 'Please log in to continue');
   }

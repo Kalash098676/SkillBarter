@@ -42,10 +42,15 @@ export function createApp() {
     next();
   });
 
-  // `ip` is the caller's own address. Use it to check TRUST_PROXY after deploying.
+  // To check TRUST_PROXY after deploying: `ip` must be the caller's own address.
+  // `proxies` is how many addresses the proxies in front reported.
   app.get('/api/health', (req, res) => {
     const dbReady = mongoose.connection.readyState === 1;
-    res.status(dbReady ? 200 : 503).json({ ok: dbReady, ip: req.ip });
+    res.status(dbReady ? 200 : 503).json({
+      ok: dbReady,
+      ip: req.ip,
+      proxies: (req.get('x-forwarded-for') ?? '').split(',').filter(Boolean).length,
+    });
   });
 
   app.use('/api/auth', createAuthRoutes());
