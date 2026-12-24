@@ -5,6 +5,7 @@ import helmet from 'helmet';
 import mongoose from 'mongoose';
 import { env, isProduction } from './config/env.js';
 import { errorHandler, notFound } from './middleware/error.js';
+import { sendsRealMail } from './services/mailer.js';
 import adminRoutes from './routes/adminRoutes.js';
 import { createAuthRoutes } from './routes/authRoutes.js';
 import matchRoutes from './routes/matchRoutes.js';
@@ -48,6 +49,7 @@ export function createApp() {
     const dbReady = mongoose.connection.readyState === 1;
     res.status(dbReady ? 200 : 503).json({
       ok: dbReady,
+      email: sendsRealMail,
       ip: req.ip,
       proxies: (req.get('x-forwarded-for') ?? '').split(',').filter(Boolean).length,
     });

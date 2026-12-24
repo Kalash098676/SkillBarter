@@ -1,7 +1,7 @@
 import cron from 'node-cron';
 import { env } from '../config/env.js';
 import { Session } from '../models/index.js';
-import { sendMail } from './mailer.js';
+import { sendMail, sendsRealMail } from './mailer.js';
 
 const HOUR = 60 * 60 * 1000;
 
@@ -64,7 +64,7 @@ export async function sendDueReminders({ send = sendMail, now = new Date() } = {
 }
 
 export function startReminders() {
-  if (!env.SMTP_HOST) console.log('SMTP is not set up, so no real emails are sent.');
+  console.log(sendsRealMail ? 'Email is on.' : 'Email is not set up, so no real emails are sent.');
   return cron.schedule(
     '* * * * *', // every minute
     () => sendDueReminders().catch((err) => console.error('Reminder job failed:', err)),

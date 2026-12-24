@@ -18,7 +18,9 @@ const schema = z.object({
   // Used for links in emails.
   APP_URL: z.string().regex(/^https?:\/\//, 'must start with http:// or https://').default('http://localhost:5173')
     .transform((url) => url.replace(/\/$/, '')),
-  // Email is optional: without SMTP_HOST, reminders are printed in the terminal.
+  // Email is optional. Without a Brevo key or SMTP_HOST, emails are printed in
+  // the terminal. The Brevo key wins if both are set.
+  BREVO_API_KEY: z.string().trim().default(''),
   SMTP_HOST: z.string().default(''),
   SMTP_PORT: z.coerce.number().int().default(587),
   SMTP_USER: z.string().default(''),
@@ -27,7 +29,10 @@ const schema = z.object({
 }).refine((e) => !e.SMTP_HOST || (e.SMTP_USER && e.SMTP_PASS && e.MAIL_FROM), {
   path: ['SMTP_HOST'],
   message: 'also needs SMTP_USER, SMTP_PASS and MAIL_FROM',
-}).refine((e) => !(e.NODE_ENV === 'production' && e.SMTP_HOST) || e.APP_URL.startsWith('https://'), {
+}).refine((e) => !e.BREVO_API_KEY || e.MAIL_FROM.includes('@'), {
+  path: ['BREVO_API_KEY'],
+  message: 'also needs MAIL_FROM, the sender address you verified in Brevo',
+}).refine((e) => !(e.NODE_ENV === 'production' && (e.SMTP_HOST || e.BREVO_API_KEY)) || e.APP_URL.startsWith('https://'), {
   path: ['APP_URL'],
   message: 'must be the https:// address of the live site, because emails link to it',
 });

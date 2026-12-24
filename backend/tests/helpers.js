@@ -7,7 +7,8 @@ process.env.NODE_ENV = 'test';
 process.env.JWT_SECRET = 'test-secret-test-secret-test-secret-1234';
 process.env.JWT_EXPIRES_DAYS = '7';
 process.env.TRUST_PROXY = '0';
-process.env.SMTP_HOST = ''; // tests never send real email
+process.env.SMTP_HOST = '';
+process.env.BREVO_API_KEY = ''; // tests never send real email
 process.env.MONGODB_URI = 'mongodb://127.0.0.1:1/unused';
 
 export const createReplSet = () =>

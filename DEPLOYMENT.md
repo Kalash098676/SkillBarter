@@ -9,17 +9,18 @@ In production one Node server sends both the API and the website, so you need:
 
 ## Before you start: free or paid hosting?
 
-Render's **free** web services cannot send any email:
+Render's **free** web services have two limits that affect emails:
 
 - they block outbound SMTP (ports 25, 465 and 587)
 - they stop after 15 minutes without visitors, and the reminder job stops with them
 
-On the free plan, leave all `SMTP_` settings empty. The app then lets new members in
+On the free plan, leave all `SMTP_` settings empty and use Brevo instead (see "real emails
+on Render's free plan" in step 4). Without either, the app lets new members in
 without confirming their email, and "Forgot password" says it is not available. If you fill
-them in, nobody can confirm an account, because the emails never leave. Pages also need
+in SMTP there, nobody can confirm an account, because the emails never leave. Pages also need
 about a minute to open after a quiet period.
 
-For real members use any paid instance. Ports 465 and 587 work there.
+On a paid instance the server never sleeps and SMTP works on ports 465 and 587.
 
 ## 1. Put the code on GitHub
 
@@ -86,6 +87,22 @@ Render does this for you.
 - Render: Root Directory `backend`, Build Command `npm ci --omit=dev`, Start Command
   `npm start`. Set `APP_URL` to the Vercel address.
 - Do step 5 with the Vercel address, because Vercel is one more proxy.
+
+### Optional: real emails on Render's free plan
+
+SMTP is blocked there, but Brevo's HTTPS API works.
+
+1. Create a free account on brevo.com (300 emails a day). Verify your sender address
+   under **Senders**, and create a key under **SMTP & API > API keys**.
+2. On Render set `BREVO_API_KEY`, `MAIL_FROM` (the verified sender) and `APP_URL`, then
+   deploy the latest commit. `/api/health` must show `"email":true`.
+3. If the logs say "IP not authorized", turn off blocking of unknown IP addresses for API
+   keys in Brevo's security settings. Render's outgoing addresses can change.
+4. Keep the server awake, or reminders stop with it after 15 minutes: let cron-job.org
+   open `https://your-app.onrender.com/api/health` every 10 minutes. One service that
+   never sleeps uses up to 744 of the 750 free hours a month, so run only one.
+
+From then on, new members must confirm their email address.
 
 ## 5. Check TRUST_PROXY (important)
 
