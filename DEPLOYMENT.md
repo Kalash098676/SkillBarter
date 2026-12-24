@@ -78,6 +78,15 @@ Environment variables (never put these in the code):
 `PORT` is set by the host. The site must use HTTPS, or the login cookie is not saved.
 Render does this for you.
 
+### Optional: website on Vercel, API on Render
+
+- Vercel: Root Directory `frontend`, framework Vite, no environment variables.
+  `frontend/vercel.json` forwards `/api` to Render, so the login cookie stays on one
+  address. If the Render address changes, change it in that file.
+- Render: Root Directory `backend`, Build Command `npm ci --omit=dev`, Start Command
+  `npm start`. Set `APP_URL` to the Vercel address.
+- Do step 5 with the Vercel address, because Vercel is one more proxy.
+
 ## 5. Check TRUST_PROXY (important)
 
 Open `https://your-app.onrender.com/api/health`. `ip` must be **your own** public IP
