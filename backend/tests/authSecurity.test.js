@@ -30,6 +30,33 @@ test('login is rate limited after 10 failures', async () => {
   assert.equal((await post('/api/auth/login', bad)).status, 429);
 });
 
+test('changing the IP address does not avoid the limit for one account', async () => {
+  const { createApp } = await import('../src/app.js');
+  const app = createApp();
+  app.set('trust proxy', 1); // so each request below can claim its own address
+  const server = app.listen(0);
+  await new Promise((resolve) => server.once('listening', resolve));
+  let n = 0;
+  const login = async (email, password) => {
+    const res = await fetch(`http://localhost:${server.address().port}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': `203.0.113.${++n}` },
+      body: JSON.stringify({ email, password }),
+    });
+    return res.status;
+  };
+  try {
+    await post('/api/auth/register', asha);
+    for (let i = 0; i < 25; i++) assert.equal(await login(asha.email, asha.password), 200); // successes do not count
+    for (let i = 0; i < 20; i++) assert.equal(await login(asha.email, 'wrong-password'), 401);
+    assert.equal(await login(asha.email.toUpperCase(), 'wrong-password'), 429);
+    assert.equal(await login('someone@else.test', 'wrong-password'), 401); // others are not affected
+  } finally {
+    server.closeAllConnections();
+    server.close();
+  }
+});
+
 test('public and JSON views of a user hide private fields', async () => {
   await post('/api/auth/register', asha);
   const user = await ctx.User.findOne().select('+passwordHash');

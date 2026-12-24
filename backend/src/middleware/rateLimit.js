@@ -16,6 +16,17 @@ const limiter = (options) =>
 export const createLoginLimiter = () =>
   limiter({ windowMs: 15 * MINUTE, limit: 10, skipSuccessfulRequests: true });
 
+// 20 failed logins per account every 15 minutes, from all addresses together.
+// This still holds when somebody fakes or keeps changing their IP address.
+// Use after validateBody, so "A@x.com" and "a@x.com" count as one account.
+export const createAccountLimiter = () =>
+  limiter({
+    windowMs: 15 * MINUTE,
+    limit: 20,
+    skipSuccessfulRequests: true,
+    keyGenerator: (req) => req.body.email,
+  });
+
 export const createRegisterLimiter = () => limiter({ windowMs: 60 * MINUTE, limit: 20 });
 
 export const createEmailLimiter = () => limiter({ windowMs: 15 * MINUTE, limit: 15 });

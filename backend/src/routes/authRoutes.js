@@ -3,7 +3,9 @@ import {
   forgotPassword, login, logout, me, register, resendVerification, resetPassword, verifyEmail,
 } from '../controllers/authController.js';
 import { requireAuth } from '../middleware/auth.js';
-import { createEmailLimiter, createLoginLimiter, createRegisterLimiter } from '../middleware/rateLimit.js';
+import {
+  createAccountLimiter, createEmailLimiter, createLoginLimiter, createRegisterLimiter,
+} from '../middleware/rateLimit.js';
 import { validateBody } from '../middleware/validate.js';
 import { forgotSchema, loginSchema, registerSchema, resetSchema, verifySchema } from '../validators/auth.js';
 
@@ -11,7 +13,7 @@ export function createAuthRoutes() {
   const router = Router();
   const emailLimiter = createEmailLimiter(); // shared by the four routes below
   router.post('/register', createRegisterLimiter(), validateBody(registerSchema), register);
-  router.post('/login', createLoginLimiter(), validateBody(loginSchema), login);
+  router.post('/login', createLoginLimiter(), validateBody(loginSchema), createAccountLimiter(), login);
   router.post('/logout', logout);
   router.get('/me', requireAuth, me);
   router.post('/forgot-password', emailLimiter, validateBody(forgotSchema), forgotPassword);

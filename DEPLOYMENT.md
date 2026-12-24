@@ -71,7 +71,7 @@ Environment variables (never put these in the code):
 | `NODE_VERSION` | `24` (Node 20.19 or newer, or 22.12 or newer) |
 | `MONGODB_URI` | the Atlas address |
 | `JWT_SECRET` | a **new** one: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
-| `TRUST_PROXY` | `1`, then check it in step 5 |
+| `TRUST_PROXY` | `1`, then check it in step 5 (`4` with Vercel in front) |
 | `APP_URL` | `https://your-app.onrender.com` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | from step 3 |
 
