@@ -30,3 +30,7 @@ export const createAccountLimiter = () =>
 export const createRegisterLimiter = () => limiter({ windowMs: 60 * MINUTE, limit: 20 });
 
 export const createEmailLimiter = () => limiter({ windowMs: 15 * MINUTE, limit: 15 });
+
+// Per member. Use after requireAuth.
+export const createMessageLimiter = () =>
+  limiter({ windowMs: MINUTE, limit: 30, keyGenerator: (req) => req.user.id });

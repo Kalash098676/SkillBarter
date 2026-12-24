@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useBlocker } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { useBlocker, useNavigate } from 'react-router';
 import AvailabilityPicker from '../components/AvailabilityPicker.jsx';
 import ChipPicker from '../components/ChipPicker.jsx';
 import FormField from '../components/FormField.jsx';
@@ -44,6 +44,8 @@ function Section({ title, hint, error, children }) {
 
 function ProfileForm({ options }) {
   const { user, saveProfile } = useAuth();
+  const navigate = useNavigate();
+  const justSaved = useRef(false);
   const [form, setForm] = useState(() => toForm(user));
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState({ type: 'idle', message: '' }); // idle | saving | saved | error
@@ -53,7 +55,7 @@ function ProfileForm({ options }) {
 
   // Warn before losing changes: useBlocker covers links inside the app,
   // beforeunload covers closing or reloading the tab.
-  const blocker = useBlocker(({ nextLocation }) => isDirty && nextLocation.pathname !== '/login');
+  const blocker = useBlocker(({ nextLocation }) => isDirty && !justSaved.current && nextLocation.pathname !== '/login');
   useEffect(() => {
     if (blocker.state !== 'blocked') return;
     if (window.confirm('Leave without saving your changes?')) blocker.proceed();
@@ -79,8 +81,15 @@ function ProfileForm({ options }) {
     setStatus({ type: 'saving', message: '' });
     setErrors({});
     try {
-      setForm(toForm(await saveProfile(form)));
-      setStatus({ type: 'saved', message: 'Profile saved' });
+      const saved = await saveProfile(form);
+      if (saved.teaches.length > 0 && saved.wants.length > 0) {
+        justSaved.current = true; // nothing left to lose, so do not ask before leaving
+        navigate('/matches', { state: { notice: 'Profile saved. Here are your matches.' } });
+        return;
+      }
+      setForm(toForm(saved));
+      const missing = saved.teaches.length === 0 ? 'teach' : 'want to learn';
+      setStatus({ type: 'saved', message: `Profile saved. Add a skill you ${missing} to get matches.` });
     } catch (err) {
       setErrors(err.fields ?? {});
       setStatus({ type: 'error', message: err.message });
@@ -124,7 +133,7 @@ function ProfileForm({ options }) {
         </Section>
       </fieldset>
 
-      <div className="sticky bottom-20 z-10 md:bottom-3 mt-5 flex items-center justify-between gap-4 rounded-full border border-line bg-white py-2 pr-2 pl-6 shadow-lg shadow-ink/10">
+      <div className="sticky bottom-20 z-10 lg:bottom-3 mt-5 flex items-center justify-between gap-4 rounded-full border border-line bg-white py-2 pr-2 pl-6 shadow-lg shadow-ink/10">
         <p role="status" className={`text-sm sm:text-base ${status.type === 'error' ? 'text-danger' : 'text-ink-soft'}`}>
           {status.message || (isDirty ? 'Unsaved changes' : 'No changes yet')}
         </p>

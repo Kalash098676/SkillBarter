@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router';
 import { api } from '../api/client.js';
 import { useAction } from '../hooks/useAction.js';
 import { formatDayTime, formatTime } from '../utils/time.js';
@@ -37,6 +38,7 @@ export default function ClassCard({ session, phase, onChange }) {
           {(phase === 'upcoming' || phase === 'live') && (
             <a href={session.meetLink} target="_blank" rel="noreferrer" className="btn btn-primary">Join on Google Meet</a>
           )}
+          <Link to={`/chats/${session.with.id}`} className="btn btn-quiet">Message</Link>
           {phase === 'upcoming' && (
             <button type="button" className="btn btn-quiet" disabled={busy} onClick={() => window.confirm('Cancel this class? The held credit goes back to the student.') && act('cancel')}>
               Cancel class

@@ -8,6 +8,7 @@ import { errorHandler, notFound } from './middleware/error.js';
 import { sendsRealMail } from './services/mailer.js';
 import adminRoutes from './routes/adminRoutes.js';
 import { createAuthRoutes } from './routes/authRoutes.js';
+import { createChatRoutes } from './routes/chatRoutes.js';
 import matchRoutes from './routes/matchRoutes.js';
 import profileRoutes from './routes/profileRoutes.js';
 import rippleRoutes from './routes/rippleRoutes.js';
@@ -61,6 +62,7 @@ export function createApp() {
   app.use('/api/teachers', teacherRoutes);
   app.use('/api/swaps', swapRoutes);
   app.use('/api/sessions', sessionRoutes);
+  app.use('/api/chats', createChatRoutes());
   app.use('/api/ripple', rippleRoutes);
   app.use('/api/users', userRoutes);
   app.use('/api/admin', adminRoutes);

@@ -9,6 +9,8 @@ import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { AdminOnly, GuestOnly, RequireLogin } from './components/RouteGuards.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import Admin from './pages/admin/Admin.jsx';
+import Chat from './pages/Chat.jsx';
+import Chats from './pages/Chats.jsx';
 import Classes from './pages/Classes.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import ForgotPassword from './pages/ForgotPassword.jsx';
@@ -42,6 +44,8 @@ const router = createBrowserRouter(
           <Route path="/matches" element={<Matches />} />
           <Route path="/swaps" element={<Swaps />} />
           <Route path="/classes" element={<Classes />} />
+          <Route path="/chats" element={<Chats />} />
+          <Route path="/chats/:id" element={<Chat />} />
           <Route path="/ripple" element={<Ripple />} />
           <Route path="/profile" element={<Profile />} />
           <Route element={<AdminOnly />}>

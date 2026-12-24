@@ -83,7 +83,7 @@ export default function Dashboard() {
     <>
       <h1 className="text-3xl break-words sm:text-4xl">Hi, {user.name.split(' ')[0]}</h1>
       <p className="mt-1 text-ink-soft">{user.city}</p>
-      {user.role === 'admin' && <Link to="/admin" className="btn btn-quiet mt-4 md:hidden">Open admin panel</Link>}
+      {user.role === 'admin' && <Link to="/admin" className="btn btn-quiet mt-4 lg:hidden">Open admin panel</Link>}
 
       {missing.length === 0 && (
         <Link to="/matches" className="btn btn-primary mt-6">Find matches</Link>

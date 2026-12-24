@@ -39,3 +39,17 @@ Emails (confirm links, password resets, reminders) are printed in the API termin
 `backend/.env`. To make a registered member an admin: `npm run make-admin -- someone@example.com`.
 
 Tests: `cd backend && npm test`. They use their own temporary database.
+
+## Dummy members
+
+To try matches, swaps and chat on a site without real members:
+
+```
+cd backend
+npm run dummy:add -- you@gmail.com skillcircle
+npm run dummy:remove -- you@gmail.com skillcircle
+```
+
+The last word is the database name. Without it, the database in `.env` is used. `add` shows
+one password for all of them. `remove` also deletes their swaps, classes, chats and reviews,
+and gives held credits back to real members.

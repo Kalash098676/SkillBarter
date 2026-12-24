@@ -70,13 +70,14 @@ export default function BookingForm({ swapId, teacherName, onBooked }) {
         />
         {problem.fields.startTime && <p className="mt-2 text-sm text-danger">{problem.fields.startTime}</p>}
       </div>
+      <a href="https://meet.google.com/new" target="_blank" rel="noreferrer" className="btn btn-quiet justify-self-start">Create a Meet link</a>
       <FormField
         label="Google Meet link"
         inputMode="url"
         placeholder="meet.google.com/abc-defg-hij"
         value={meetLink}
         error={problem.fields.meetLink}
-        hint="Create one at meet.google.com, then paste it here."
+        hint="Your meeting opens in a new tab. Copy its link, close the tab and paste the link here."
         onChange={(event) => setMeetLink(event.target.value)}
       />
       {problem.message && <p role="alert" className="text-danger">{problem.message}</p>}

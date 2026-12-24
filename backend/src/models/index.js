@@ -7,3 +7,4 @@ export { default as Review } from './Review.js';
 export { default as Transaction } from './Transaction.js';
 export { default as Report } from './Report.js';
 export { default as EmailToken } from './EmailToken.js';
+export { default as Message } from './Message.js';

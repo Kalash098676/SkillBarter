@@ -16,6 +16,8 @@
     "finish-classes": "node scripts/moveClasses.js past",
     "soon-classes": "node scripts/moveClasses.js soon",
     "make-admin": "node scripts/makeAdmin.js",
+    "dummy:add": "node scripts/dummyMembers.js add",
+    "dummy:remove": "node scripts/dummyMembers.js remove",
     "test": "node tests/run.js"
   },
   "dependencies": {

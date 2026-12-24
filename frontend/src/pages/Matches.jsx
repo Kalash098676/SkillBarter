@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import CreditClass from '../components/CreditClass.jsx';
 import MatchCard from '../components/MatchCard.jsx';
 import OneSkillAway from '../components/OneSkillAway.jsx';
@@ -32,6 +32,7 @@ function NoMatches() {
 export default function Matches() {
   const { data, error, reload } = useApi('/matches');
   const [creditSkill, setCreditSkill] = useState('');
+  const notice = useLocation().state?.notice;
 
   function findTeacher(skillId) {
     setCreditSkill(skillId);
@@ -43,6 +44,7 @@ export default function Matches() {
 
   return (
     <>
+      {notice && <p role="status" className="mb-6 rounded-2xl bg-teal-soft px-4 py-3">{notice}</p>}
       <h1 className="text-3xl sm:text-4xl">Your matches</h1>
       {data.matches.length > 0 && <p className="mt-2 text-ink-soft">Best fit first. Arrows point from teacher to student.</p>}
       <div className="mt-6 grid gap-5">
