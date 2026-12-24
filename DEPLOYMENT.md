@@ -1,0 +1,119 @@
+# Deploying SkillCircle
+
+In production one Node server sends both the API and the website, so you need:
+
+1. a MongoDB database (MongoDB Atlas)
+2. one web service that runs Node (this guide uses Render)
+3. an email account (Gmail or any SMTP provider) for confirm links, password resets and
+   reminders
+
+## Before you start: free or paid hosting?
+
+Render's **free** web services cannot send any email:
+
+- they block outbound SMTP (ports 25, 465 and 587)
+- they stop after 15 minutes without visitors, and the reminder job stops with them
+
+On the free plan, leave all `SMTP_` settings empty. The app then lets new members in
+without confirming their email, and "Forgot password" says it is not available. If you fill
+them in, nobody can confirm an account, because the emails never leave. Pages also need
+about a minute to open after a quiet period.
+
+For real members use any paid instance. Ports 465 and 587 work there.
+
+## 1. Put the code on GitHub
+
+```
+git init
+git add .
+git status        # check: .env and .localdb must NOT be listed
+git commit -m "SkillCircle"
+```
+
+Create an empty private repository on GitHub and push to it.
+
+## 2. Database: MongoDB Atlas
+
+1. Create a cluster. The free one (512 MB) is enough to start, but has no backups.
+2. **Database Access**: add a user with a long generated password and the role
+   "Read and write to any database".
+3. **Network Access**: allow your host's outbound IP addresses. Render lists them on
+   the service page under Connect. `0.0.0.0/0` also works but allows every address, so
+   the password is then the only protection.
+4. **Connect > Drivers**: copy the address and add the database name before the `?`:
+   `mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/skillcircle?retryWrites=true&w=majority`
+
+Credit transfers need transactions, which need a replica set. Atlas clusters are
+replica sets. A single self-hosted MongoDB must be started as one.
+
+## 3. Email
+
+Gmail: turn on 2-Step Verification, create an **App Password**, and use it as
+`SMTP_PASS` with `smtp.gmail.com` and port `587`. Gmail limits how many emails you can
+send per day, so use an email provider when you grow.
+
+## 4. Web service: Render
+
+New > Web Service > your repository.
+
+| Setting | Value |
+|---|---|
+| Root Directory | leave empty |
+| Build Command | `npm ci --include=dev --prefix frontend && npm run build --prefix frontend && npm ci --omit=dev --prefix backend` |
+| Start Command | `npm start --prefix backend` |
+| Health Check Path | `/api/health` |
+
+Environment variables (never put these in the code):
+
+| Name | Value |
+|---|---|
+| `NODE_ENV` | `production` |
+| `NODE_VERSION` | `24` (Node 20.19 or newer, or 22.12 or newer) |
+| `MONGODB_URI` | the Atlas address |
+| `JWT_SECRET` | a **new** one: `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"` |
+| `TRUST_PROXY` | `1`, then check it in step 5 |
+| `APP_URL` | `https://your-app.onrender.com` |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | from step 3 |
+
+`PORT` is set by the host. The site must use HTTPS, or the login cookie is not saved.
+Render does this for you.
+
+## 5. Check TRUST_PROXY (important)
+
+Open `https://your-app.onrender.com/api/health`. `ip` must be **your own** public IP
+address (search the web for "what is my ip").
+
+If it is a different address, raise `TRUST_PROXY` by 1 and check again. With a wrong
+number, all visitors look like one person, and ten wrong passwords from anybody lock
+everybody out for 15 minutes. Do not set it higher than needed: visitors could then fake
+their address and avoid the limit.
+
+## 6. First admin and skills
+
+A new database is empty, and the sample data refuses to run in production. That is on
+purpose, because its password is public.
+
+1. Register your own account on the live site.
+2. On your computer, point `backend/.env` to the Atlas database for a moment (your own IP
+   must be allowed in Network Access), then run:
+   `cd backend` and `npm run make-admin -- you@example.com`
+3. **Change `MONGODB_URI` back to the local database.** Otherwise `npm run seed:reset`
+   on your computer would delete the live data.
+4. Reload the site, open Admin > Skills and add the skills.
+
+## 7. Final test
+
+- Register with a real address. The confirm email should arrive, and its link must open
+  your live site. If it opens `localhost`, `APP_URL` is wrong.
+- Use "Forgot your password?" once and log in with the new password.
+- Register two test members, make them match, and accept a swap.
+- Book a class less than an hour away. Both should get an email within a minute.
+- Check that a normal member cannot open `/admin`.
+
+## Later
+
+- **Updates**: push to GitHub and Render builds again.
+- **Logs**: failed reminders are logged and tried again every minute until class time.
+- **Backups**: the free Atlas cluster has none. Use a paid one before real members rely on it.
+- **More than one server**: reminders stay correct, because each email is claimed in the
+  database first. The login limit is counted per server, in memory.

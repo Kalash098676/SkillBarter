@@ -1,0 +1,109 @@
+import bcrypt from 'bcrypt';
+import { User } from '../models/index.js';
+import { sendLink, useLink } from '../services/emailLinks.js';
+import { canSendMail } from '../services/mailer.js';
+import { AppError } from '../utils/AppError.js';
+import { clearAuthCookie, setAuthCookie } from '../utils/token.js';
+import { skillFields } from './profileController.js';
+
+const SALT_ROUNDS = 12;
+
+// Compared against when the email does not exist, so both cases take equally
+// long and response time does not reveal which emails are registered.
+const dummyHash = bcrypt.hashSync('no-such-user', SALT_ROUNDS);
+
+// The response does not wait for the mail server.
+const inBackground = (promise) => {
+  promise.catch((err) => console.error(`Email link failed: ${err.message}`));
+};
+
+export async function register(req, res) {
+  const { name, email, city, password } = req.body;
+  const passwordHash = await bcrypt.hash(password, SALT_ROUNDS);
+
+  let user;
+  try {
+    user = await User.create({
+      name,
+      email,
+      city,
+      passwordHash,
+      // Without working email nobody could ever confirm, so do not ask for it.
+      ...(canSendMail && { emailVerified: false }),
+    });
+  } catch (err) {
+    // 11000 = unique index hit. Relying on the index, not a lookup first, is
+    // safe even when two people register the same email at once.
+    if (err.code === 11000) {
+      throw new AppError(409, 'This email is already registered', { email: 'This email is already registered' });
+    }
+    throw err;
+  }
+
+  if (canSendMail) inBackground(sendLink('verify', user));
+  setAuthCookie(res, user);
+  res.status(201).json({ user: user.toPrivate() });
+}
+
+export async function login(req, res) {
+  const { email, password } = req.body;
+  const user = await User.findOne({ email }).select('+passwordHash').populate(skillFields);
+
+  const passwordOk = await bcrypt.compare(password, user?.passwordHash ?? dummyHash);
+  if (!user || !passwordOk) throw new AppError(401, 'Email or password is incorrect');
+  if (user.isBlocked) throw new AppError(403, 'This account has been blocked');
+
+  setAuthCookie(res, user);
+  res.json({ user: user.toPrivate() });
+}
+
+export function logout(_req, res) {
+  clearAuthCookie(res);
+  res.status(204).end();
+}
+
+export async function me(req, res) {
+  await req.user.populate(skillFields);
+  res.json({ user: req.user.toPrivate() });
+}
+
+const BAD_LINK = 'This link has expired or was already used. Ask for a new one.';
+
+export async function verifyEmail(req, res) {
+  const userId = await useLink('verify', req.body.token);
+  if (!userId) throw new AppError(400, BAD_LINK);
+  await User.updateOne({ _id: userId }, { $set: { emailVerified: true } });
+  res.json({ ok: true });
+}
+
+export async function resendVerification(req, res) {
+  if (req.user.emailVerified !== false) throw new AppError(409, 'Your email is already confirmed');
+  if (!(await sendLink('verify', req.user))) throw new AppError(429, 'We just sent a link. Wait a minute before asking again.');
+  res.json({ ok: true });
+}
+
+export function forgotPassword(req, res) {
+  if (!canSendMail) throw new AppError(503, 'Password reset is not available right now');
+  // Same answer at the same speed whether or not the account exists, so nobody
+  // can use this form to find out who is registered.
+  const work = async () => {
+    const user = await User.findOne({ email: req.body.email, isBlocked: false });
+    if (user) await sendLink('reset', user);
+  };
+  inBackground(work());
+  res.json({ ok: true });
+}
+
+export async function resetPassword(req, res) {
+  const passwordHash = await bcrypt.hash(req.body.password, SALT_ROUNDS);
+  const userId = await useLink('reset', req.body.token);
+  if (!userId) throw new AppError(400, BAD_LINK);
+  await User.updateOne(
+    { _id: userId },
+    // Opening the link proves they own the address. A new tokenVersion logs out
+    // every device, including one a stranger may be using.
+    { $set: { passwordHash, emailVerified: true }, $inc: { tokenVersion: 1 } },
+  );
+  clearAuthCookie(res);
+  res.json({ ok: true });
+}

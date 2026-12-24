@@ -1,0 +1,55 @@
+@import 'tailwindcss';
+
+/* coral, sun and teal are the three people in a circle. ink is text and buttons. */
+@theme {
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Outfit Variable', system-ui, sans-serif;
+
+  --color-ink: #1d2350;
+  --color-ink-soft: #565c84;
+  --color-line: #dcdff0;
+  --color-mist: #f3f4fc;
+  --color-coral: #ff6b52;
+  --color-coral-soft: #ffe6e1;
+  --color-sun: #ffb92e;
+  --color-sun-soft: #fff1d3;
+  --color-teal: #12a592;
+  --color-teal-soft: #d8f3ef;
+  --color-danger: #b3261e;
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-ink antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-display font-semibold tracking-tight text-balance;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-teal;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .btn-primary {
+    @apply bg-ink text-white hover:bg-[#2c3473];
+  }
+  .btn-quiet {
+    @apply border border-line bg-white text-ink hover:bg-mist;
+  }
+  .link {
+    @apply font-semibold underline decoration-coral decoration-2 underline-offset-4;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .motion-dot {
+    display: none;
+  }
+  .animate-spin {
+    animation-duration: 3s;
+  }
+}

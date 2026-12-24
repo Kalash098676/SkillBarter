@@ -1,0 +1,47 @@
+import dotenv from 'dotenv';
+import { fileURLToPath } from 'node:url';
+import { z } from 'zod';
+
+// Load backend/.env no matter which folder the command is run from.
+dotenv.config({
+  path: fileURLToPath(new URL('../../.env', import.meta.url)),
+  quiet: true,
+});
+
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  PORT: z.coerce.number().int().min(0).max(65535).default(5000),
+  MONGODB_URI: z.string().regex(/^mongodb(\+srv)?:\/\//, 'must start with mongodb:// or mongodb+srv://'),
+  JWT_SECRET: z.string().min(32, 'must be at least 32 characters'),
+  JWT_EXPIRES_DAYS: z.coerce.number().int().min(1).max(30).default(7),
+  TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+  // Used for links in emails.
+  APP_URL: z.string().regex(/^https?:\/\//, 'must start with http:// or https://').default('http://localhost:5173')
+    .transform((url) => url.replace(/\/$/, '')),
+  // Email is optional: without SMTP_HOST, reminders are printed in the terminal.
+  SMTP_HOST: z.string().default(''),
+  SMTP_PORT: z.coerce.number().int().default(587),
+  SMTP_USER: z.string().default(''),
+  SMTP_PASS: z.string().default(''),
+  MAIL_FROM: z.string().default(''),
+}).refine((e) => !e.SMTP_HOST || (e.SMTP_USER && e.SMTP_PASS && e.MAIL_FROM), {
+  path: ['SMTP_HOST'],
+  message: 'also needs SMTP_USER, SMTP_PASS and MAIL_FROM',
+}).refine((e) => !(e.NODE_ENV === 'production' && e.SMTP_HOST) || e.APP_URL.startsWith('https://'), {
+  path: ['APP_URL'],
+  message: 'must be the https:// address of the live site, because emails link to it',
+});
+
+const parsed = schema.safeParse(process.env);
+
+// Fail at startup with a clear message instead of failing later on a request.
+if (!parsed.success) {
+  console.error('Invalid environment. Check backend/.env (see .env.example):');
+  for (const issue of parsed.error.issues) {
+    console.error(`  ${issue.path.join('.')}: ${issue.message}`);
+  }
+  process.exit(1);
+}
+
+export const env = parsed.data;
+export const isProduction = env.NODE_ENV === 'production';

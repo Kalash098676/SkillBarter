@@ -1,0 +1,38 @@
+import { User } from '../models/index.js';
+import { AppError } from '../utils/AppError.js';
+import { COOKIE_NAME, clearAuthCookie, readToken } from '../utils/token.js';
+
+// The user is loaded on every request, so blocking someone or changing their
+// role takes effect immediately and not when their token expires.
+export async function requireAuth(req, res, next) {
+  const token = readToken(req.cookies[COOKIE_NAME]);
+  if (!token) throw new AppError(401, 'Please log in to continue');
+
+  const user = await User.findById(token.userId);
+  // A different version means the password was reset after this login.
+  if (!user || user.tokenVersion !== token.version) {
+    clearAuthCookie(res);
+    throw new AppError(401, 'Please log in to continue');
+  }
+  if (user.isBlocked) {
+    clearAuthCookie(res);
+    throw new AppError(403, 'This account has been blocked');
+  }
+
+  req.user = user;
+  next();
+}
+
+// Always use after requireAuth. For actions that involve other members.
+export function requireVerified(req, _res, next) {
+  if (req.user.emailVerified === false) {
+    throw new AppError(403, 'Confirm your email first. Use the link we sent you.');
+  }
+  next();
+}
+
+// Always use after requireAuth.
+export function requireAdmin(req, _res, next) {
+  if (req.user?.role !== 'admin') throw new AppError(403, 'Only admins can do this');
+  next();
+}
