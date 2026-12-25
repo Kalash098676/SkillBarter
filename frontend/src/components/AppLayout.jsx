@@ -11,12 +11,12 @@ import VerifyBanner from './VerifyBanner.jsx';
 
 // `icon` is for the phone tab bar. `short` fits its narrow tabs.
 const pages = [
-  { to: '/dashboard', label: 'Dashboard', short: 'Home', icon: HouseIcon },
-  { to: '/matches', label: 'Matches', icon: CirclesThreeIcon },
-  { to: '/swaps', label: 'Swaps', icon: SwapIcon },
-  { to: '/classes', label: 'Classes', icon: CalendarCheckIcon },
-  { to: '/chats', label: 'Chats', icon: ChatCircleDotsIcon },
-  { to: '/ripple', label: 'Ripple Tree', short: 'Ripple', icon: TreeStructureIcon },
+  { to: '/dashboard', tone: 'brand', label: 'Dashboard', short: 'Home', icon: HouseIcon },
+  { to: '/matches', tone: 'coral', label: 'Matches', icon: CirclesThreeIcon },
+  { to: '/swaps', tone: 'sun', label: 'Swaps', icon: SwapIcon },
+  { to: '/classes', tone: 'teal', label: 'Classes', icon: CalendarCheckIcon },
+  { to: '/chats', tone: 'fitness', label: 'Chats', icon: ChatCircleDotsIcon },
+  { to: '/ripple', tone: 'career', label: 'Ripple Tree', short: 'Ripple', icon: TreeStructureIcon },
 ];
 
 const linkClass = ({ isActive }) =>
@@ -34,6 +34,8 @@ function Unread({ count, className }) {
 export default function AppLayout() {
   const { user, logout, refreshUser } = useAuth();
   const { pathname } = useLocation();
+  // The lines under the menus have the colour of the open page.
+  const tone = pages.find((page) => pathname.startsWith(page.to))?.tone ?? 'brand';
   const top = useSlidingMarker(pathname);
   const bottom = useSlidingMarker(pathname);
   const [busy, setBusy] = useState(false);
@@ -70,7 +72,7 @@ export default function AppLayout() {
   }
 
   return (
-    <div className="min-h-dvh">
+    <div className={`tone-${tone} min-h-dvh`}>
       <ScrollRestoration />
       <header className="sticky top-0 z-20 border-b border-line bg-white">
         <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4">
@@ -109,10 +111,10 @@ export default function AppLayout() {
           <NavLink
             key={page.to}
             to={page.to}
-            className={({ isActive }) => `grid min-h-16 min-w-0 content-center justify-items-center gap-1 text-xs font-semibold transition-colors ${isActive ? 'text-brand' : 'text-ink-soft'}`}
+            className={({ isActive }) => `grid min-h-16 min-w-0 content-center justify-items-center gap-1 text-xs font-semibold transition-colors ${isActive ? 'is-active text-(--tone)' : 'text-ink-soft'}`}
           >
-            <span className="relative">
-              <page.icon className="size-6" aria-hidden="true" />
+            <span className="tab-icon">
+              <page.icon weight={pathname.startsWith(page.to) ? 'fill' : 'regular'} className="size-6" aria-hidden="true" />
               {page.to === '/chats' && <Unread count={unread} className="absolute -top-2 -right-3" />}
             </span>
             {page.short ?? page.label}

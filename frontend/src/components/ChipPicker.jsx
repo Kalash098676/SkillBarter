@@ -23,11 +23,11 @@ export default function ChipPicker({ label, options, selected, onToggle, fresh =
             disabled={disabled}
             title={disabled ? disabledReason : undefined}
             onClick={() => onToggle(value)}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 text-left font-medium transition-colors ${
-              isOn ? SELECTED[color] : 'border-line bg-white enabled:hover:border-field disabled:cursor-not-allowed disabled:bg-mist disabled:text-ink-soft'
+            className={`inline-flex min-h-11 items-center gap-2 rounded-lg border px-3 chip text-left font-medium ${
+              isOn ? SELECTED[color] : 'border-line bg-white enabled:hover:border-brand disabled:cursor-not-allowed disabled:bg-mist disabled:text-ink-soft'
             }`}
           >
-            {isOn ? <CheckIcon weight="bold" className="size-4 shrink-0" aria-hidden="true" /> : icon}
+            {isOn ? <CheckIcon weight="bold" className="badge-in size-4 shrink-0" aria-hidden="true" /> : icon}
             {text}
             {isOn && fresh.includes(value) && <span className="badge-in rounded bg-brand px-1.5 text-xs font-semibold text-white">New</span>}
           </button>

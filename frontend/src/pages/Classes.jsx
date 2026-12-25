@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { CalendarCheckIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import PageHeader from '../components/PageHeader.jsx';
 import ClassCard from '../components/ClassCard.jsx';
@@ -36,7 +37,7 @@ export default function Classes() {
   }, [completed]);
 
   const header = (
-    <PageHeader title="My classes">
+    <PageHeader title="My classes" icon={CalendarCheckIcon} tone="teal">
       {user.credits} free {user.credits === 1 ? 'credit' : 'credits'}, {user.heldCredits} held for booked classes
     </PageHeader>
   );

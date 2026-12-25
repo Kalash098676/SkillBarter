@@ -6,6 +6,8 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useAction } from '../hooks/useAction.js';
 import { useCountUp } from '../hooks/useCountUp.js';
 import { requestPopup } from '../utils/requestPopup.jsx';
+import { pointAt } from '../utils/pointAt.js';
+import Avatar from './Avatar.jsx';
 import Reviews from './Reviews.jsx';
 import SwapCircle from './SwapCircle.jsx';
 
@@ -117,6 +119,7 @@ function RequestSwap({ match }) {
 // members[0] is always the logged-in user, and members[i] teaches members[i + 1].
 export default function MatchCard({ match, maxPoints }) {
   const { members, links } = match;
+  const [active, setActive] = useState(null); // the teacher pointed at
   const others = members.slice(1);
   const people = members.map((member, i) => ({
     name: i === 0 ? 'You' : firstName(member.name),
@@ -125,8 +128,8 @@ export default function MatchCard({ match, maxPoints }) {
 
   return (
     <article className={`card card-lift accent-line ${match.type === 'direct' ? 'is-pair' : 'is-circle'} grid md:grid-cols-[18rem_1fr]`}>
-      <div className="border-b border-line p-4 md:border-r md:border-b-0">
-        <SwapCircle people={people} className="mx-auto w-full max-w-72" />
+      <div className="rounded-t-xl border-b border-line bg-mist p-4 md:rounded-tr-none md:rounded-l-xl md:border-r md:border-b-0">
+        <SwapCircle people={people} active={active} onActive={setActive} className="mx-auto w-full max-w-72" />
       </div>
       <div className="min-w-0 p-5 sm:p-6">
         <div className="flex items-start justify-between gap-4">
@@ -139,9 +142,9 @@ export default function MatchCard({ match, maxPoints }) {
           <ScoreRing score={match.score} />
         </div>
 
-        <ol className="mt-4 grid gap-3">
+        <ol className="mt-3 -ml-3 grid gap-1">
           {links.map((link, i) => (
-            <li key={link.teacher} className="flex gap-3">
+            <li key={link.teacher} {...pointAt(i, active, setActive)}>
               <span className={`mt-2 size-2.5 shrink-0 rounded-full ${DOTS[i]}`} aria-hidden="true" />
               <LinkText
                 link={link}
@@ -156,9 +159,12 @@ export default function MatchCard({ match, maxPoints }) {
 
         <ul className="mt-5 grid gap-2">
           {others.map((member) => (
-            <li key={member.id}>
-              <span className="font-semibold">{member.name}</span>
-              <Reviews userId={member.id} avgRating={member.avgRating} />
+            <li key={member.id} className="flex gap-3">
+              <Avatar name={member.name} className="size-10" />
+              <div className="min-w-0">
+                <span className="font-semibold">{member.name}</span>
+                <Reviews userId={member.id} avgRating={member.avgRating} />
+              </div>
             </li>
           ))}
         </ul>

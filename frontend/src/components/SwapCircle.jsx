@@ -52,9 +52,12 @@ function describe(people) {
     .join('. ');
 }
 
-export default function SwapCircle({ people, drawing = false, hasTraveller = false, leg = 0.45, delay = 0, className = '' }) {
+export default function SwapCircle({ people, drawing = false, hasTraveller = false, leg = 0.45, delay = 0, active, onActive, className = '' }) {
   const { viewBox, nodes, lines, loop } = SHAPES[people.length];
-  const [active, setActive] = useState(null); // the person pointed at
+  const [own, setOwn] = useState(null);
+  // The person pointed at. A card can share it with the list next to the circle.
+  const shown = active === undefined ? own : active;
+  const setShown = onActive ?? setOwn;
   return (
     <svg viewBox={viewBox} role="img" aria-label={describe(people) || 'Three people in a circle'} className={className}>
       {lines.map(({ path, end, turn }, i) => (
@@ -63,7 +66,7 @@ export default function SwapCircle({ people, drawing = false, hasTraveller = fal
           fill="none"
           strokeWidth="2.25"
           strokeLinejoin="round"
-          className={`circle-part ${COLORS[i].line} ${active !== null && active !== i ? 'opacity-25' : ''}`}
+          className={`circle-part ${COLORS[i].line} ${shown !== null && shown !== i ? 'opacity-25' : ''}`}
           style={{ '--leg': `${leg}s`, '--delay': `${delay + i * leg}s` }}
         >
           <path d={path} pathLength="1" className={drawing ? 'draw-line' : ''} />
@@ -79,14 +82,14 @@ export default function SwapCircle({ people, drawing = false, hasTraveller = fal
           <g
             key={i}
             textAnchor="middle"
-            onPointerEnter={(event) => event.pointerType === 'mouse' && setActive(i)}
-            onPointerLeave={(event) => event.pointerType === 'mouse' && setActive(null)}
-            onPointerUp={(event) => event.pointerType !== 'mouse' && setActive(active === i ? null : i)}
+            onPointerEnter={(event) => event.pointerType === 'mouse' && setShown(i)}
+            onPointerLeave={(event) => event.pointerType === 'mouse' && setShown(null)}
+            onPointerUp={(event) => event.pointerType !== 'mouse' && setShown(shown === i ? null : i)}
           >
-            <circle cx={x} cy={y} r={NODE} strokeWidth={active === i ? 3 : 1.5} className={COLORS[i].node} />
+            <circle cx={x} cy={y} r={NODE} strokeWidth={shown === i ? 3 : 1.5} className={COLORS[i].node} />
             <text x={x} y={y + 6} className={`text-[17px] font-semibold ${COLORS[i].letter}`}>{person.name[0].toUpperCase()}</text>
             <text x={x} y={y + NODE + 18} className="fill-ink text-[15px] font-semibold">{shorten(person.name, 14)}</text>
-            {person.teaches && <text x={x} y={y + NODE + 34} className={`text-[13px] ${active === i ? `font-semibold ${COLORS[i].letter}` : 'fill-ink-soft'}`}>{shorten(person.teaches, 17)}</text>}
+            {person.teaches && <text x={x} y={y + NODE + 34} className={`text-[13px] ${shown === i ? `font-semibold ${COLORS[i].letter}` : 'fill-ink-soft'}`}>{shorten(person.teaches, 17)}</text>}
           </g>
         );
       })}

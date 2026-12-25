@@ -1,4 +1,6 @@
+import { ChatCircleDotsIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
+import Avatar from '../components/Avatar.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import { EmptyPage, ErrorState, Loading } from '../components/States.jsx';
 import { useApi } from '../hooks/useApi.js';
@@ -9,7 +11,7 @@ export default function Chats() {
   const { data, error, reload, refresh } = useApi('/chats');
   usePolling(refresh, 10_000);
 
-  const header = <PageHeader title="Chats" />;
+  const header = <PageHeader title="Chats" icon={ChatCircleDotsIcon} tone="fitness">Plan your classes with the people you swap with.</PageHeader>;
   if (error) return <>{header}<ErrorState title="Your chats did not load" message={error} onRetry={reload} /></>;
   if (!data) return <>{header}<Loading label="Loading your chats" shape="list" /></>;
 
@@ -24,10 +26,8 @@ export default function Chats() {
         <ul className="card overflow-hidden">
           {data.chats.map(({ person, last, unread }, i) => (
             <li key={person.id} className="rise border-t border-line first:border-0" style={{ '--delay': `${Math.min(i, 8) * 40}ms` }}>
-              <Link to={`/chats/${person.id}`} className="flex items-center gap-4 p-4 -outline-offset-2 transition-colors hover:bg-mist sm:px-5">
-                <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-soft font-semibold text-brand">
-                  {person.name[0].toUpperCase()}
-                </span>
+              <Link to={`/chats/${person.id}`} className="row flex items-center gap-4 p-4 -outline-offset-2 sm:px-5">
+                <Avatar name={person.name} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{person.name}</span>
                   <span className="block truncate text-ink-soft">{last ? `${last.mine ? 'You: ' : ''}${last.text}` : 'Say hello and plan your class'}</span>

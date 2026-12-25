@@ -6,6 +6,7 @@ import { usePopup } from '../context/PopupContext.jsx';
 import { useAction } from '../hooks/useAction.js';
 import { useApi } from '../hooks/useApi.js';
 import { requestPopup } from '../utils/requestPopup.jsx';
+import Avatar from './Avatar.jsx';
 import Reviews from './Reviews.jsx';
 import { EmptyState, ErrorState, Loading } from './States.jsx';
 
@@ -26,7 +27,8 @@ function Teacher({ teacher, skill, canPay }) {
 
   return (
     <li className="flex flex-wrap items-center justify-between gap-3 border-t border-line py-4">
-      <div className="min-w-0">
+      <Avatar name={teacher.name} />
+      <div className="min-w-0 flex-1 basis-40">
         <p className="font-semibold break-words">{teacher.name}</p>
         <p className="text-sm text-ink-soft">
           {[teacher.city, teacher.languages.join(', ')].filter(Boolean).join(' · ')}

@@ -5,6 +5,7 @@ import { usePopup } from '../context/PopupContext.jsx';
 import { useAction } from '../hooks/useAction.js';
 import { toPeople } from '../utils/people.js';
 import { formatDayTime } from '../utils/time.js';
+import { pointAt } from '../utils/pointAt.js';
 import BookingForm from './BookingForm.jsx';
 import Burst from './Burst.jsx';
 import ReportMember from './ReportMember.jsx';
@@ -58,6 +59,7 @@ export default function SwapCard({ swap, myId, isJustActive, onChange }) {
   const { busy, error, run } = useAction();
   const { ask } = usePopup();
   const [isBooking, setIsBooking] = useState(false);
+  const [active, setActive] = useState(null); // the teacher pointed at
 
   const isMe = (id) => id === myId;
   const nameOf = (id) => swap.members.find((member) => member.id === id).name;
@@ -94,11 +96,11 @@ export default function SwapCard({ swap, myId, isJustActive, onChange }) {
 
       <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-4">
         {swap.type !== 'credit' && ['pending', 'active'].includes(swap.status) && (
-          <SwapCircle people={toPeople(swap, myId)} drawing={isJustActive} leg={0.35} delay={0.2} className="mx-auto w-64 shrink-0 sm:mx-0" />
+          <SwapCircle people={toPeople(swap, myId)} active={active} onActive={setActive} drawing={isJustActive} leg={0.35} delay={0.2} className="mx-auto w-64 shrink-0 sm:mx-0" />
         )}
-        <ol className={`grid min-w-0 flex-1 basis-60 gap-3 ${isJustActive ? 'rise' : ''}`} style={{ '--delay': '400ms' }}>
+        <ol className={`-mx-3 grid min-w-0 flex-1 basis-60 gap-1 ${isJustActive ? 'rise' : ''}`} style={{ '--delay': '400ms' }}>
           {swap.links.map((link, i) => (
-            <li key={link.teacher} className="flex gap-3">
+            <li key={link.teacher} {...pointAt(i, active, setActive)}>
               <span className={`mt-2 size-2.5 shrink-0 rounded-full ${DOTS[i]}`} aria-hidden="true" />
               <div className="min-w-0">
                 <p className="break-words">

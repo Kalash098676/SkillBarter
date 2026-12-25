@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CaretLeftIcon } from '@phosphor-icons/react';
 import { Link, useParams } from 'react-router';
 import { api } from '../api/client.js';
+import Avatar from '../components/Avatar.jsx';
 import ReportMember from '../components/ReportMember.jsx';
 import { ErrorState, Loading } from '../components/States.jsx';
 import { useAction } from '../hooks/useAction.js';
@@ -60,6 +61,7 @@ function Conversation({ id }) {
           <Link to="/chats" aria-label="All chats" className="grid size-11 shrink-0 place-items-center rounded-lg text-ink-soft transition-colors hover:bg-mist hover:text-ink">
             <CaretLeftIcon className="size-5" aria-hidden="true" />
           </Link>
+          <Avatar name={data.person.name} className="size-9" />
           <h1 className="min-w-0 truncate text-lg">{data.person.name}</h1>
         </header>
 

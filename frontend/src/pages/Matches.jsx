@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router';
+import { CirclesThreeIcon } from '@phosphor-icons/react';
 import PageHeader from '../components/PageHeader.jsx';
 import CreditClass from '../components/CreditClass.jsx';
 import MatchCard from '../components/MatchCard.jsx';
@@ -59,7 +60,7 @@ export default function Matches() {
 
   return (
     <>
-      <PageHeader title="Your matches">Best fit first. Arrows point from teacher to student.</PageHeader>
+      <PageHeader title="Your matches" icon={CirclesThreeIcon} tone="coral">Best fit first. Arrows point from teacher to student.</PageHeader>
       {notice && <p role="status" className="mb-4 rounded-lg bg-brand-soft px-4 py-3">{notice}</p>}
       <SkillSearch skill={skill} onChange={search} />
       <div className="grid gap-4">

@@ -1,13 +1,23 @@
 import { usePageTitle } from '../hooks/usePageTitle.js';
+import Rings from './Rings.jsx';
 
-// The top of every page behind the login.
-export default function PageHeader({ title, action, children }) {
+// The top of every page behind the login. With an icon it gets the colour of
+// the page: tone is one of the .tone- classes in index.css.
+export default function PageHeader({ title, action, icon: Icon, tone = 'brand', children }) {
   usePageTitle(title);
   return (
-    <header className="mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-      <div className="min-w-0">
-        <h1 className="text-2xl break-words sm:text-3xl">{title}</h1>
-        {children && <div className="mt-1 text-ink-soft">{children}</div>}
+    <header className={`tone-${tone} mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 ${Icon ? 'relative isolate overflow-hidden rounded-xl bg-(--tone-soft) p-4 sm:p-6' : ''}`}>
+      {Icon && <Rings className="absolute -top-8 -right-6 -z-10 size-44 opacity-20 max-sm:hidden" />}
+      <div className="flex min-w-0 items-center gap-4">
+        {Icon && (
+          <span className="badge-in grid size-12 shrink-0 place-items-center rounded-xl bg-(--tone) text-white">
+            <Icon weight="fill" className="size-6" aria-hidden="true" />
+          </span>
+        )}
+        <div className="min-w-0">
+          <h1 className="text-2xl break-words sm:text-3xl">{title}</h1>
+          {children && <div className="mt-1 text-ink-soft">{children}</div>}
+        </div>
       </div>
       {action}
     </header>

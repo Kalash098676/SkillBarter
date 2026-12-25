@@ -40,9 +40,9 @@ function HowItWorks() {
       <h2 className="text-2xl sm:text-3xl">How it works</h2>
       <ol ref={list} data-seen={isSeen || undefined} className="steps mt-8 grid md:grid-cols-3">
         {steps.map(({ icon: Icon, color, title, text }, i) => (
-          <li key={title} style={{ '--step': i }} className="grid grid-cols-[auto_1fr] gap-x-4 md:block">
+          <li key={title} style={{ '--step': i }} className="step grid grid-cols-[auto_1fr] gap-x-4 md:block">
             <div className="flex flex-col items-center md:flex-row">
-              <span className={`grid size-12 shrink-0 place-items-center rounded-xl border ${color}`}><Icon className="size-6" aria-hidden="true" /></span>
+              <span className={`step-icon grid size-12 shrink-0 place-items-center rounded-xl border ${color}`}><Icon className="size-6" aria-hidden="true" /></span>
               {i < steps.length - 1 && (
                 <>
                   <span className="step-line is-down w-px flex-1 origin-top bg-brand md:hidden" aria-hidden="true" />

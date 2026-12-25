@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { SwapIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import PageHeader from '../components/PageHeader.jsx';
 import { EmptyPage, ErrorState, Loading } from '../components/States.jsx';
@@ -11,7 +12,7 @@ export default function Swaps() {
   const { data, error, reload, refresh } = useApi('/swaps');
 
   const [justActive, setJustActive] = useState([]); // ids of swaps that started while this page is open
-  const header = <PageHeader title="My swaps" />;
+  const header = <PageHeader title="My swaps" icon={SwapIcon} tone="sun">Requests, active swaps and past ones.</PageHeader>;
 
   if (error) return <>{header}<ErrorState title="Your swaps did not load" message={error} onRetry={reload} /></>;
   if (!data) return <>{header}<Loading label="Loading your swaps" /></>;

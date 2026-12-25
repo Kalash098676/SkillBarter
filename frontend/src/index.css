@@ -235,6 +235,110 @@
   .circle-part {
     transition: opacity 200ms;
   }
+  /* The colour of a page, for its header, menu line and tab. */
+  .tone-brand { --tone: var(--color-brand); --tone-soft: var(--color-brand-soft); }
+  .tone-coral { --tone: var(--color-coral); --tone-soft: var(--color-coral-soft); }
+  .tone-sun { --tone: var(--color-sun); --tone-soft: var(--color-sun-soft); }
+  .tone-teal { --tone: var(--color-teal); --tone-soft: var(--color-teal-soft); }
+  .tone-fitness { --tone: var(--color-fitness); --tone-soft: var(--color-fitness-soft); }
+  .tone-career { --tone: var(--color-career); --tone-soft: var(--color-career-soft); }
+
+  .avatar {
+    @apply grid shrink-0 place-items-center rounded-full font-semibold;
+    background: var(--cat-soft);
+    color: var(--cat);
+    box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--cat) 35%, transparent);
+  }
+  /* A number on the dashboard. The icon turns solid when pointed at. */
+  .stat {
+    --accent: var(--tone);
+    @apply flex h-full flex-col gap-3 p-4 sm:p-5;
+  }
+  .stat-icon,
+  .skill-tile,
+  .step-icon {
+    transition: background-color 220ms, color 220ms, transform 220ms var(--ease-out);
+  }
+  .stat-icon {
+    @apply grid size-11 place-items-center rounded-lg;
+    background: var(--tone-soft);
+    color: var(--tone);
+  }
+  .stat:is(:focus-visible, :active) .stat-icon {
+    background: var(--tone);
+    color: white;
+  }
+  /* One line of a list that is a link. */
+  .row {
+    transition: background-color 180ms;
+    > * {
+      transition: transform 220ms var(--ease-out);
+    }
+    &:is(:focus-visible, :active) {
+      @apply bg-mist;
+    }
+  }
+  /* A line next to a circle, see pointAt.js. */
+  .circle-line {
+    @apply relative flex gap-3 rounded-lg px-3 py-1.5;
+    transition: background-color 200ms;
+  }
+  .line-coral.is-on { background: var(--color-coral-soft); }
+  .line-sun.is-on { background: var(--color-sun-soft); }
+  .line-teal.is-on { background: var(--color-teal-soft); }
+  .chip {
+    transition: background-color 180ms, border-color 180ms, transform 150ms;
+    &:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+  }
+  .three-line {
+    height: 4px;
+    background: linear-gradient(to right, var(--color-coral) 0 33.33%, var(--color-sun) 33.33% 66.66%, var(--color-teal) 66.66%);
+  }
+  /* The rings on the dark header of the dashboard. */
+  .night-rings {
+    opacity: 0.55;
+    .stroke-coral { stroke: var(--color-night-coral); }
+    .stroke-sun { stroke: var(--color-night-sun); }
+    .stroke-teal { stroke: var(--color-night-teal); }
+  }
+  /* The icon of the open page in the tab bar of phones. */
+  .tab-icon {
+    @apply relative rounded-full px-3 py-0.5;
+    &::before {
+      @apply absolute inset-0 -z-10 rounded-full opacity-0;
+      content: '';
+      background: var(--tone-soft);
+      transform: scaleX(0.5);
+      transition: transform 220ms var(--ease-out), opacity 220ms;
+    }
+    .is-active &::before {
+      @apply opacity-100;
+      transform: none;
+    }
+  }
+  @media (hover: hover) {
+    .stat:hover .stat-icon {
+      background: var(--tone);
+      color: white;
+      transform: scale(1.06);
+    }
+    .card-lift:hover .skill-tile {
+      background: var(--cat);
+      color: white;
+      transform: scale(1.06);
+    }
+    .step:hover .step-icon {
+      transform: translateY(-3px) scale(1.06);
+    }
+    .row:hover {
+      @apply bg-mist;
+      > .avatar { transform: scale(1.08); }
+      > .row-arrow { transform: translateX(4px); }
+    }
+    .chip:hover:not(:disabled) { transform: translateY(-1px); }
+  }
   .skill-tile {
     @apply grid size-11 shrink-0 place-items-center rounded-lg;
     background: var(--cat-soft);
@@ -407,7 +511,8 @@
 
 /* The line under the active tab, see useSlidingMarker.js. */
 .marker {
-  @apply pointer-events-none absolute left-0 h-0.5 w-[100px] origin-left bg-brand opacity-0;
+  @apply pointer-events-none absolute left-0 h-0.5 w-[100px] origin-left opacity-0;
+  background: var(--tone, var(--color-brand));
   transition: transform 220ms var(--ease-out), opacity 150ms;
 }
 
@@ -460,6 +565,11 @@
   .btn:active:not(:disabled),
   .btn > svg,
   .card-lift:hover,
+  .stat:hover .stat-icon,
+  .card-lift:hover .skill-tile,
+  .step:hover .step-icon,
+  .row:hover > *,
+  .chip,
   .photo:hover .photo-image,
   .photo:hover .photo-caption {
     transform: none !important;

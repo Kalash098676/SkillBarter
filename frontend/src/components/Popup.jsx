@@ -35,6 +35,7 @@ export default function Popup({ item, onDone }) {
       onPointerDown={(event) => { pressedOutside.current = isOutside(event); }}
       onClick={(event) => { if (isOutside(event) && pressedOutside.current) close(); }}
     >
+      <div className="three-line" aria-hidden="true" />
       <div className="max-h-[86dvh] overflow-y-auto overscroll-contain p-6">
         <div className="flex items-start justify-between gap-4">
           <h2 id={`${id}-title`} className="min-w-0 text-xl break-words">{title}</h2>

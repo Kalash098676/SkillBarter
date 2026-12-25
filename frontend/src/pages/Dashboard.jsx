@@ -1,11 +1,12 @@
-import { BellRingingIcon, CalendarCheckIcon, CaretRightIcon, CheckCircleIcon } from '@phosphor-icons/react';
+import { ArrowRightIcon, BellRingingIcon, CalendarCheckIcon, CaretRightIcon, CheckCircleIcon, CoinsIcon, SwapIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import CountUp from '../components/CountUp.jsx';
-import PageHeader from '../components/PageHeader.jsx';
+import Rings from '../components/Rings.jsx';
 import { EmptyState, Loading } from '../components/States.jsx';
 import SkillTag from '../components/SkillTag.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useApi } from '../hooks/useApi.js';
+import { usePageTitle } from '../hooks/usePageTitle.js';
 import { formatDayTime } from '../utils/time.js';
 
 function SkillList({ title, skills, emptyText }) {
@@ -26,9 +27,7 @@ function SkillList({ title, skills, emptyText }) {
 }
 
 // Requests waiting for an answer, and the next class.
-function NextUp({ userId }) {
-  const swaps = useApi('/swaps');
-  const classes = useApi('/sessions');
+function NextUp({ userId, swaps, classes }) {
   if (swaps.error || classes.error) {
     return (
       <p role="alert" className="text-danger">
@@ -55,14 +54,30 @@ function NextUp({ userId }) {
     <ul>
       {items.map((item) => (
         <li key={item.text} className="border-t border-line first:border-0">
-          <Link to={item.to} className="-mx-2 flex min-h-12 items-center justify-between gap-3 rounded-lg px-2 py-3 font-semibold transition-colors hover:bg-mist">
+          <Link to={item.to} className="row -mx-2 flex min-h-12 items-center justify-between gap-3 rounded-lg px-2 py-3 font-semibold">
             <span className={`grid size-11 shrink-0 place-items-center rounded-lg ${item.color}`}><item.icon className="size-6" aria-hidden="true" /></span>
             <span className="min-w-0 flex-1 break-words">{item.text}</span>
-            <CaretRightIcon className="size-5 shrink-0 text-ink-soft" aria-hidden="true" />
+            <CaretRightIcon className="row-arrow size-5 shrink-0 text-ink-soft" aria-hidden="true" />
           </Link>
         </li>
       ))}
     </ul>
+  );
+}
+
+// A number that leads to its page.
+function Stat({ to, tone, icon: Icon, value, label, hint, delay }) {
+  return (
+    <li className="rise" style={{ '--delay': `${delay}ms` }}>
+      <Link to={to} className={`stat card card-lift tone-${tone}`}>
+        <span className="stat-icon"><Icon weight="fill" className="size-6" aria-hidden="true" /></span>
+        <span className="min-w-0">
+          <span className="block text-3xl leading-none font-semibold tabular-nums">{value === undefined ? <span aria-label="Loading">–</span> : <CountUp value={value} />}</span>
+          <span className="mt-1.5 block font-semibold">{label}</span>
+          <span className="block text-sm text-ink-soft">{hint}</span>
+        </span>
+      </Link>
+    </li>
   );
 }
 
@@ -80,19 +95,28 @@ function missingParts(user) {
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const swaps = useApi('/swaps');
+  const classes = useApi('/sessions');
   const missing = missingParts(user);
+  const countOf = (list, status) => list?.filter((item) => item.status === status).length;
+  const active = countOf(swaps.data?.swaps, 'active');
+  const booked = countOf(classes.data?.sessions, 'booked');
+  const done = countOf(classes.data?.sessions, 'completed');
+  usePageTitle('Dashboard');
 
   return (
     <>
-      <PageHeader
-        title={`Hi, ${user.name.split(' ')[0]}`}
-        action={missing.length === 0 && <Link to="/matches" className="btn btn-primary">Find matches</Link>}
-      >
-        {user.city}
-      </PageHeader>
+      <header className="relative isolate mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 overflow-hidden rounded-xl bg-night p-5 text-white sm:p-8">
+        <Rings className="night-rings absolute -top-16 -right-16 -z-10 size-44 sm:-top-10 sm:right-56 sm:size-56" />
+        <div className="min-w-0">
+          <h1 className="text-2xl break-words sm:text-3xl">Hi, {user.name.split(' ')[0]}</h1>
+          <p className="mt-1 text-night-soft">Teach an hour, learn an hour.</p>
+        </div>
+        {missing.length === 0 && <Link to="/matches" className="btn btn-light">Find matches<ArrowRightIcon className="size-5" aria-hidden="true" /></Link>}
+      </header>
 
       {missing.length > 0 && (
-        <section className="card mb-4 flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
+        <section className="card accent-line is-circle mb-4 flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
           <div>
             <h2 className="text-xl">Finish your profile</h2>
             <p className="mt-1 text-ink-soft">Add {new Intl.ListFormat('en').format(missing)}. Then you get matches.</p>
@@ -101,17 +125,19 @@ export default function Dashboard() {
         </section>
       )}
 
-      <div className="grid items-start gap-4 lg:grid-cols-[1fr_20rem]">
-        <section className="card rise min-w-0 p-5 sm:p-6">
+      <ul className="mb-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" aria-label="Your numbers">
+        <Stat to="/classes" tone="brand" icon={CoinsIcon} value={user.credits} label={user.credits === 1 ? 'credit' : 'credits'} hint={user.heldCredits > 0 ? `${user.heldCredits} more held` : '1 pays for 1 hour'} delay={0} />
+        <Stat to="/swaps" tone="sun" icon={SwapIcon} value={active} label={active === 1 ? 'active swap' : 'active swaps'} hint="See your swaps" delay={60} />
+        <Stat to="/classes" tone="teal" icon={CalendarCheckIcon} value={booked} label={booked === 1 ? 'open class' : 'open classes'} hint="See times and links" delay={120} />
+        <Stat to="/classes" tone="coral" icon={CheckCircleIcon} value={done} label={done === 1 ? 'class done' : 'classes done'} hint="Taught and taken" delay={180} />
+      </ul>
+
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <section className="card rise min-w-0 p-5 sm:p-6" style={{ '--delay': '220ms' }}>
           <h2 className="mb-3 text-xl">Next up</h2>
-          <NextUp userId={user.id} />
+          <NextUp userId={user.id} swaps={swaps} classes={classes} />
         </section>
-        <section className="rise rounded-xl bg-night p-5 text-white sm:p-6 lg:row-span-2" style={{ '--delay': '70ms' }}>
-          <h2 className="text-3xl tabular-nums"><CountUp value={user.credits} /> {user.credits === 1 ? 'credit' : 'credits'}</h2>
-          {user.heldCredits > 0 && <p className="mt-1 font-semibold">{user.heldCredits} more held for booked classes</p>}
-          <p className="mt-2 text-night-soft">1 credit is 1 hour of learning. Teach an hour to earn one back.</p>
-        </section>
-        <section className="card rise min-w-0 p-5 sm:p-6" style={{ '--delay': '140ms' }}>
+        <section className="card rise min-w-0 p-5 sm:p-6" style={{ '--delay': '280ms' }}>
           <div className="mb-4 flex items-center justify-between gap-4">
             <h2 className="text-xl">Your skills</h2>
             <Link to="/profile" className="link -my-2 inline-flex min-h-11 items-center">Edit</Link>

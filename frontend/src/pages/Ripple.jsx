@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { TreeStructureIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import PageHeader from '../components/PageHeader.jsx';
 import ChipPicker from '../components/ChipPicker.jsx';
@@ -107,7 +108,7 @@ export default function Ripple() {
   const [chosen, setChosen] = useState('');
 
   const header = (
-    <PageHeader title="Your Ripple Tree">
+    <PageHeader title="Your Ripple Tree" icon={TreeStructureIcon} tone="career">
       {data && data.skills.length > 0
         ? `Your teaching has reached ${data.totalPeople} ${data.totalPeople === 1 ? 'person' : 'people'}.`
         : 'Everyone your teaching has reached.'}

@@ -1,3 +1,4 @@
+import { UserIcon } from '@phosphor-icons/react';
 import { useEffect, useRef, useState } from 'react';
 import { useBlocker, useNavigate } from 'react-router';
 import AvailabilityPicker from '../components/AvailabilityPicker.jsx';
@@ -225,7 +226,7 @@ export default function Profile() {
   const { user } = useAuth();
   const { data: options, error, reload } = useApi('/profile/options');
 
-  const header = <PageHeader title="Your profile"><Reviews userId={user.id} avgRating={user.avgRating} /></PageHeader>;
+  const header = <PageHeader title="Your profile" icon={UserIcon} tone="brand"><Reviews userId={user.id} avgRating={user.avgRating} /></PageHeader>;
   if (error) return <>{header}<ErrorState title="Your profile did not load" message={error} onRetry={reload} /></>;
   if (!options) return <>{header}<Loading label="Loading your profile" /></>;
   return (
