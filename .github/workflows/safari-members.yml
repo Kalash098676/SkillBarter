@@ -1,0 +1,34 @@
+# Goes through the app as a member in real Safari, and in Safari's engine at
+# iPhone size. The app runs on GitHub's Mac with a temporary database and example
+# members, so the live site and its data are not touched.
+name: Safari member test
+on:
+  push:
+    branches: [safari-members]
+permissions: {}
+jobs:
+  safari:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    env:
+      TOOLS: ${{ github.workspace }}/tools
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up
+        run: |
+          (cd backend && npm ci --no-audit --no-fund >/dev/null) & a=$!
+          (cd frontend && npm ci --no-audit --no-fund >/dev/null && npm run build >/dev/null) & b=$!
+          (mkdir tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund selenium-webdriver playwright >/dev/null && npx playwright install webkit >/dev/null) & c=$!
+          wait $a && wait $b && wait $c
+          sudo safaridriver --enable || true
+          defaults write com.apple.universalaccess reduceMotion -bool false || true
+      - name: Real Safari
+        run: node .github/safari/mac.mjs
+      - name: Safari engine at iPhone size
+        if: always()
+        run: node .github/safari/iphone.mjs
