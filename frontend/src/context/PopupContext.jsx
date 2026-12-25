@@ -1,10 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { WarningIcon } from '@phosphor-icons/react';
 import { useNavigate } from 'react-router';
 import Popup from '../components/Popup.jsx';
 
 const PopupContext = createContext(null);
-const EXIT_TIME = 260; // matches the closing animation in index.css
+const EXIT_TIME = 200; // matches the closing animation in index.css
 
 const isTyping = () =>
   Boolean(document.activeElement?.matches('textarea, select, [contenteditable], input:not([type=radio], [type=checkbox])'));
@@ -69,8 +68,6 @@ export function PopupProvider({ children }) {
       // A yes or no question, in place of window.confirm. Resolves to true or false.
       ask: ({ yes, no = 'Go back', isRisky = true, ...options }) =>
         add({
-          tone: 'coral',
-          icon: WarningIcon,
           ...options,
           isQuestion: true,
           actions: [

@@ -62,3 +62,11 @@ test('logout clears the cookie', async () => {
   assert.equal(res.status, 204);
   assert.match(res.setCookie, /sc_token=;.*Expires=Thu, 01 Jan 1970/);
 });
+
+test('asking who is logged in is not an error for a guest, only with ?optional', async () => {
+  const guest = await ctx.get('/api/auth/me?optional');
+  assert.equal(guest.status, 200);
+  assert.equal(guest.json.user, null);
+  assert.equal((await ctx.get('/api/auth/me')).status, 401);
+  assert.equal((await ctx.get('/api/auth/me?optional', 'sc_token=wrong')).status, 401);
+});

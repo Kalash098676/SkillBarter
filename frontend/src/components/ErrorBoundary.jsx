@@ -4,10 +4,10 @@ import { useRouteError } from 'react-router';
 export default function ErrorBoundary() {
   console.error(useRouteError());
   return (
-    <main className="grid min-h-dvh place-content-center justify-items-center gap-4 p-6 text-center">
-      <h1 className="text-4xl">Something went wrong</h1>
+    <main className="grid min-h-dvh place-content-center justify-items-center gap-2 p-6 text-center">
+      <h1 className="text-2xl">Something went wrong</h1>
       <p className="text-ink-soft">Your data is safe. Reload the page to continue.</p>
-      <button type="button" className="btn btn-primary" onClick={() => window.location.assign('/')}>Reload</button>
+      <button type="button" className="btn btn-primary mt-4" onClick={() => window.location.assign('/')}>Reload</button>
     </main>
   );
 }

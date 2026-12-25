@@ -31,5 +31,5 @@ const ICONS = [
 
 export default function SkillIcon({ name, ...props }) {
   const Icon = ICONS.find(([pattern]) => pattern.test(name.toLowerCase()))?.[1] ?? SparkleIcon;
-  return <Icon weight="duotone" aria-hidden="true" {...props} />;
+  return <Icon aria-hidden="true" {...props} />;
 }

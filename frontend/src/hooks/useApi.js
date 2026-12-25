@@ -8,7 +8,9 @@ export function useApi(path) {
 
   // refresh() keeps the current data on screen, reload() shows loading again.
   const refresh = useCallback(async () => {
-    setData(await api.get(path));
+    const next = await api.get(path);
+    setData(next);
+    return next;
   }, [path]);
 
   const reload = useCallback(async () => {

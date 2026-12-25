@@ -5,12 +5,13 @@ import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useCelebrate } from '../hooks/useCelebrate.jsx';
 import { usePolling } from '../hooks/usePolling.js';
+import { useSlidingMarker } from '../hooks/useSlidingMarker.js';
 import Logo from './Logo.jsx';
 import VerifyBanner from './VerifyBanner.jsx';
 
 // `icon` is for the phone tab bar. `short` fits its narrow tabs.
 const pages = [
-  { to: '/dashboard', label: 'Dashboard', icon: HouseIcon },
+  { to: '/dashboard', label: 'Dashboard', short: 'Home', icon: HouseIcon },
   { to: '/matches', label: 'Matches', icon: CirclesThreeIcon },
   { to: '/swaps', label: 'Swaps', icon: SwapIcon },
   { to: '/classes', label: 'Classes', icon: CalendarCheckIcon },
@@ -19,12 +20,12 @@ const pages = [
 ];
 
 const linkClass = ({ isActive }) =>
-  `inline-flex min-h-11 items-center rounded-full px-3 font-semibold ${isActive ? 'bg-ink text-white' : 'text-ink-soft hover:bg-mist'}`;
+  `inline-flex items-center px-3 font-semibold transition-colors ${isActive ? 'text-ink' : 'text-ink-soft hover:text-ink'}`;
 
 function Unread({ count, className }) {
   if (count === 0) return null;
   return (
-    <span className={`rounded-full bg-coral px-1.5 text-xs leading-5 font-semibold text-ink ${className}`}>
+    <span className={`badge-in rounded-full bg-coral px-1.5 text-xs leading-5 font-semibold text-white ${className}`}>
       {count > 99 ? '99+' : count}<span className="sr-only"> unread</span>
     </span>
   );
@@ -33,6 +34,8 @@ function Unread({ count, className }) {
 export default function AppLayout() {
   const { user, logout, refreshUser } = useAuth();
   const { pathname } = useLocation();
+  const top = useSlidingMarker(pathname);
+  const bottom = useSlidingMarker(pathname);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -67,58 +70,56 @@ export default function AppLayout() {
   }
 
   return (
-    <div className="min-h-dvh bg-mist">
+    <div className="min-h-dvh">
       <ScrollRestoration />
-      <header className="border-b border-line bg-white">
-        <div className="mx-auto flex max-w-5xl items-center gap-3 px-4 py-3">
+      <header className="sticky top-0 z-20 border-b border-line bg-white">
+        <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4">
           <Logo to="/dashboard" />
-          <nav aria-label="Main" className="ml-2 hidden lg:flex">
+          <nav ref={top.list} aria-label="Main" className="relative ml-4 hidden self-stretch lg:flex">
             {pages.map((page) => <NavLink key={page.to} to={page.to} className={linkClass}>{page.label}{page.to === '/chats' && <Unread count={unread} className="ml-1.5" />}</NavLink>)}
             <NavLink to="/profile" className={linkClass}>Profile</NavLink>
             {user.role === 'admin' && <NavLink to="/admin" className={linkClass}>Admin</NavLink>}
+            <span ref={top.marker} className="marker bottom-0" aria-hidden="true" />
           </nav>
           <Link
             to="/profile"
             aria-label="Profile"
-            className="ml-auto grid size-11 shrink-0 place-items-center rounded-full bg-teal-soft font-display text-lg font-semibold lg:hidden"
+            className="ml-auto grid size-11 shrink-0 place-items-center rounded-full border border-line bg-brand-soft font-semibold text-brand lg:hidden"
           >
             {user.name[0].toUpperCase()}
           </Link>
-          <button type="button" className="btn btn-quiet px-4 lg:ml-auto" onClick={handleLogout} disabled={busy}>
+          <button type="button" className="btn px-2 text-ink-soft enabled:hover:text-ink lg:ml-auto" onClick={handleLogout} disabled={busy}>
             {busy ? 'Logging out' : 'Log out'}
           </button>
         </div>
         {error && (
-          <p role="alert" className="bg-coral-soft px-4 py-2 text-center text-danger">
+          <p role="alert" className="bg-danger-soft px-4 py-2 text-center text-danger">
             {error}
           </p>
         )}
       </header>
 
       {/* Extra space at the bottom, so the phone tab bar never covers content. */}
-      <main className="mx-auto max-w-5xl px-4 pb-28 lg:pb-16">
+      <main className="mx-auto max-w-5xl px-4 pt-6 pb-28 sm:pt-8 lg:pb-16">
         <VerifyBanner />
-        <Outlet />
+        <div key={pathname} className="page-in"><Outlet /></div>
       </main>
 
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-6 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
+      <nav ref={bottom.list} aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-6 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
         {pages.map((page) => (
           <NavLink
             key={page.to}
             to={page.to}
-            className={({ isActive }) => `grid min-h-16 content-center justify-items-center gap-0.5 text-[10px] sm:text-xs font-semibold ${isActive ? '' : 'text-ink-soft'}`}
+            className={({ isActive }) => `grid min-h-16 min-w-0 content-center justify-items-center gap-1 text-xs font-semibold transition-colors ${isActive ? 'text-brand' : 'text-ink-soft'}`}
           >
-            {({ isActive }) => (
-              <>
-                <span className={`relative rounded-full px-3 py-1 ${isActive ? 'bg-sun' : ''}`}>
-                  <page.icon weight={isActive ? 'fill' : 'duotone'} className="size-6" aria-hidden="true" />
-                  {page.to === '/chats' && <Unread count={unread} className="absolute -top-1 -right-1" />}
-                </span>
-                {page.short ?? page.label}
-              </>
-            )}
+            <span className="relative">
+              <page.icon className="size-6" aria-hidden="true" />
+              {page.to === '/chats' && <Unread count={unread} className="absolute -top-2 -right-3" />}
+            </span>
+            {page.short ?? page.label}
           </NavLink>
         ))}
+        <span ref={bottom.marker} className="marker -top-px" aria-hidden="true" />
       </nav>
     </div>
   );

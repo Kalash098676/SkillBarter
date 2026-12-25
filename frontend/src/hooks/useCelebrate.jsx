@@ -1,5 +1,4 @@
 import { useCallback } from 'react';
-import { ConfettiIcon } from '@phosphor-icons/react';
 import SwapCircle from '../components/SwapCircle.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePopup } from '../context/PopupContext.jsx';
@@ -26,14 +25,10 @@ export function useCelebrate() {
       if (!swap) return;
       const isCircle = swap.type === 'circle';
       show({
-        tone: 'teal',
-        icon: ConfettiIcon,
         title: isCircle ? 'Your circle is complete' : 'Your swap is complete',
         text: isCircle ? 'All three of you taught, and all three of you learned.' : 'You both taught, and you both learned.',
         content: (
-          <div className="mx-auto w-56 max-w-full rounded-full bg-ink p-3">
-            <SwapCircle people={toPeople(swap, userId)} className="w-full" />
-          </div>
+          <SwapCircle people={toPeople(swap, userId)} drawing className="mx-auto w-72 max-w-full" />
         ),
         actions: [{ label: 'Find another match', value: '/matches', kind: 'primary', focus: true }, { label: 'Close' }],
       });

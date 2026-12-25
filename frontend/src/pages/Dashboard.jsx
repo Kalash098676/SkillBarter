@@ -1,7 +1,7 @@
-import { HandWavingIcon } from '@phosphor-icons/react';
+import { CaretRightIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
-import CreditOrbit from '../components/CreditOrbit.jsx';
 import PageHeader from '../components/PageHeader.jsx';
+import { EmptyState, Loading } from '../components/States.jsx';
 import SkillIcon from '../components/SkillIcon.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useApi } from '../hooks/useApi.js';
@@ -9,15 +9,15 @@ import { formatDayTime } from '../utils/time.js';
 
 function SkillList({ title, skills, color, emptyText }) {
   return (
-    <section className={`rounded-[2rem] p-6 ${color}`}>
-      <h2 className="mb-4 text-3xl">{title}</h2>
+    <section>
+      <h3 className="mb-2 text-sm text-ink-soft">{title}</h3>
       {skills.length === 0 ? (
         <p>{emptyText}</p>
       ) : (
         <ul className="flex flex-wrap gap-2">
           {skills.map((skill) => (
-            <li key={skill._id} className="flex items-center gap-2 rounded-full bg-white py-1.5 pr-4 pl-2 font-medium">
-              <SkillIcon name={skill.name} className="size-7" />
+            <li key={skill._id} className={`tag ${color}`}>
+              <SkillIcon name={skill.name} className="size-4" />
               {skill.name}
             </li>
           ))}
@@ -33,13 +33,13 @@ function NextUp({ userId }) {
   const classes = useApi('/sessions');
   if (swaps.error || classes.error) {
     return (
-      <p role="alert" className="mt-4 text-danger">
+      <p role="alert" className="text-danger">
         Your requests and classes did not load.{' '}
         <button type="button" className="link" onClick={() => { swaps.reload(); classes.reload(); }}>Try again</button>
       </p>
     );
   }
-  if (!swaps.data || !classes.data) return null;
+  if (!swaps.data || !classes.data) return <Loading label="Loading your requests and classes" shape="list" />;
 
   const waiting = swaps.data.swaps.filter((swap) => swap.status === 'pending' && !swap.acceptedBy.includes(userId)).length;
   const booked = classes.data.sessions.filter((session) => session.status === 'booked');
@@ -51,15 +51,15 @@ function NextUp({ userId }) {
     toFinish > 0 && { to: '/classes', text: `${toFinish} finished ${toFinish === 1 ? 'class' : 'classes'} to mark complete` },
     next && { to: '/classes', text: `Next class: ${next.skill} with ${next.with.name}, ${formatDayTime(next.startTime)}` },
   ].filter(Boolean);
-  if (items.length === 0) return null;
+  if (items.length === 0) return <EmptyState>Nothing is waiting for you right now.</EmptyState>;
 
   return (
-    <ul className="mt-6 grid gap-2">
+    <ul>
       {items.map((item) => (
-        <li key={item.text}>
-          <Link to={item.to} className="flex min-h-12 items-center gap-3 rounded-2xl border border-line bg-white px-5 py-3 font-semibold hover:bg-mist">
-            <span className="size-3 shrink-0 rounded-full bg-coral" aria-hidden="true" />
-            {item.text}
+        <li key={item.text} className="border-t border-line first:border-0">
+          <Link to={item.to} className="-mx-2 flex min-h-12 items-center justify-between gap-3 rounded-lg px-2 py-3 font-semibold transition-colors hover:bg-mist">
+            <span className="min-w-0 break-words">{item.text}</span>
+            <CaretRightIcon className="size-5 shrink-0 text-ink-soft" aria-hidden="true" />
           </Link>
         </li>
       ))}
@@ -85,43 +85,48 @@ export default function Dashboard() {
 
   return (
     <>
-      <PageHeader title={`Hi, ${user.name.split(' ')[0]}`} tone="coral" icon={HandWavingIcon}>
-        <p>{user.city}</p>
-        <div className="mt-6 flex flex-wrap gap-3 empty:hidden">
-          {missing.length === 0 && <Link to="/matches" className="btn btn-primary">Find matches</Link>}
-          {user.role === 'admin' && <Link to="/admin" className="btn btn-quiet lg:hidden">Open admin panel</Link>}
-        </div>
+      <PageHeader
+        title={`Hi, ${user.name.split(' ')[0]}`}
+        action={
+          <div className="flex flex-wrap gap-3 empty:hidden">
+            {missing.length === 0 && <Link to="/matches" className="btn btn-primary">Find matches</Link>}
+            {user.role === 'admin' && <Link to="/admin" className="btn btn-quiet lg:hidden">Open admin panel</Link>}
+          </div>
+        }
+      >
+        {user.city}
       </PageHeader>
 
       {missing.length > 0 && (
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-[2rem] bg-sun p-6">
+        <section className="card mb-4 flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
           <div>
-            <h2 className="text-3xl">Finish your profile</h2>
-            <p className="mt-1">Add {new Intl.ListFormat('en').format(missing)}.</p>
+            <h2 className="text-xl">Finish your profile</h2>
+            <p className="mt-1 text-ink-soft">Add {new Intl.ListFormat('en').format(missing)}. Then you get matches.</p>
           </div>
           <Link to="/profile" className="btn btn-primary">Finish profile</Link>
         </section>
       )}
 
-      <NextUp userId={user.id} />
-
-      <section className="mt-8 grid items-center gap-x-8 rounded-[2rem] bg-ink p-6 text-white md:grid-cols-[1fr_1.5fr] md:py-4 md:pl-10">
-        <div>
-          <h2 className="text-6xl sm:text-7xl">{user.credits} {user.credits === 1 ? 'credit' : 'credits'}</h2>
-          <p className="mt-4 text-lg text-white/80">1 credit is 1 hour of learning. Teach an hour to earn one back.</p>
-          {user.heldCredits > 0 && <p className="mt-2 text-lg font-semibold text-sun">{user.heldCredits} more held for booked classes</p>}
-        </div>
-        <CreditOrbit
-          key={[...user.teaches, 0, ...user.wants].map((skill) => skill._id).join()}
-          credits={user.credits}
-          teaches={user.teaches}
-          wants={user.wants}
-        />
-      </section>
-
-      <div className="mt-4 grid gap-4 md:grid-cols-2">
-        <SkillList title="You teach" skills={user.teaches} color="bg-coral" emptyText="No teaching skills added yet." />
-        <SkillList title="You want to learn" skills={user.wants} color="bg-teal" emptyText="No learning goals added yet." />
+      <div className="grid items-start gap-4 lg:grid-cols-[1fr_20rem]">
+        <section className="card min-w-0 p-5 sm:p-6">
+          <h2 className="mb-3 text-xl">Next up</h2>
+          <NextUp userId={user.id} />
+        </section>
+        <section className="card p-5 sm:p-6 lg:row-span-2">
+          <h2 className="text-3xl tabular-nums">{user.credits} {user.credits === 1 ? 'credit' : 'credits'}</h2>
+          {user.heldCredits > 0 && <p className="mt-1 font-semibold">{user.heldCredits} more held for booked classes</p>}
+          <p className="mt-2 text-ink-soft">1 credit is 1 hour of learning. Teach an hour to earn one back.</p>
+        </section>
+        <section className="card min-w-0 p-5 sm:p-6">
+          <div className="mb-4 flex items-center justify-between gap-4">
+            <h2 className="text-xl">Your skills</h2>
+            <Link to="/profile" className="link -my-2 inline-flex min-h-11 items-center">Edit</Link>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <SkillList title="You teach" skills={user.teaches} color="bg-coral-soft text-coral" emptyText="No teaching skills added yet." />
+            <SkillList title="You want to learn" skills={user.wants} color="bg-teal-soft text-teal" emptyText="No learning goals added yet." />
+          </div>
+        </section>
       </div>
     </>
   );

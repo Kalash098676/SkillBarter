@@ -3,6 +3,13 @@ import { User } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
 import { COOKIE_NAME, clearAuthCookie, readToken } from '../utils/token.js';
 
+// The website asks "who is logged in?" on every first visit, with ?optional.
+// Having no login is then a normal answer and not an error.
+export function allowGuest(req, res, next) {
+  if (req.query.optional !== undefined && !req.cookies[COOKIE_NAME]) return res.json({ user: null });
+  next();
+}
+
 // The user is loaded on every request, so blocking someone or changing their
 // role takes effect immediately and not when their token expires.
 export async function requireAuth(req, res, next) {

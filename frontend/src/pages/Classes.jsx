@@ -1,10 +1,9 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
-import { CalendarCheckIcon } from '@phosphor-icons/react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import PageHeader from '../components/PageHeader.jsx';
 import ClassCard from '../components/ClassCard.jsx';
-import Passport from '../components/Passport.jsx';
-import { ErrorState, Loading } from '../components/States.jsx';
+import ClassHistory from '../components/ClassHistory.jsx';
+import { EmptyPage, ErrorState, Loading } from '../components/States.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 
@@ -25,26 +24,30 @@ export default function Classes() {
     return () => clearInterval(timer);
   }, []);
 
-  // A class was just completed: go to the passport and watch the new stamp.
+  // A class was just completed: show it at the top of the completed ones.
   const completed = data?.sessions.filter((session) => session.status === 'completed').length;
   const before = useRef(undefined);
   useEffect(() => {
     if (before.current !== undefined && completed > before.current) {
-      document.getElementById('passport')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      document.getElementById('completed')?.scrollIntoView({ behavior: isCalm ? 'auto' : 'smooth' });
     }
     before.current = completed;
   }, [completed]);
 
-  if (error) return <ErrorState title="Your classes did not load" message={error} onRetry={reload} />;
-  if (!data) return <Loading label="Loading your classes" />;
+  const header = (
+    <PageHeader title="My classes">
+      {user.credits} free {user.credits === 1 ? 'credit' : 'credits'}, {user.heldCredits} held for booked classes
+    </PageHeader>
+  );
+  if (error) return <>{header}<ErrorState title="Your classes did not load" message={error} onRetry={reload} /></>;
+  if (!data) return <>{header}<Loading label="Loading your classes" /></>;
 
-  const newestFirst = data.sessions.map((session) => ({ session, phase: phaseOf(session, now) }));
-  const soonestFirst = newestFirst.toReversed();
+  const soonestFirst = data.sessions.map((session) => ({ session, phase: phaseOf(session, now) })).toReversed();
   const groups = [
     ['Happening now', soonestFirst.filter((item) => item.phase === 'live')],
     ['Finished, not closed yet', soonestFirst.filter((item) => item.phase === 'ended')],
     ['Upcoming', soonestFirst.filter((item) => item.phase === 'upcoming')],
-    ['Past', newestFirst.filter((item) => item.phase === 'past')],
   ].filter(([, items]) => items.length > 0);
 
   const handleChange = async () => {
@@ -53,27 +56,21 @@ export default function Classes() {
 
   return (
     <>
-      <PageHeader title="My classes" tone="teal" icon={CalendarCheckIcon}>
-        {user.credits} free {user.credits === 1 ? 'credit' : 'credits'}, {user.heldCredits} held for booked classes
-      </PageHeader>
-      {groups.length === 0 && (
-        <section className="mt-6 grid justify-items-center gap-4 rounded-3xl border border-line bg-white px-6 py-14 text-center">
-          <h2 className="text-2xl">No classes yet</h2>
-          <p className="max-w-md text-ink-soft">Once a swap is active, book your class from the Swaps page.</p>
-          <Link to="/swaps" className="btn btn-primary">See your swaps</Link>
-        </section>
+      {header}
+      {data.sessions.length === 0 && (
+        <EmptyPage title="No classes yet" action={<Link to="/swaps" className="btn btn-primary">See your swaps</Link>}>
+          Once a swap is active, book your class from the Swaps page.
+        </EmptyPage>
       )}
       {groups.map(([title, items]) => (
-        <Fragment key={title}>
-          {title === 'Past' && <Passport sessions={data.sessions} />}
-          <section className="mt-8">
-            <h2 className="mb-3 text-xl">{title}</h2>
-            <div className="grid gap-4 md:grid-cols-2">
-              {items.map(({ session, phase }) => <ClassCard key={session.id} session={session} phase={phase} onChange={handleChange} />)}
-            </div>
-          </section>
-        </Fragment>
+        <section key={title} className="mt-8 first-of-type:mt-0">
+          <h2 className="mb-3 text-lg">{title}</h2>
+          <div className="grid gap-4 md:grid-cols-2">
+            {items.map(({ session, phase }) => <ClassCard key={session.id} session={session} phase={phase} onChange={handleChange} />)}
+          </div>
+        </section>
       ))}
+      <ClassHistory sessions={data.sessions} onChange={handleChange} />
     </>
   );
 }

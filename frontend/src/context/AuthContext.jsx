@@ -18,16 +18,21 @@ export function AuthProvider({ children }) {
   // JavaScript cannot read the httpOnly cookie, so ask the server who we are.
   const loadUser = useCallback(async () => {
     setStatus('loading');
+    version.current += 1;
+    const started = version.current;
+    let next = null;
+    let result = 'ready';
     try {
-      const data = await api.get('/auth/me');
-      changeUser(data.user);
-      setStatus('ready');
+      next = (await api.get('/auth/me?optional')).user; // null for a guest
     } catch (err) {
-      changeUser(null);
-      // 401 = not logged in, 403 = blocked. Both are normal answers.
-      setStatus(err.status === 401 || err.status === 403 ? 'ready' : 'error');
+      // 401 = login expired, 403 = blocked. Both are normal answers.
+      if (err.status !== 401 && err.status !== 403) result = 'error';
     }
-  }, [changeUser]);
+    // The login form is already usable, so somebody may have logged in meanwhile.
+    if (started !== version.current) return;
+    setUser(next);
+    setStatus(result);
+  }, []);
 
   useEffect(() => {
     loadUser();
@@ -45,7 +50,9 @@ export function AuthProvider({ children }) {
       if (err.status !== 401 && err.status !== 403) return;
       next = null;
     }
-    if (started === version.current) setUser(next);
+    if (started !== version.current) return;
+    setUser(next);
+    setStatus('ready');
   }, []);
 
   const value = useMemo(() => {

@@ -10,7 +10,7 @@ export default function ReportMember({ userId, name }) {
   if (state === 'sent') return <p role="status" className="text-sm text-ink-soft">Report about {name} sent. An admin will review it.</p>;
   if (state === 'closed') {
     return (
-      <button type="button" className="min-h-9 justify-self-start text-sm text-ink-soft underline underline-offset-4" onClick={() => setState('open')}>
+      <button type="button" className="min-h-11 text-sm text-ink-soft underline underline-offset-4 hover:text-ink" onClick={() => setState('open')}>
         Report {name}
       </button>
     );

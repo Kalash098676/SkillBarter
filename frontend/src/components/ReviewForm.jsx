@@ -9,7 +9,7 @@ export default function ReviewForm({ teacherName, onSend, busy }) {
 
   return (
     <form
-      className="mt-4 grid gap-4 border-t border-line pt-4"
+      className="mt-4 grid gap-4 rounded-lg bg-mist p-4"
       onSubmit={(event) => {
         event.preventDefault();
         onSend({ rating, comment });
@@ -22,8 +22,8 @@ export default function ReviewForm({ teacherName, onSend, busy }) {
             <label key={value} className="cursor-pointer">
               <input type="radio" name={name} value={value} checked={rating === value} onChange={() => setRating(value)} className="peer sr-only" />
               <span
-                className={`grid size-11 place-items-center rounded-full border-2 font-display text-lg font-semibold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-teal ${
-                  value <= rating ? 'border-sun bg-sun' : 'border-line hover:bg-mist'
+                className={`grid size-11 place-items-center rounded-lg border bg-white font-semibold transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand ${
+                  value <= rating ? 'border-brand bg-brand-soft text-brand' : 'border-field hover:border-ink'
                 }`}
               >
                 {value}
@@ -35,8 +35,8 @@ export default function ReviewForm({ teacherName, onSend, busy }) {
         </div>
       </fieldset>
       <label className="grid gap-1.5">
-        <span className="font-semibold">Comment (optional)</span>
-        <textarea rows="2" maxLength={500} value={comment} onChange={(event) => setComment(event.target.value)} className="rounded-2xl border border-line bg-white px-4 py-3" />
+        <span className="text-sm font-semibold">Comment (optional)</span>
+        <textarea rows="2" maxLength={500} value={comment} onChange={(event) => setComment(event.target.value)} className="input py-2.5" />
       </label>
       <p className="text-sm text-ink-soft">Other members can read your review and your name.</p>
       <button type="submit" className="btn btn-primary justify-self-start" disabled={busy || rating === 0}>

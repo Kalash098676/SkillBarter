@@ -4,14 +4,21 @@ import { hierarchy, tree } from 'd3-hierarchy';
 const NODE = 26;
 const MIN_RING_GAP = 100;
 const LABEL_SPACE = 100; // room each person needs along their ring
-const COLORS = ['fill-coral', 'fill-sun', 'fill-teal'];
+const COLORS = [
+  { node: 'fill-coral-soft stroke-coral', letter: 'fill-coral' },
+  { node: 'fill-sun-soft stroke-sun', letter: 'fill-sun' },
+  { node: 'fill-teal-soft stroke-teal', letter: 'fill-teal' },
+];
+const YOU = { node: 'fill-brand stroke-brand', letter: 'fill-white' };
 
 const initials = (name) => name.split(' ').map((word) => word[0]).slice(0, 2).join('').toUpperCase();
 const shorten = (text) => (text.length > 11 ? `${text.slice(0, 10)}…` : text);
 
 // D3 works out the positions, React draws them. The user is in the middle and
-// each ring is one step further away, like ripples in water.
-export default function RippleTree({ data, skill }) {
+// each ring is one step further away, like ripples in water. chosen is the
+// person to mark, onPick(id) runs when somebody is clicked. The list below the
+// picture does the same for keyboards and screen readers.
+export default function RippleTree({ data, skill, chosen, onPick }) {
   const root = hierarchy(data);
 
   const perRing = [];
@@ -57,23 +64,32 @@ export default function RippleTree({ data, skill }) {
           <circle key={depth} r={depth * gap} className="fill-none stroke-line" strokeWidth="1.5" strokeDasharray="3 6" />
         ))}
         {root.links().map((link) => (
-          <line key={link.target.data.id} x1={link.source.px} y1={link.source.py} x2={link.target.px} y2={link.target.py} className="stroke-ink/40" strokeWidth="2.5" />
+          <line key={link.target.data.id} x1={link.source.px} y1={link.source.py} x2={link.target.px} y2={link.target.py} className="stroke-field" strokeWidth="1.5" />
         ))}
-        {people.map((node) => (
-          <g key={node.data.id} transform={`translate(${node.px} ${node.py})`} textAnchor="middle" className="fill-ink">
-            <title>{node.data.name}</title>
-            <circle r={NODE} className={node.depth === 0 ? 'fill-ink' : COLORS[(node.depth - 1) % 3]} />
-            <text y="6" className={`font-display text-[17px] font-semibold ${node.depth === 0 ? 'fill-white' : ''}`}>
-              {node.depth === 0 ? 'You' : initials(node.data.name)}
-            </text>
-            {node.depth > 0 && (
-              // The white outline keeps the name readable on top of lines.
-              <text y={NODE + 17} className="stroke-white text-[14px] font-semibold" strokeWidth="4" paintOrder="stroke">
-                {shorten(node.data.name.split(' ')[0])}
-              </text>
-            )}
-          </g>
-        ))}
+        {people.map((node) => {
+          const { id, name } = node.data;
+          const isYou = node.depth === 0;
+          const { node: nodeColor, letter } = isYou ? YOU : COLORS[(node.depth - 1) % 3];
+          return (
+            <g
+              key={id}
+              transform={`translate(${node.px} ${node.py})`}
+              textAnchor="middle"
+              className={`fill-ink ${isYou ? '' : 'cursor-pointer'}`}
+              onClick={isYou ? undefined : () => onPick(id)}
+            >
+              <title>{name}</title>
+              <circle r={NODE} className={nodeColor} strokeWidth={id === chosen ? 4 : 1.5} />
+              <text y="6" className={`text-[16px] font-semibold ${letter}`}>{isYou ? 'You' : initials(name)}</text>
+              {node.depth > 0 && (
+                // The white outline keeps the name readable on top of lines.
+                <text y={NODE + 17} className="stroke-white text-[14px] font-semibold" strokeWidth="4" paintOrder="stroke">
+                  {shorten(name.split(' ')[0])}
+                </text>
+              )}
+            </g>
+          );
+        })}
       </svg>
     </div>
   );

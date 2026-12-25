@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { UserCircleIcon } from '@phosphor-icons/react';
 import { useBlocker, useNavigate } from 'react-router';
 import AvailabilityPicker from '../components/AvailabilityPicker.jsx';
 import ChipPicker from '../components/ChipPicker.jsx';
@@ -45,11 +44,11 @@ const toggled = (list, value) => (list.includes(value) ? list.filter((item) => i
 
 function Section({ title, hint, error, children }) {
   return (
-    <section className="rounded-3xl border border-line bg-white p-5 sm:p-8">
-      <h2 className="text-3xl">{title}</h2>
+    <section className="card p-5 sm:p-6">
+      <h2 className="text-xl">{title}</h2>
       {hint && <p className="mt-1 text-ink-soft">{hint}</p>}
       {error && <p className="mt-2 text-danger">{error}</p>}
-      <div className="mt-5">{children}</div>
+      <div className="mt-4">{children}</div>
     </section>
   );
 }
@@ -125,9 +124,9 @@ function ProfileForm({ options }) {
   return (
     <form onSubmit={handleSubmit} noValidate>
       {/* Disabled while saving, so no click is lost when the saved copy comes back. */}
-      <fieldset disabled={isSaving} className="grid min-w-0 gap-5">
+      <fieldset disabled={isSaving} className="grid min-w-0 gap-4">
         {isPrefilled && (
-          <p className="rounded-3xl bg-teal-soft p-5 text-lg">
+          <p className="rounded-lg bg-brand-soft px-4 py-3">
             Your two skills from the front page are already chosen below. Add when you are free, then save.
           </p>
         )}
@@ -154,7 +153,7 @@ function ProfileForm({ options }) {
         )}
 
         <Section title="Languages" hint="Choose the ones you can hold a class in." error={errors.languages}>
-          <ChipPicker label="Languages" options={options.languages.map((value) => ({ value, label: value }))} selected={form.languages} onToggle={toggle('languages')} color="sun" />
+          <ChipPicker label="Languages" options={options.languages.map((value) => ({ value, label: value }))} selected={form.languages} onToggle={toggle('languages')} />
         </Section>
 
         <Section title="When are you free?" hint="Pick a day, then the hours a class could start. Times are in IST." error={errors.availability}>
@@ -162,7 +161,7 @@ function ProfileForm({ options }) {
         </Section>
       </fieldset>
 
-      <div className="sticky bottom-20 z-10 lg:bottom-3 mt-5 flex items-center justify-between gap-4 rounded-full border border-line bg-white py-2 pr-2 pl-6 shadow-lg shadow-ink/10">
+      <div className="sticky bottom-20 z-10 lg:bottom-3 mt-4 flex items-center justify-between gap-4 rounded-xl border border-line bg-white py-2 pr-2 pl-4 shadow-float">
         <p role="status" className={`text-sm sm:text-base ${status.type === 'error' ? 'text-danger' : 'text-ink-soft'}`}>
           {status.message || (isDirty ? 'Unsaved changes' : 'No changes yet')}
         </p>
@@ -178,14 +177,12 @@ export default function Profile() {
   const { user } = useAuth();
   const { data: options, error, reload } = useApi('/profile/options');
 
-  if (error) return <ErrorState title="Your profile did not load" message={error} onRetry={reload} />;
-  if (!options) return <Loading label="Loading your profile" />;
+  const header = <PageHeader title="Your profile"><Reviews userId={user.id} avgRating={user.avgRating} /></PageHeader>;
+  if (error) return <>{header}<ErrorState title="Your profile did not load" message={error} onRetry={reload} /></>;
+  if (!options) return <>{header}<Loading label="Loading your profile" /></>;
   return (
     <>
-      <PageHeader title="Your profile" tone="sun" icon={UserCircleIcon} />
-      <div className="mb-6">
-        <Reviews userId={user.id} avgRating={user.avgRating} />
-      </div>
+      {header}
       <ProfileForm options={options} />
     </>
   );

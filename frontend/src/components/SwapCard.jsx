@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api/client.js';
 import { usePopup } from '../context/PopupContext.jsx';
@@ -12,17 +12,37 @@ import SwapCircle from './SwapCircle.jsx';
 const DOTS = ['bg-coral', 'bg-sun', 'bg-teal'];
 const TYPES = { direct: 'Two-way swap', circle: 'Three-person circle', credit: 'Credit class' };
 const STATUS = {
-  pending: ['Waiting', 'bg-sun'],
-  active: ['Active', 'bg-teal'],
-  completed: ['Completed', 'bg-mist'],
-  rejected: ['Declined', 'bg-coral-soft'],
-  cancelled: ['Cancelled', 'bg-mist'],
+  pending: ['Waiting', 'bg-sun-soft text-sun'],
+  active: ['Active', 'bg-brand-soft text-brand'],
+  completed: ['Completed', 'bg-mist text-ink-soft'],
+  rejected: ['Declined', 'bg-mist text-ink-soft'],
+  cancelled: ['Cancelled', 'bg-mist text-ink-soft'],
 };
 const CLASS_STATUS = { completed: 'Class completed', disputed: 'Problem reported, waiting for an admin' };
 
 const andList = new Intl.ListFormat('en');
 
-export default function SwapCard({ swap, myId, onChange }) {
+function Status({ status, isJustActive }) {
+  const [text, color] = STATUS[status];
+  if (!isJustActive) return <span className={`tag ${color}`}>{text}</span>;
+  const [oldText, oldColor] = STATUS.pending;
+  return (
+    <span className="grid justify-items-end *:col-start-1 *:row-start-1">
+      <span className={`tag status-before ${oldColor}`} aria-hidden="true">{oldText}</span>
+      <span className={`tag status-after ${color}`}>{text}</span>
+    </span>
+  );
+}
+
+// isJustActive: the last person accepted a moment ago, so show it happening.
+export default function SwapCard({ swap, myId, isJustActive, onChange }) {
+  const card = useRef(null);
+  useEffect(() => {
+    if (!isJustActive) return;
+    // It moved to another group, which may be off screen.
+    const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    card.current.scrollIntoView({ block: 'nearest', behavior: isCalm ? 'auto' : 'smooth' });
+  }, [isJustActive]);
   const { busy, error, run } = useAction();
   const { ask } = usePopup();
   const [isBooking, setIsBooking] = useState(false);
@@ -33,7 +53,6 @@ export default function SwapCard({ swap, myId, onChange }) {
   const waitingFor = swap.members.filter((member) => !swap.acceptedBy.includes(member.id));
   const needsMe = swap.status === 'pending' && waitingFor.some((member) => isMe(member.id));
   const isSender = isMe(swap.requestedBy);
-  const [statusText, statusColor] = STATUS[swap.status];
 
   const act = (action) => run(async () => {
     await api.post(`/swaps/${swap.id}/${action}`);
@@ -51,27 +70,25 @@ export default function SwapCard({ swap, myId, onChange }) {
   const canBook = swap.status === 'active' && myClass && !myClass.session;
 
   return (
-    <article className="rounded-3xl border border-line bg-white p-5 sm:p-8">
-      <div className="flex flex-wrap items-start justify-between gap-3">
+    <article ref={card} className="card scroll-mt-20 scroll-mb-24 p-5 sm:p-6">
+      <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h3 className="text-3xl break-words">{andList.format(others.map((member) => member.name))}</h3>
-          <p className="mt-1 text-ink-soft">{TYPES[swap.type]}, {others.map((member) => member.city).join(' and ')}</p>
+          <h3 className="text-xl break-words">{andList.format(others.map((member) => member.name))}</h3>
+          <p className="text-sm text-ink-soft">{TYPES[swap.type]}, {others.map((member) => member.city).join(' and ')}</p>
         </div>
-        <span className={`rounded-full px-4 py-1.5 font-semibold ${statusColor}`}>{statusText}</span>
+        <Status status={swap.status} isJustActive={isJustActive} />
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center gap-6">
+      <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-4">
         {swap.type !== 'credit' && ['pending', 'active'].includes(swap.status) && (
-          <div className="mx-auto rounded-full bg-ink p-3 sm:mx-0">
-            <SwapCircle people={toPeople(swap, myId)} className="w-52" />
-          </div>
+          <SwapCircle people={toPeople(swap, myId)} drawing={isJustActive} leg={0.35} delay={0.2} className="mx-auto w-64 shrink-0 sm:mx-0" />
         )}
-        <ol className="grid min-w-0 flex-1 basis-60 gap-3">
+        <ol className={`grid min-w-0 flex-1 basis-60 gap-3 ${isJustActive ? 'rise' : ''}`} style={{ '--delay': '400ms' }}>
           {swap.links.map((link, i) => (
             <li key={link.teacher} className="flex gap-3">
-              <span className={`mt-1.5 size-3.5 shrink-0 rounded-full ${DOTS[i]}`} aria-hidden="true" />
-              <div>
-                <p>
+              <span className={`mt-2 size-2.5 shrink-0 rounded-full ${DOTS[i]}`} aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="break-words">
                   {isMe(link.teacher) ? 'You teach' : `${nameOf(link.teacher)} teaches`} <strong>{link.skill}</strong> to{' '}
                   {isMe(link.student) ? 'you' : nameOf(link.student)}
                 </p>
@@ -89,16 +106,16 @@ export default function SwapCard({ swap, myId, onChange }) {
       </div>
 
       {swap.status === 'pending' && !needsMe && (
-        <p className="mt-5 text-ink-soft">Waiting for {andList.format(waitingFor.map((member) => member.name))} to accept.</p>
+        <p className="mt-4 text-ink-soft">Waiting for {andList.format(waitingFor.map((member) => member.name))} to accept.</p>
       )}
 
       {isBooking && canBook ? (
-        <div className="mt-6 border-t border-line pt-6">
+        <div className="rise mt-5 border-t border-line pt-5">
           <BookingForm swapId={swap.id} teacherName={nameOf(myClass.teacher)} onBooked={async () => { await onChange(); setIsBooking(false); }} />
         </div>
       ) : null}
 
-      <div className="mt-6 flex flex-wrap gap-3 empty:hidden">
+      <div className="mt-5 flex flex-wrap gap-3 empty:hidden">
         {needsMe && (
           <>
             <button type="button" className="btn btn-primary" disabled={busy} onClick={() => act('accept')}>Accept</button>
@@ -121,7 +138,7 @@ export default function SwapCard({ swap, myId, onChange }) {
         )}
       </div>
       {error && <p role="alert" className="mt-3 text-danger">{error}</p>}
-      <div className="mt-4 grid gap-1">
+      <div className="mt-3 flex flex-wrap gap-x-5">
         {others.map((member) => <ReportMember key={member.id} userId={member.id} name={member.name} />)}
       </div>
     </article>

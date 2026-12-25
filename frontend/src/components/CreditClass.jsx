@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { PaperPlaneTiltIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -18,8 +17,6 @@ function Teacher({ teacher, skill, canPay }) {
     if (await run(() => api.post('/swaps/credit', { teacher: teacher.id, skill }))) {
       setSent(true);
       show({
-        tone: 'sun',
-        icon: PaperPlaneTiltIcon,
         title: 'Request sent',
         text: `Once ${teacher.name} accepts, you can book your class for 1 credit.`,
         actions: [{ label: 'Keep looking', kind: 'primary', focus: true }, { label: 'See it in Swaps', value: '/swaps' }],
@@ -51,7 +48,7 @@ function Teacher({ teacher, skill, canPay }) {
 function TeacherList({ skill, canPay }) {
   const { data, error, reload } = useApi(`/teachers?skill=${skill}`);
   if (error) return <ErrorState title="Teachers did not load" message={error} onRetry={reload} />;
-  if (!data) return <Loading label="Finding teachers" />;
+  if (!data) return <Loading label="Finding teachers" shape="list" />;
   if (data.teachers.length === 0) {
     return <div className="mt-6"><EmptyState>Nobody else teaches this skill yet.</EmptyState></div>;
   }
@@ -69,8 +66,8 @@ export default function CreditClass({ skill, onSkillChange }) {
   const canPay = user.credits > 0;
 
   return (
-    <section id="credit-class" className="scroll-mt-4 rounded-3xl border border-line bg-white p-5 sm:p-8">
-      <h2 className="text-3xl">Learn with a credit</h2>
+    <section id="credit-class" className="card min-w-0 scroll-mt-20 p-5 sm:p-6">
+      <h2 className="text-xl">Learn with a credit</h2>
       <p className="mt-1 text-ink-soft">
         {canPay
           ? `Ask any teacher for a one-hour class. You have ${user.credits} free ${user.credits === 1 ? 'credit' : 'credits'}.`
@@ -79,10 +76,10 @@ export default function CreditClass({ skill, onSkillChange }) {
       {error ? (
         <ErrorState title="Skills did not load" message={error} onRetry={reload} />
       ) : (
-        <label className="mt-5 grid max-w-sm gap-1.5">
-          <span className="font-semibold">Skill</span>
+        <label className="mt-4 grid gap-1.5">
+          <span className="text-sm font-semibold">Skill</span>
           <select
-            className="min-h-12 rounded-2xl border border-line bg-white px-4"
+            className="input"
             value={skill}
             onChange={(event) => onSkillChange(event.target.value)}
             disabled={!data}

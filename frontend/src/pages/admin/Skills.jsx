@@ -33,7 +33,7 @@ function SkillForm({ skill, onSave, onCancel }) {
     <form onSubmit={handleSubmit} noValidate className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-start">
       <FormField label="Skill" name="name" defaultValue={skill?.name} maxLength={50} error={problem.fields.name} />
       <FormField label="Category" name="category" defaultValue={skill?.category} maxLength={50} list="skill-categories" error={problem.fields.category} />
-      <div className="flex gap-3 sm:mt-[1.875rem]">
+      <div className="flex gap-3 sm:mt-[1.625rem]">
         <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? 'Saving' : skill ? 'Save' : 'Add skill'}</button>
         {onCancel && <button type="button" className="btn btn-quiet" onClick={onCancel}>Cancel</button>}
       </div>
@@ -49,7 +49,7 @@ export default function Skills() {
   const [problem, setProblem] = useState({ id: '', message: '' });
 
   if (error) return <ErrorState title="Skills did not load" message={error} onRetry={reload} />;
-  if (!data) return <Loading label="Loading skills" />;
+  if (!data) return <Loading label="Loading skills" shape="list" />;
 
   async function remove(skill) {
     const isSure = await ask({ title: `Remove ${skill.name}?`, text: `It also disappears from ${skill.teachers + skill.learners} profile entries.`, yes: 'Remove skill', no: 'Keep skill' });
@@ -64,7 +64,7 @@ export default function Skills() {
   }
 
   return (
-    <section className="rounded-3xl border border-line bg-white p-5 sm:p-8">
+    <section className="card p-5 sm:p-6">
       <datalist id="skill-categories">
         {[...new Set(data.skills.map((skill) => skill.category))].map((name) => <option key={name} value={name} />)}
       </datalist>
@@ -80,7 +80,7 @@ export default function Skills() {
                 <SkillForm skill={skill} onCancel={() => setEditing('')} onSave={async () => { await refresh(); setEditing(''); }} />
               ) : (
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <SkillIcon name={skill.name} className="size-9 shrink-0" />
+                  <SkillIcon name={skill.name} className="size-6 shrink-0 text-ink-soft" />
                   <div className="min-w-0 flex-1 basis-32">
                     <p className="font-semibold break-words">{skill.name}</p>
                     <p className="text-sm text-ink-soft">{skill.category}, {skill.teachers} can teach, {skill.learners} want to learn</p>

@@ -1,22 +1,17 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../context/AuthContext.jsx';
-import { ErrorState, Loading } from './States.jsx';
+import { ErrorState, PageLoading } from './States.jsx';
 
 // These only decide what to show. Real protection is requireAuth on the server.
 
-function AuthGate({ children }) {
-  const { status, retry } = useAuth();
-  if (status === 'loading') return <Loading label="Checking your login" />;
+export function RequireLogin() {
+  const { user, status, retry } = useAuth();
+  const { pathname } = useLocation();
+  if (status === 'loading') return <PageLoading />;
   if (status === 'error') {
     return <ErrorState title="Cannot reach SkillCircle" message="Check your connection and try again." onRetry={retry} />;
   }
-  return children;
-}
-
-export function RequireLogin() {
-  const { user } = useAuth();
-  const { pathname } = useLocation();
-  return <AuthGate>{user ? <Outlet /> : <Navigate to="/login" replace state={{ from: pathname }} />}</AuthGate>;
+  return user ? <Outlet /> : <Navigate to="/login" replace state={{ from: pathname }} />;
 }
 
 // Use inside RequireLogin.
@@ -25,8 +20,9 @@ export function AdminOnly() {
   return user.role === 'admin' ? <Outlet /> : <Navigate to="/dashboard" replace />;
 }
 
+// The forms are shown at once, without waiting for the login check.
 export function GuestOnly() {
   const { user } = useAuth();
   const { state } = useLocation();
-  return <AuthGate>{user ? <Navigate to={state?.from ?? '/dashboard'} replace /> : <Outlet />}</AuthGate>;
+  return user ? <Navigate to={state?.from ?? '/dashboard'} replace /> : <Outlet />;
 }

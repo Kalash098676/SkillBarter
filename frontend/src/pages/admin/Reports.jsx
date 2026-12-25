@@ -23,10 +23,10 @@ function Report({ report, onChange }) {
   const close = (question, action) => act(question, `/admin/reports/${report.id}/close`, { action });
 
   return (
-    <li className="rounded-3xl border border-line bg-white p-5 sm:p-6">
-      <h3 className="text-xl break-words">{reportedUser.name}{reportedUser.isBlocked && ' (blocked)'}</h3>
+    <li className="card p-5 sm:p-6">
+      <h3 className="text-lg break-words">{reportedUser.name}{reportedUser.isBlocked && ' (blocked)'}</h3>
       <p className="text-sm text-ink-soft">Reported by {report.reporter.name}, {formatDayTime(report.createdAt)}</p>
-      <blockquote className="mt-3 border-l-4 border-coral-soft pl-4 break-words whitespace-pre-line">{report.reason}</blockquote>
+      <blockquote className="mt-3 border-l-2 border-line pl-4 break-words whitespace-pre-line">{report.reason}</blockquote>
       {session && (
         <p className="mt-3">
           Class: <strong>{session.skill}</strong>, {session.teacher} taught {session.student}, {formatDayTime(session.startTime)}
@@ -82,7 +82,7 @@ export default function Reports() {
   return (
     <section>
       <div className="mb-5">
-        <ChipPicker label="Report status" options={[{ value: 'open', label: 'Open' }, { value: 'closed', label: 'Closed' }]} selected={[status]} onToggle={setStatus} color="teal" />
+        <ChipPicker label="Report status" options={[{ value: 'open', label: 'Open' }, { value: 'closed', label: 'Closed' }]} selected={[status]} onToggle={setStatus} />
       </div>
       <ReportList key={status} status={status} />
     </section>

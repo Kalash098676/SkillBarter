@@ -1,21 +1,39 @@
 @import 'tailwindcss';
 
-/* coral, sun and teal are the three people in a circle. ink is text and buttons. */
+/* coral, sun and teal are the three people in a circle (plum, ochre and blue).
+   Use them only for dots, arrows, badges and chosen chips. brand is for
+   buttons and links. */
 @theme {
-  --font-sans: 'Figtree Variable', system-ui, sans-serif;
-  --font-display: 'Outfit Variable', system-ui, sans-serif;
+  --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-display: var(--font-sans);
 
-  --color-ink: #1d2350;
-  --color-ink-soft: #565c84;
-  --color-line: #dcdff0;
-  --color-mist: #f3f4fc;
-  --color-coral: #ff6b52;
-  --color-coral-soft: #ffe6e1;
-  --color-sun: #ffb92e;
-  --color-sun-soft: #fff1d3;
-  --color-teal: #12a592;
-  --color-teal-soft: #d8f3ef;
-  --color-danger: #b3261e;
+  --color-ink: #18211f;
+  --color-ink-soft: #54605c;
+  --color-line: #dfe4e2;
+  --color-field: #7f8b87; /* borders of inputs and buttons, 3:1 on white */
+  --color-mist: #f5f7f6;
+  --color-brand: #17594a;
+  --color-brand-dark: #104437;
+  --color-brand-soft: #e5f0ec;
+  --color-coral: #97406b;
+  --color-coral-soft: #f7eaf1;
+  --color-sun: #87600c;
+  --color-sun-soft: #f8f0dc;
+  --color-teal: #2b6596;
+  --color-teal-soft: #e6eff7;
+  --color-danger: #b42318;
+  --color-danger-soft: #fcefed;
+
+  /* Type: 14, 16, 18, 20, 24, 32. The landing heading goes up to 52. */
+  --text-xs: 0.8125rem;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 1.2;
+  --text-hero: clamp(2.25rem, 4.6vw, 3.25rem);
+  --text-hero--line-height: 1.08;
+
+  /* Corners: lg (8px) for controls, xl (12px) for cards. */
+  --shadow-float: 0 12px 32px rgb(24 33 31 / 0.14);
+  --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
 @layer base {
@@ -26,293 +44,155 @@
     scrollbar-gutter: stable;
   }
   body {
-    @apply bg-white font-sans text-ink antialiased;
+    @apply bg-mist font-sans text-ink antialiased;
   }
   h1, h2, h3 {
-    @apply font-display font-semibold tracking-tight text-balance;
-  }
-  h1 {
-    @apply leading-[0.95] tracking-[-0.035em];
+    @apply font-semibold tracking-tight text-balance;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-teal;
+    @apply outline-2 outline-offset-2 outline-brand;
   }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
-  }
-  /* Buttons stand on a solid edge and sink into it when pressed. */
-  .btn-primary,
-  .btn-danger,
-  .btn-quiet {
-    box-shadow: 0 4px 0 var(--edge);
-    transition: transform 120ms, box-shadow 120ms, background-color 150ms;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-transparent px-4 text-center font-semibold disabled:cursor-not-allowed disabled:opacity-55;
+    transition: background-color 150ms, border-color 150ms, transform 150ms;
     &:active:not(:disabled) {
-      transform: translateY(4px);
-      box-shadow: 0 0 0 var(--edge);
+      transform: scale(0.98);
     }
   }
   .btn-primary {
-    --edge: #0b0f2b;
-    @apply bg-ink text-white hover:bg-[#2c3473];
-  }
-  .btn-danger {
-    --edge: #7a1610;
-    @apply bg-danger text-white hover:bg-[#c93a31];
+    @apply bg-brand text-white enabled:hover:bg-brand-dark [a&]:hover:bg-brand-dark;
   }
   .btn-quiet {
-    --edge: var(--color-line);
-    @apply border border-line bg-white text-ink hover:bg-mist;
+    @apply border-field bg-white text-ink enabled:hover:border-ink [a&]:hover:border-ink;
   }
-  /* Paints to both screen edges without making the page wider. */
-  .band {
-    border-image: conic-gradient(var(--band) 0 0) fill 0 / 0 / 0 100vw;
+  .btn-danger {
+    @apply bg-danger text-white enabled:hover:bg-[color-mix(in_srgb,var(--color-danger),black_15%)];
   }
-  .band-coral { --band: var(--color-coral); }
-  .band-sun { --band: var(--color-sun); }
-  .band-teal { --band: var(--color-teal); }
-  .band-ink { --band: var(--color-ink); }
+  .card {
+    @apply rounded-xl border border-line bg-white;
+  }
+  .input {
+    @apply min-h-11 rounded-lg border border-field bg-white px-3 text-base text-ink;
+    transition: border-color 150ms;
+    &:hover:not(:disabled) {
+      @apply border-ink;
+    }
+  }
   .link {
-    @apply font-semibold underline decoration-coral decoration-2 underline-offset-4;
+    @apply font-semibold text-brand underline decoration-1 underline-offset-4 hover:decoration-2;
+  }
+  .tag {
+    @apply inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-semibold;
   }
 }
 
-/* The pop-up swings down like a sign on a hinge, and swings away again. */
+/* Animations only start from a hidden state and end in the normal one. If one
+   never runs, everything is simply visible. */
+@keyframes fade {
+  from { opacity: 0; }
+}
+@keyframes fade-out {
+  to { opacity: 0; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+}
+@keyframes badge {
+  from { opacity: 0; transform: scale(0.6); }
+}
+/* Shows a dash as long as --score, starting from nothing. */
+@keyframes fill {
+  from { stroke-dashoffset: var(--score); }
+}
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+}
+
+.page-in { animation: fade 150ms ease-out; }
+.rise { animation: rise 260ms var(--ease-out) var(--delay, 0s) backwards; }
+.badge-in { animation: badge 200ms var(--ease-out); }
+/* A fast answer shows no placeholder at all. */
+.skeleton { animation: fade 200ms 150ms backwards; }
+
+/* The lines of SwapCircle.jsx, one after another. */
+.draw-line {
+  stroke-dasharray: 1;
+  animation: draw var(--leg) linear var(--delay) backwards;
+}
+.draw-head {
+  animation: fade 150ms calc(var(--delay) + var(--leg) - 100ms) backwards;
+}
+.score-arc {
+  animation: fill 700ms var(--ease-out) var(--delay, 0s) backwards;
+}
+
+/* A swap that was accepted a moment ago: "Waiting" fades into "Active". */
+.status-before { animation: fade-out 300ms 200ms ease-out both; }
+.status-after { animation: fade 300ms 200ms ease-out backwards; }
+
+/* "How it works": the lines between the steps grow once they are on screen. */
+.step-line {
+  transition: transform 300ms ease-out calc(var(--step) * 350ms + 150ms);
+  .steps:not([data-seen]) & { transform: scaleX(0); }
+  .steps:not([data-seen]) &.is-down { transform: scaleY(0); }
+}
+
+/* The line under the active tab, see useSlidingMarker.js. */
+.marker {
+  @apply pointer-events-none absolute left-0 h-0.5 w-[100px] origin-left bg-brand opacity-0;
+  transition: transform 220ms var(--ease-out), opacity 150ms;
+}
+
 .popup {
-  width: min(92vw, 32rem);
+  width: min(92vw, 28rem);
   max-height: none;
   margin: auto;
   overflow: hidden;
-  border-radius: 2rem;
+  border-radius: 12px;
   background: white;
   color: var(--color-ink);
+  box-shadow: var(--shadow-float);
   opacity: 0;
-  transform: perspective(1100px) rotateX(55deg) scale(0.94);
-  transform-origin: 50% 0;
-  transition: transform 240ms ease-in, opacity 200ms ease-in, display 240ms allow-discrete, overlay 240ms allow-discrete;
+  transform: translateY(8px);
+  transition: transform 180ms ease-out, opacity 180ms ease-out, display 180ms allow-discrete, overlay 180ms allow-discrete;
 
   &::backdrop {
-    background: rgb(29 35 80 / 0);
-    transition: background-color 240ms, display 240ms allow-discrete, overlay 240ms allow-discrete;
+    background: rgb(24 33 31 / 0.5);
+    opacity: 0;
+    transition: opacity 180ms, display 180ms allow-discrete, overlay 180ms allow-discrete;
   }
-  &[open] {
-    opacity: 1;
-    transform: perspective(1100px) rotateX(0deg);
-    transition: transform 620ms cubic-bezier(0.2, 1.5, 0.4, 1), opacity 160ms, display 620ms allow-discrete, overlay 620ms allow-discrete;
-  }
+  &[open],
   &[open]::backdrop {
-    background: rgb(29 35 80 / 0.72);
+    opacity: 1;
+    transform: none;
   }
 }
 @starting-style {
   .popup[open] {
     opacity: 0;
-    transform: perspective(1100px) rotateX(-80deg);
+    transform: translateY(8px);
   }
   .popup[open]::backdrop {
-    background: rgb(29 35 80 / 0);
-  }
-}
-
-/* A card that leans towards the mouse, see Tilt.jsx. */
-.tilt {
-  perspective: 1200px;
-}
-.tilt-card {
-  transform: rotateX(var(--lean-x, 0deg)) rotateY(var(--lean-y, 0deg));
-  transform-style: preserve-3d;
-  transition: transform 260ms ease-out;
-}
-.lift {
-  transform: translateZ(calc(var(--raised, 0) * var(--lift, 40px)));
-  transition: transform 260ms ease-out;
-}
-
-/* A match arrives face down and flips, see Reveal.jsx. */
-.reveal-waiting,
-.reveal-flipping {
-  perspective: 2200px;
-  .reveal-card {
-    position: relative;
-    transform-style: preserve-3d;
-  }
-  .reveal-front,
-  .reveal-back {
-    backface-visibility: hidden;
-  }
-  .reveal-back {
-    position: absolute;
-    inset: 0;
-    transform: rotateY(180deg);
-  }
-}
-/* Opacity stays on the outer box: on the card it would flatten the 3D, and
-   the front would show through mirrored. */
-.reveal-waiting {
-  opacity: 0;
-}
-.reveal-flipping {
-  animation: appear 220ms var(--delay, 0s) both;
-  .reveal-card {
-    animation: deal 1500ms var(--delay, 0s) both;
-  }
-  .score-arc {
-    animation: score-arc 900ms 1000ms ease-out both;
-  }
-}
-@keyframes appear {
-  from { opacity: 0; }
-}
-@keyframes deal {
-  0% {
-    transform: translateY(9rem) rotateZ(-5deg) rotateY(180deg);
-    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
-  }
-  45% {
-    transform: translateY(0) rotateZ(0deg) rotateY(180deg);
-    animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
-  }
-  100% { transform: translateY(0) rotateZ(0deg) rotateY(0deg); }
-}
-@keyframes score-arc {
-  from { stroke-dasharray: 0 300; }
-}
-
-/* The skill passport, see Passport.jsx. --level stacks the sheets: it is in
-   the transform, so a turning sheet passes over the others correctly. */
-.passport {
-  width: min(100%, 21rem);
-  aspect-ratio: 5 / 7;
-  perspective: 1800px;
-  &[data-wide] {
-    width: min(100%, 44rem);
-    aspect-ratio: 10 / 7;
-  }
-}
-.passport-book {
-  position: relative;
-  height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 800ms cubic-bezier(0.4, 0, 0.2, 1);
-  .passport[data-wide][data-closed] & { transform: translateX(-25%); }
-  .passport[data-wide][data-ended] & { transform: translateX(25%); }
-}
-.passport-sheet {
-  position: absolute;
-  inset: 0;
-  transform-origin: 0 50%;
-  transform-style: preserve-3d;
-  transform: translateZ(calc(var(--level) * 1px)) rotateY(0deg);
-  transition: transform 800ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s;
-  .passport[data-wide] & { left: 50%; }
-  &[data-turned] {
-    transform: translateZ(calc(var(--level) * 1px)) rotateY(-180deg);
-    /* On a phone a turned sheet would lie outside the booklet. */
-    .passport:not([data-wide]) & {
-      visibility: hidden;
-      transition: transform 800ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 700ms;
-    }
-  }
-}
-.passport-face {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: 0 1.5rem 1.5rem 0;
-  background: #fffdf8;
-  box-shadow: inset 1.2rem 0 1.4rem -1.2rem rgb(29 35 80 / 0.35), 0 0 0 1px rgb(29 35 80 / 0.12);
-  backface-visibility: hidden;
-}
-.passport-back {
-  border-radius: 1.5rem 0 0 1.5rem;
-  box-shadow: inset -1.2rem 0 1.4rem -1.2rem rgb(29 35 80 / 0.35), 0 0 0 1px rgb(29 35 80 / 0.12);
-  transform: rotateY(180deg);
-}
-.stamp {
-  transform: rotate(var(--stamp-lean));
-}
-.stamp-landing {
-  animation: stamp 420ms cubic-bezier(0.5, 0, 0.9, 0.6) both;
-}
-@keyframes stamp {
-  0% {
     opacity: 0;
-    transform: rotate(calc(var(--stamp-lean) + 25deg)) scale(2.6);
   }
-  60% { transform: rotate(var(--stamp-lean)) scale(0.92); }
-  100% { transform: rotate(var(--stamp-lean)) scale(1); }
 }
 
-/* Rings leave the microphone while it listens. */
-.mic-live {
-  animation: mic-live 1.4s ease-out infinite;
-}
-@keyframes mic-live {
-  from { box-shadow: 0 0 0 0 var(--color-sun), 0 0 0 0 var(--color-coral); }
-  to { box-shadow: 0 0 0 14px transparent, 0 0 0 28px transparent; }
-}
-/* Each sentence appears when its arrow arrives. */
-.spoken-line {
-  animation: spoken-line 1ms both;
-}
-@keyframes spoken-line {
-  from { opacity: 0; }
-}
-
+/* Straight to the final state. */
 @media (prefers-reduced-motion: reduce) {
-  .popup,
-  .popup[open],
-  .btn {
-    transform: none;
-    transition: opacity 120ms;
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation: none !important;
+    transition: none !important;
   }
-  @starting-style {
-    .popup[open] {
-      transform: none;
-    }
+  .status-before {
+    display: none;
   }
   .btn:active:not(:disabled) {
     transform: none;
-  }
-  .tilt-card,
-  .lift {
-    transform: none;
-  }
-  .passport-book,
-  .passport-sheet,
-  .passport:not([data-wide]) .passport-sheet[data-turned] {
-    transition: none;
-  }
-  .stamp-landing {
-    animation: none;
-  }
-  .reveal-waiting {
-    opacity: 1;
-  }
-  .reveal-flipping,
-  .reveal-flipping .reveal-card {
-    animation-duration: 1ms;
-    animation-delay: 0s;
-  }
-  .reveal-back {
-    display: none;
-  }
-  .reveal-flipping .score-arc {
-    animation: none;
-  }
-  .mic-live {
-    animation: none;
-    box-shadow: 0 0 0 6px var(--color-coral);
-  }
-  .spoken-line {
-    animation: none;
-  }
-  .motion-dot {
-    display: none;
-  }
-  .animate-spin {
-    animation-duration: 3s;
   }
 }

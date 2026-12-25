@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { ShieldCheckIcon } from '@phosphor-icons/react';
 import PageHeader from '../../components/PageHeader.jsx';
-import ChipPicker from '../../components/ChipPicker.jsx';
+import Tabs from '../../components/Tabs.jsx';
 import Members from './Members.jsx';
 import Reports from './Reports.jsx';
 import Skills from './Skills.jsx';
@@ -13,9 +12,9 @@ export default function Admin() {
   const Tab = TABS[tab];
   return (
     <>
-      <PageHeader title="Admin" tone="ink" icon={ShieldCheckIcon} />
-      <ChipPicker label="Section" options={Object.keys(TABS).map((name) => ({ value: name, label: name }))} selected={[tab]} onToggle={setTab} color="sun" />
-      <div className="mt-6">
+      <PageHeader title="Admin" />
+      <Tabs label="Section" options={Object.keys(TABS).map((name) => ({ value: name, label: name }))} value={tab} onChange={setTab} />
+      <div key={tab} className="page-in mt-6">
         <Tab />
       </div>
     </>

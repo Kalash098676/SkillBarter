@@ -37,7 +37,7 @@ export default function AvailabilityPicker({ slots, onChange }) {
 
   return (
     <>
-      <div role="group" aria-label="Day" className="grid max-w-xl grid-cols-7 gap-1 sm:gap-3">
+      <div role="group" aria-label="Day" className="grid max-w-xl grid-cols-7 gap-1 sm:gap-2">
         {DAYS.map(({ day, short, name }) => {
           const count = hoursOn(day).length;
           const isOpen = day === openDay;
@@ -48,32 +48,25 @@ export default function AvailabilityPicker({ slots, onChange }) {
               aria-pressed={isOpen}
               aria-label={`${name}, ${count} ${count === 1 ? 'hour' : 'hours'} free`}
               onClick={() => setOpenDay(day)}
-              className="grid min-w-0 justify-items-center gap-1.5 rounded-2xl py-1 text-sm font-semibold"
+              className={`grid min-w-0 justify-items-center rounded-lg border py-2 transition-colors ${isOpen ? 'border-brand bg-brand-soft' : 'border-line bg-white hover:border-field'}`}
             >
-              <span
-                className={`grid aspect-square w-full max-w-14 place-items-center rounded-full border-2 font-display text-lg transition-colors ${
-                  count ? 'border-sun bg-sun-soft' : 'border-line bg-white text-ink-soft'
-                } ${isOpen ? 'outline-2 outline-offset-2 outline-ink' : ''}`}
-              >
-                {count}
-              </span>
-              <span className={isOpen ? '' : 'text-ink-soft'}>{short}</span>
+              <span className="text-sm font-semibold">{short}</span>
+              <span className={`text-sm tabular-nums ${count ? 'font-semibold text-brand' : 'text-ink-soft'}`}>{count} h</span>
             </button>
           );
         })}
       </div>
 
-      <h3 className="mt-6 text-lg">{dayName}</h3>
+      <h3 className="mt-6 text-base">{dayName}</h3>
       <div className="mt-3 grid gap-4">
         {PARTS.map((part) => (
           <div key={part.name} className="grid gap-2 sm:grid-cols-[6rem_1fr] sm:items-center">
-            <span className="text-ink-soft">{part.name}</span>
+            <span className="text-sm text-ink-soft">{part.name}</span>
             <ChipPicker
               label={`${dayName} ${part.name.toLowerCase()}`}
               options={part.hours.map((hour) => ({ value: hour, label: hourLabel(hour) }))}
               selected={selected}
               onToggle={toggle}
-              color="sun"
             />
           </div>
         ))}

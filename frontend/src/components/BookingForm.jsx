@@ -15,7 +15,7 @@ export default function BookingForm({ swapId, teacherName, onBooked }) {
   const [busy, setBusy] = useState(false);
 
   if (error) return <ErrorState title="Free times did not load" message={error} onRetry={reload} />;
-  if (!data) return <Loading label="Loading free times" />;
+  if (!data) return <Loading label="Loading free times" shape="list" />;
   if (data.slots.length === 0) {
     return <EmptyState>{teacherName} has no free hours in the next two weeks. Ask them to update their profile.</EmptyState>;
   }
@@ -53,11 +53,11 @@ export default function BookingForm({ swapId, teacherName, onBooked }) {
   return (
     <form onSubmit={handleSubmit} noValidate className="grid gap-5">
       <div>
-        <h4 className="mb-2 font-semibold">Date</h4>
-        <ChipPicker label="Date" options={days.map((value) => ({ value, label: value }))} selected={[openDay]} onToggle={(value) => { setDay(value); setStart(''); }} color="teal" />
+        <h4 className="mb-2 text-sm font-semibold">Date</h4>
+        <ChipPicker label="Date" options={days.map((value) => ({ value, label: value }))} selected={[openDay]} onToggle={(value) => { setDay(value); setStart(''); }} />
       </div>
       <div>
-        <h4 className="mb-2 font-semibold">Start time (IST)</h4>
+        <h4 className="mb-2 text-sm font-semibold">Start time (IST)</h4>
         <ChipPicker
           label="Start time"
           options={slotsByDay.get(openDay).map((slot) => ({
@@ -66,7 +66,6 @@ export default function BookingForm({ swapId, teacherName, onBooked }) {
           }))}
           selected={[start]}
           onToggle={setStart}
-          color="teal"
         />
         {problem.fields.startTime && <p className="mt-2 text-sm text-danger">{problem.fields.startTime}</p>}
       </div>

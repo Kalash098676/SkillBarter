@@ -2,7 +2,7 @@ import { Router } from 'express';
 import {
   forgotPassword, login, logout, me, register, resendVerification, resetPassword, verifyEmail,
 } from '../controllers/authController.js';
-import { requireAuth } from '../middleware/auth.js';
+import { allowGuest, requireAuth } from '../middleware/auth.js';
 import {
   createAccountLimiter, createEmailLimiter, createLoginLimiter, createRegisterLimiter,
 } from '../middleware/rateLimit.js';
@@ -15,7 +15,7 @@ export function createAuthRoutes() {
   router.post('/register', createRegisterLimiter(), validateBody(registerSchema), register);
   router.post('/login', createLoginLimiter(), validateBody(loginSchema), createAccountLimiter(), login);
   router.post('/logout', logout);
-  router.get('/me', requireAuth, me);
+  router.get('/me', allowGuest, requireAuth, me);
   router.post('/forgot-password', emailLimiter, validateBody(forgotSchema), forgotPassword);
   router.post('/reset-password', emailLimiter, validateBody(resetSchema), resetPassword);
   router.post('/verify-email', emailLimiter, validateBody(verifySchema), verifyEmail);

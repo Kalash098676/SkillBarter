@@ -3,12 +3,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
 
 const PROBLEMS = {
-  'not-allowed': 'The microphone is blocked. Allow it in your browser settings, or choose from the lists below.',
-  'service-not-allowed': 'Speech is turned off in this browser. Choose from the lists below.',
-  'audio-capture': 'No microphone was found. Choose from the lists below.',
-  'no-speech': 'I did not hear anything. Tap and try again.',
-  network: 'Speech needs an internet connection. Try again, or choose from the lists below.',
-  'language-not-supported': 'This browser cannot listen in this language. Try the other one, or choose from the lists below.',
+  'not-allowed': 'The microphone is blocked. Allow it in your browser settings, or choose from the lists above.',
+  'service-not-allowed': 'Speech is turned off in this browser. Choose from the lists above.',
+  'audio-capture': 'No microphone was found. Choose from the lists above.',
+  'no-speech': 'I did not hear anything. Try again, or choose from the lists above.',
+  network: 'Speech needs an internet connection. Try again, or choose from the lists above.',
+  'language-not-supported': 'This browser cannot listen in this language. Try the other one, or choose from the lists above.',
 };
 
 // Turns one spoken sentence into text with the Web Speech API.
@@ -53,7 +53,7 @@ export function useSpeech(onHeard) {
     recognition.onerror = ({ error }) => {
       if (!isCurrent() || error === 'aborted') return;
       failed = true;
-      setProblem(PROBLEMS[error] ?? 'That did not work. Try again, or choose from the lists below.');
+      setProblem(PROBLEMS[error] ?? 'That did not work. Try again, or choose from the lists above.');
     };
     recognition.onend = () => {
       if (!isCurrent()) return;

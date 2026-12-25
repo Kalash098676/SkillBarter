@@ -13,7 +13,7 @@ function ReviewList({ userId }) {
   }
   if (!data) return <p role="status" className="py-2 text-ink-soft">Loading reviews</p>;
   return (
-    <ul className="my-2 grid max-w-lg gap-3 border-l-4 border-sun-soft pl-4">
+    <ul className="my-2 grid max-w-lg gap-3 border-l-2 border-line pl-4">
       {data.reviews.map((review) => (
         <li key={review.id}>
           <p>
@@ -37,7 +37,7 @@ export default function Reviews({ userId, avgRating }) {
         type="button"
         aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
-        className="inline-flex min-h-9 items-center underline decoration-line decoration-2 underline-offset-4"
+        className="inline-flex min-h-9 items-center underline underline-offset-4 hover:text-brand"
       >
         Rated {avgRating.toFixed(1)} of 5, {isOpen ? 'hide' : 'read'} reviews
       </button>

@@ -40,7 +40,7 @@ function Member({ user, onChange }) {
 function MemberList({ search }) {
   const { data, error, reload, refresh } = useApi(`/admin/users?q=${encodeURIComponent(search)}`);
   if (error) return <ErrorState title="Members did not load" message={error} onRetry={reload} />;
-  if (!data) return <Loading label="Loading members" />;
+  if (!data) return <Loading label="Loading members" shape="list" />;
   if (data.users.length === 0) return <EmptyState>No member has “{search}” in their name.</EmptyState>;
   return (
     <>
@@ -53,7 +53,7 @@ function MemberList({ search }) {
 export default function Members() {
   const [search, setSearch] = useState('');
   return (
-    <section className="rounded-3xl border border-line bg-white p-5 sm:p-8">
+    <section className="card p-5 sm:p-6">
       <form
         className="mb-4 flex flex-wrap items-end gap-3"
         onSubmit={(event) => { event.preventDefault(); setSearch(new FormData(event.currentTarget).get('q').trim()); }}

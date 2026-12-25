@@ -6,10 +6,10 @@ const MIN = 10;
 export default function ReasonForm({ label, note, onSend, onClose, busy, error }) {
   const [reason, setReason] = useState('');
   return (
-    <form className="mt-4 grid gap-3" onSubmit={(event) => { event.preventDefault(); onSend(reason); }}>
+    <form className="mt-4 grid w-full gap-3" onSubmit={(event) => { event.preventDefault(); onSend(reason); }}>
       <label className="grid gap-1.5">
-        <span className="font-semibold">{label}</span>
-        <textarea rows="3" maxLength={1000} className="rounded-2xl border border-line bg-white px-4 py-3" value={reason} onChange={(event) => setReason(event.target.value)} />
+        <span className="text-sm font-semibold">{label}</span>
+        <textarea rows="3" maxLength={1000} className="input py-2.5" value={reason} onChange={(event) => setReason(event.target.value)} />
       </label>
       <p className="text-sm text-ink-soft">{note} Write at least {MIN} characters.</p>
       {error && <p role="alert" className="text-danger">{error}</p>}

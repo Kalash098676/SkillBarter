@@ -1,124 +1,107 @@
 import { useEffect } from 'react';
-import { CalendarCheckIcon, CirclesThreeIcon, HandWavingIcon, HandshakeIcon, MicrophoneIcon } from '@phosphor-icons/react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import ClassPhotos from '../components/ClassPhotos.jsx';
-import HandsVideo from '../components/HandsVideo.jsx';
-import Logo from '../components/Logo.jsx';
-import SkillRing from '../components/SkillRing.jsx';
+import ExampleCircle from '../components/ExampleCircle.jsx';
+import SiteFooter from '../components/SiteFooter.jsx';
+import SiteHeader from '../components/SiteHeader.jsx';
 import SpeakCircle from '../components/SpeakCircle.jsx';
-import Tilt from '../components/Tilt.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
-import { usePopup } from '../context/PopupContext.jsx';
-import { readStored, store } from '../utils/storage.js';
+import { usePageTitle } from '../hooks/usePageTitle.js';
+import { useSeen } from '../hooks/useSeen.js';
 
 const steps = [
-  { title: 'List your skills', text: 'Choose what you can teach, what you want to learn and when you are free.', color: 'bg-coral', icon: HandshakeIcon, MicrophoneIcon },
-  { title: 'Find your circle', text: 'We look for two-way swaps and three-way circles, then rank the best fits.', color: 'bg-teal', icon: CirclesThreeIcon },
-  { title: 'Meet and learn', text: 'Once everyone accepts, book one-hour classes on Google Meet.', color: 'bg-ink text-white', icon: CalendarCheckIcon },
+  { title: 'List your skills', text: 'Choose what you can teach, what you want to learn and when you are free.' },
+  { title: 'Find your circle', text: 'We look for two-way swaps and three-person circles, then rank the best fits.' },
+  { title: 'Meet and learn', text: 'Once everyone accepts, book one-hour classes on Google Meet.' },
+];
+const credits = [
+  ['2 credits', 'when you join'],
+  ['1 credit', 'for one hour with any teacher'],
+  ['+1 credit', 'for every hour you teach'],
 ];
 
-const WELCOMED = 'skillcircle:welcomed';
-
-// Greets a new visitor once per browser.
-function useWelcome(isGuest) {
-  const { show } = usePopup();
-  useEffect(() => {
-    if (!isGuest || readStored(WELCOMED)) return;
-    const timer = setTimeout(() => {
-      store(WELCOMED, true);
-      show({
-        tone: 'teal',
-        icon: HandWavingIcon,
-        title: 'Swap skills, not money',
-        text: 'You teach one person. Someone else teaches you. If two people do not fit, a third one closes the circle.',
-        actions: [
-          { label: 'Look around', kind: 'primary', focus: true },
-          { label: 'Create an account', value: '/register' },
-        ],
-      });
-    }, 1200);
-    return () => clearTimeout(timer);
-  }, [isGuest, show]);
+function HowItWorks() {
+  const [list, isSeen] = useSeen();
+  return (
+    <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-14 sm:py-20">
+      <h2 className="text-2xl sm:text-3xl">How it works</h2>
+      <ol ref={list} data-seen={isSeen || undefined} className="steps mt-8 grid md:grid-cols-3">
+        {steps.map(({ title, text }, i) => (
+          <li key={title} style={{ '--step': i }} className="grid grid-cols-[auto_1fr] gap-x-4 md:block">
+            <div className="flex flex-col items-center md:flex-row">
+              <span className="grid size-10 shrink-0 place-items-center rounded-full border border-brand bg-white font-semibold text-brand">{i + 1}</span>
+              {i < steps.length - 1 && (
+                <>
+                  <span className="step-line is-down w-px flex-1 origin-top bg-brand md:hidden" aria-hidden="true" />
+                  <span className="step-line hidden h-px flex-1 origin-left bg-brand md:block" aria-hidden="true" />
+                </>
+              )}
+            </div>
+            <div className="pb-8 md:pt-4 md:pr-8 md:pb-0">
+              <h3 className="pt-1.5 text-lg md:pt-0">{title}</h3>
+              <p className="mt-1 text-ink-soft">{text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
 }
 
 export default function Landing() {
-  const { user, status } = useAuth();
-  useWelcome(status === 'ready' && !user);
+  const { user } = useAuth();
+  const { hash, key } = useLocation();
+  usePageTitle();
+
+  // Links such as /#how-it-works, also from another page.
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash, key]);
 
   return (
-    <div className="overflow-x-clip">
-      <div className="bg-sun">
-        <header className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-4">
-          <Logo />
-          {user ? (
-            <Link to="/dashboard" className="btn btn-quiet">Dashboard</Link>
-          ) : (
-            <Link to="/login" className="btn btn-quiet">Log in</Link>
-          )}
-        </header>
-
-        <section className="mx-auto grid max-w-7xl items-center gap-8 px-4 pt-6 pb-14 lg:grid-cols-[1fr_1.1fr] lg:pt-4 lg:pb-20">
+    <>
+      <SiteHeader />
+      <main>
+        <section className="mx-auto grid max-w-6xl items-center gap-x-16 gap-y-10 px-4 py-10 sm:py-14 lg:grid-cols-[1fr_27rem] lg:py-16">
           <div>
-            <h1 className="text-[clamp(3.25rem,8.6vw,6.25rem)] leading-none">
-              Teach what you know. Learn what you don’t.
-            </h1>
-            <p className="mt-6 max-w-lg text-xl">
-              No money changes hands. If two people don’t match, SkillCircle finds the third person who completes the loop.
+            <h1 className="text-hero max-w-xl">Teach what you know. Learn what you don’t.</h1>
+            <p className="mt-4 max-w-lg text-lg text-ink-soft">
+              SkillCircle finds the people who make a fair swap possible, even when it takes three. No money changes hands.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#speak" className="btn btn-primary min-h-14 px-8 text-xl">
-                <MicrophoneIcon weight="duotone" className="size-7" aria-hidden="true" />
-                Speak your circle
-              </a>
-              <Link to={user ? '/dashboard' : '/register'} className="btn btn-quiet min-h-14 px-8 text-xl">
-                {user ? 'Go to your dashboard' : 'Create an account'}
-              </Link>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link to={user ? '/dashboard' : '/register'} className="btn btn-primary min-h-12 px-5">{user ? 'Go to your dashboard' : 'Create account'}</Link>
+              <a href="#speak" className="btn btn-quiet min-h-12 px-5">Try it with your skills</a>
             </div>
           </div>
-          <div className="mx-auto w-full max-w-2xl min-w-0">
-            <SkillRing startPath={user ? '/matches' : '/register'} />
+          <div className="mx-auto w-full max-w-md min-w-0">
+            <ExampleCircle />
           </div>
         </section>
-      </div>
 
-      <main>
+        <div className="border-t border-line"><HowItWorks /></div>
         <SpeakCircle user={user} />
-
-        <HandsVideo>
-          <h2 className="text-6xl sm:text-8xl">One hour is enough to start</h2>
-          <p className="mt-5 max-w-xl text-xl">Every class is one hour on Google Meet, with one person teaching and one person learning.</p>
-        </HandsVideo>
-
-        <section>
-          <h2 className="mx-auto max-w-7xl px-4 py-14 text-5xl sm:py-20 sm:text-7xl">How it works</h2>
-          <ol className="mx-auto grid max-w-7xl gap-5 px-4 md:grid-cols-3">
-            {steps.map(({ title, text, color, icon: Icon }, i) => (
-              <li key={title}>
-                <Tilt max={9} className={`flex flex-col rounded-[2.5rem] px-6 pt-8 pb-10 md:min-h-[30rem] lg:px-9 ${color}`}>
-                  <div className="flex items-start justify-between transform-3d">
-                    <span className="lift [--lift:50px] font-display text-8xl leading-none font-semibold lg:text-9xl">{i + 1}</span>
-                    <Icon weight="duotone" className="lift size-20 [--lift:90px]" aria-hidden="true" />
-                  </div>
-                  <h3 className="lift mt-10 text-4xl md:mt-auto">{title}</h3>
-                  <p className="mt-3 max-w-sm text-lg">{text}</p>
-                </Tilt>
-              </li>
-            ))}
-          </ol>
-        </section>
-
         <ClassPhotos />
 
-        <section className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-16 md:grid-cols-[auto_1fr] md:gap-14 md:py-28">
-          <div className="grid size-44 place-items-center rounded-full border-[10px] border-sun bg-ink font-display text-8xl font-semibold text-white sm:size-56" aria-hidden="true">2</div>
-          <div>
-            <h2 className="text-5xl sm:text-6xl">No match yet? Use a credit.</h2>
-            <p className="mt-5 max-w-2xl text-xl text-ink-soft">
-              Everyone starts with 2 credits. One credit is one hour with any teacher, and you earn one back for every hour you teach.
-            </p>
+        <section className="border-t border-line">
+          <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-8 px-4 py-14 sm:py-20 lg:grid-cols-2">
+            <div>
+              <h2 className="text-2xl sm:text-3xl">No match yet? Use a credit.</h2>
+              <p className="mt-2 max-w-lg text-ink-soft">
+                Credits let you learn without swapping directly. They cannot be bought or sold: the only way to earn one is to teach.
+              </p>
+            </div>
+            <dl>
+              {credits.map(([amount, text]) => (
+                <div key={amount} className="flex items-baseline gap-6 border-t border-line py-3 first:border-0 lg:first:pt-0">
+                  <dt className="w-28 shrink-0 text-xl font-semibold tabular-nums">{amount}</dt>
+                  <dd className="text-ink-soft">{text}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
       </main>
-    </div>
+      <SiteFooter />
+    </>
   );
 }

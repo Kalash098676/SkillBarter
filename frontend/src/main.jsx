@@ -1,11 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Outlet, Route, RouterProvider, createBrowserRouter, createRoutesFromElements } from 'react-router';
-import '@fontsource-variable/figtree';
-import '@fontsource-variable/outfit';
+import '@fontsource-variable/hanken-grotesk';
 import './index.css';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
-import { Loading } from './components/States.jsx';
+import { PageLoading } from './components/States.jsx';
 import { AdminOnly, GuestOnly, RequireLogin } from './components/RouteGuards.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { PopupProvider } from './context/PopupContext.jsx';
@@ -17,13 +16,17 @@ import { lazyPage } from './utils/lazyPage.js';
 const account = () => import('./pages/account.js');
 const member = () => import('./pages/member.js');
 const admin = () => import('./pages/admin/Admin.jsx');
+const info = () => import('./pages/info.jsx');
 const notFound = () => import('./pages/NotFound.jsx');
 
 // createBrowserRouter is needed for useBlocker (the "unsaved changes" warning).
 const router = createBrowserRouter(
   createRoutesFromElements(
-    <Route element={<PopupProvider><Outlet /></PopupProvider>} errorElement={<ErrorBoundary />} hydrateFallbackElement={<Loading />}>
+    <Route element={<PopupProvider><Outlet /></PopupProvider>} errorElement={<ErrorBoundary />} hydrateFallbackElement={<PageLoading />}>
       <Route path="/" element={<Landing />} />
+      <Route path="/about" lazy={lazyPage(info, 'About')} />
+      <Route path="/privacy" lazy={lazyPage(info, 'Privacy')} />
+      <Route path="/contact" lazy={lazyPage(info, 'Contact')} />
       <Route element={<GuestOnly />}>
         <Route path="/login" lazy={lazyPage(account, 'Login')} />
         <Route path="/register" lazy={lazyPage(account, 'Register')} />

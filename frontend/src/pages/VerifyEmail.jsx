@@ -34,7 +34,7 @@ export default function VerifyEmail() {
   return (
     <AuthCard title="Confirm your email" intro="One click and your account is ready.">
       {error && (
-        <p role="alert" className="mt-5 rounded-2xl bg-coral-soft px-4 py-3 text-danger">
+        <p role="alert" className="mt-5 rounded-lg bg-danger-soft px-4 py-3 text-danger">
           {error} <Link to="/dashboard" className="link">Open SkillCircle</Link>
         </p>
       )}
