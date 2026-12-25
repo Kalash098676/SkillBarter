@@ -8,7 +8,7 @@ import { CLASS_LENGTH, upcomingStarts } from '../utils/time.js';
 const has = (ids, id) => ids.some((item) => String(item) === String(id));
 
 const SWAP_DETAILS = [
-  { path: 'members', select: 'name city' },
+  { path: 'members', select: 'name city isDeleted' },
   { path: 'links.skill', select: 'name' },
 ];
 
@@ -22,7 +22,7 @@ function present(swap, sessions) {
     requestedBy: String(swap.acceptedBy[0]), // the sender always accepts first
     acceptedBy: swap.acceptedBy.map(String),
     createdAt: swap.createdAt,
-    members: swap.members.map((user) => ({ id: String(user._id), name: user.name, city: user.city })),
+    members: swap.members.map((user) => ({ id: String(user._id), name: user.name, city: user.city, isDeleted: Boolean(user.isDeleted) })),
     links: swap.links.map((link) => {
       const session = sessions.find((s) => String(s.swap) === String(swap._id) && String(s.teacher) === String(link.teacher));
       return {

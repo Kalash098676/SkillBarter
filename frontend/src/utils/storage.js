@@ -7,6 +7,15 @@ export function readStored(key) {
   }
 }
 
+// Forgets everything SkillCircle kept in this browser.
+export function clearStored() {
+  try {
+    Object.keys(localStorage).filter((key) => key.startsWith('skillcircle:')).forEach((key) => localStorage.removeItem(key));
+  } catch {
+    // Nothing was kept.
+  }
+}
+
 export function store(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));

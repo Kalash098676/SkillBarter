@@ -50,6 +50,7 @@ export default function SwapCard({ swap, myId, isJustActive, onChange }) {
   const isMe = (id) => id === myId;
   const nameOf = (id) => swap.members.find((member) => member.id === id).name;
   const others = swap.members.filter((member) => !isMe(member.id));
+  const reachable = others.filter((member) => !member.isDeleted);
   const waitingFor = swap.members.filter((member) => !swap.acceptedBy.includes(member.id));
   const needsMe = swap.status === 'pending' && waitingFor.some((member) => isMe(member.id));
   const isSender = isMe(swap.requestedBy);
@@ -74,7 +75,7 @@ export default function SwapCard({ swap, myId, isJustActive, onChange }) {
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-xl break-words">{andList.format(others.map((member) => member.name))}</h3>
-          <p className="text-sm text-ink-soft">{TYPES[swap.type]}, {others.map((member) => member.city).join(' and ')}</p>
+          <p className="text-sm text-ink-soft">{[TYPES[swap.type], andList.format(others.map((member) => member.city).filter(Boolean))].filter(Boolean).join(', ')}</p>
         </div>
         <Status status={swap.status} isJustActive={isJustActive} />
       </div>
@@ -128,7 +129,7 @@ export default function SwapCard({ swap, myId, isJustActive, onChange }) {
           </button>
         )}
         {['active', 'completed'].includes(swap.status) &&
-          others.map((member) => (
+          reachable.map((member) => (
             <Link key={member.id} to={`/chats/${member.id}`} className="btn btn-quiet">Message {member.name.split(' ')[0]}</Link>
           ))}
         {(swap.status === 'active' || (swap.status === 'pending' && isSender)) && (
@@ -139,7 +140,7 @@ export default function SwapCard({ swap, myId, isJustActive, onChange }) {
       </div>
       {error && <p role="alert" className="mt-3 text-danger">{error}</p>}
       <div className="mt-3 flex flex-wrap gap-x-5">
-        {others.map((member) => <ReportMember key={member.id} userId={member.id} name={member.name} />)}
+        {reachable.map((member) => <ReportMember key={member.id} userId={member.id} name={member.name} />)}
       </div>
     </article>
   );

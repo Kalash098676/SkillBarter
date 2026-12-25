@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useBlocker, useNavigate } from 'react-router';
 import AvailabilityPicker from '../components/AvailabilityPicker.jsx';
 import ChipPicker from '../components/ChipPicker.jsx';
+import DeleteAccount from '../components/DeleteAccount.jsx';
 import FormField from '../components/FormField.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import Reviews from '../components/Reviews.jsx';
@@ -184,6 +185,7 @@ export default function Profile() {
     <>
       {header}
       <ProfileForm options={options} />
+      {user.role !== 'admin' && <DeleteAccount />}
     </>
   );
 }

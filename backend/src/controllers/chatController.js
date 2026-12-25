@@ -58,7 +58,7 @@ export async function readChat(req, res) {
   const other = req.params.id;
   const pair = pairKey(me, other);
   const [person, shares, newestFirst] = await Promise.all([
-    User.findById(other).select('name isBlocked').lean(),
+    User.findById(other).select('name isBlocked isDeleted').lean(),
     Swap.exists(sharedSwap(me, other)),
     Message.find({ pair }).sort({ _id: -1 }).limit(HISTORY).lean(),
   ]);
@@ -70,7 +70,7 @@ export async function readChat(req, res) {
   if (unread.length > 0) await Message.updateMany({ _id: { $in: unread } }, { $set: { readAt: new Date() } });
 
   res.json({
-    person: { id: other, name: person.name },
+    person: { id: other, name: person.name, isDeleted: Boolean(person.isDeleted) },
     canSend: Boolean(shares) && !person.isBlocked,
     messages: newestFirst.reverse().map((message) => present(message, me)),
   });

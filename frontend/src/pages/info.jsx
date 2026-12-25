@@ -88,9 +88,17 @@ export function Privacy() {
       </ul>
       <h2>Your choices</h2>
       <p>
-        You can change your profile at any time. To ask for your data or to have your account deleted, write
-        to <EmailLink /> from the email address of your account.
+        You can change your profile at any time. To ask for your data, write to <EmailLink /> from the email address of your account.
       </p>
+      <h2>Deleting your account</h2>
+      <p>Use “Delete account” at the bottom of your profile. This cannot be undone.</p>
+      <ul>
+        <li>Your name, email address, password, city, languages, skills, free hours, credits, the messages you sent and the reviews about you are removed.</li>
+        <li>Open swaps and future classes are cancelled.</li>
+        <li>Finished classes and the reviews you wrote stay visible to the other members, under the name “Deleted member”. So please leave out personal details in a review.</li>
+        <li>Reports stay visible to admins, to keep members safe.</li>
+        <li>Copies in database backups can remain for a while.</li>
+      </ul>
     </InfoPage>
   );
 }
@@ -99,7 +107,7 @@ export function Contact() {
   return (
     <InfoPage title="Contact">
       <h2>Write to us</h2>
-      <p>For any question, or to have your account deleted, write to {OWNER} at <EmailLink />.</p>
+      <p>For any question, write to {OWNER} at <EmailLink />.</p>
       <h2>A problem with a member or a class</h2>
       <p>
         Log in and use the report button in Swaps, Classes or Chats. It goes straight to an admin.

@@ -91,10 +91,10 @@ function Conversation({ id }) {
             </div>
           </form>
         ) : (
-          <p className="border-t border-line p-4 text-center text-ink-soft">You can write again when you share an active swap.</p>
+          <p className="border-t border-line p-4 text-center text-ink-soft">{data.person.isDeleted ? 'This member has deleted their account.' : 'You can write again when you share an active swap.'}</p>
         )}
       </section>
-      <div className="mt-1"><ReportMember userId={id} name={data.person.name} /></div>
+      {!data.person.isDeleted && <div className="mt-1"><ReportMember userId={id} name={data.person.name} /></div>}
     </>
   );
 }

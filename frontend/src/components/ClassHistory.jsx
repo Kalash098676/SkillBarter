@@ -11,7 +11,7 @@ function PastClass({ session, startsOpen, onChange }) {
   const { busy, error, run } = useAction();
   const [isOpen, setOpen] = useState(startsOpen);
   const isStudent = session.role === 'student';
-  const canReview = session.status === 'completed' && isStudent && !session.review;
+  const canReview = session.status === 'completed' && isStudent && !session.review && !session.with.isDeleted;
 
   const send = (review) => run(async () => {
     await api.post(`/sessions/${session.id}/review`, review);
@@ -53,7 +53,7 @@ export default function ClassHistory({ sessions, onChange }) {
   const skills = new Set(completed.map((session) => session.skill)).size;
   const people = new Set(completed.map((session) => session.with.id)).size;
   // The form is ready for the newest class without a review, others open on request.
-  const nextReview = completed.find((session) => session.role === 'student' && !session.review)?.id;
+  const nextReview = completed.find((session) => session.role === 'student' && !session.review && !session.with.isDeleted)?.id;
 
   return (
     <>

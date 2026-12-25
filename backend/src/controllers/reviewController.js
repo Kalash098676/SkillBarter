@@ -12,7 +12,12 @@ export async function createReview(req, res) {
     await mongoose.connection.transaction(async (dbSession) => {
       // Lock the teacher first, so two reviews arriving together are averaged
       // one after the other and neither is missed.
-      await User.updateOne({ _id: session.teacher }, { $inc: { __v: 1 } }, { session: dbSession });
+      const { matchedCount } = await User.updateOne(
+        { _id: session.teacher, isDeleted: { $ne: true } },
+        { $inc: { __v: 1 } },
+        { session: dbSession },
+      );
+      if (!matchedCount) throw new AppError(409, 'This member has deleted their account');
       await Review.create(
         [{ session: session._id, reviewer: req.user._id, reviewee: session.teacher, ...req.body }],
         { session: dbSession },

@@ -1,6 +1,7 @@
 import bcrypt from 'bcrypt';
 import { isSampleAccount } from '../config/env.js';
 import { User } from '../models/index.js';
+import { deleteAccount } from '../services/deleteAccount.js';
 import { sendLink, useLink } from '../services/emailLinks.js';
 import { canSendMail } from '../services/mailer.js';
 import { AppError } from '../utils/AppError.js';
@@ -69,6 +70,18 @@ export function logout(_req, res) {
 export async function me(req, res) {
   await req.user.populate(skillFields);
   res.json({ user: req.user.toPrivate() });
+}
+
+// The password is asked again, so an open laptop is not enough to do this.
+export async function deleteMe(req, res) {
+  if (req.user.role === 'admin') throw new AppError(403, 'An admin account cannot be deleted here');
+  const { passwordHash } = await User.findById(req.user._id).select('passwordHash');
+  if (!(await bcrypt.compare(req.body.password, passwordHash))) {
+    throw new AppError(400, 'This password is not correct', { password: 'This password is not correct' });
+  }
+  await deleteAccount(req.user._id);
+  clearAuthCookie(res);
+  res.status(204).end();
 }
 
 const BAD_LINK = 'This link has expired or was already used. Ask for a new one.';

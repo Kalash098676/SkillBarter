@@ -73,6 +73,10 @@ export function AuthProvider({ children }) {
       },
       login: signIn('/auth/login'),
       register: signIn('/auth/register'),
+      deleteAccount: async (password) => {
+        await api.post('/auth/delete-account', { password });
+        changeUser(null);
+      },
       logout: async () => {
         await api.post('/auth/logout');
         changeUser(null);

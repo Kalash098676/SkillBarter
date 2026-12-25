@@ -30,6 +30,8 @@ const userSchema = new Schema(
     // 0 means "no reviews yet", since real ratings are 1-5.
     avgRating: { type: Number, default: 0, min: 0, max: 5 },
     isBlocked: { type: Boolean, default: false },
+    // Only the empty account is left, see services/deleteAccount.js.
+    isDeleted: { type: Boolean, default: false },
     // false = still has to confirm. Accounts from before this feature have no
     // value and count as confirmed, so there is deliberately no default.
     emailVerified: { type: Boolean },

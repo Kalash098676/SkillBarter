@@ -13,8 +13,8 @@ export async function listSessions(req, res) {
     .sort({ startTime: -1 })
     .limit(200)
     .populate([
-      { path: 'teacher', select: 'name' },
-      { path: 'student', select: 'name' },
+      { path: 'teacher', select: 'name isDeleted' },
+      { path: 'student', select: 'name isDeleted' },
       { path: 'skill', select: 'name' },
     ]);
   const reviews = await Review.find({ session: { $in: sessions.map((session) => session._id) } }).select('session rating comment').lean();
@@ -27,7 +27,7 @@ export async function listSessions(req, res) {
       return {
         id: session.id,
         role: isTeacher ? 'teacher' : 'student',
-        with: { id: other.id, name: other.name },
+        with: { id: other.id, name: other.name, isDeleted: Boolean(other.isDeleted) },
         skill: session.skill?.name ?? 'Removed skill',
         startTime: session.startTime,
         endTime: session.endTime,

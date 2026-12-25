@@ -74,7 +74,7 @@ export async function listReports(req, res) {
     .limit(LIST_LIMIT)
     .populate([
       { path: 'reporter', select: 'name' },
-      { path: 'reportedUser', select: 'name isBlocked role' },
+      { path: 'reportedUser', select: 'name isBlocked isDeleted role' },
       {
         path: 'session',
         populate: [{ path: 'teacher', select: 'name' }, { path: 'student', select: 'name' }, { path: 'skill', select: 'name' }],
@@ -87,7 +87,7 @@ export async function listReports(req, res) {
       status: state,
       createdAt,
       reporter: { id: reporter.id, name: reporter.name },
-      reportedUser: { id: reportedUser.id, name: reportedUser.name, isBlocked: reportedUser.isBlocked, role: reportedUser.role },
+      reportedUser: { id: reportedUser.id, name: reportedUser.name, isBlocked: reportedUser.isBlocked, isDeleted: reportedUser.isDeleted, role: reportedUser.role },
       session: session && {
         status: session.status,
         skill: session.skill?.name ?? 'Removed skill',
@@ -134,7 +134,7 @@ export async function closeReport(req, res) {
 export async function listUsers(req, res) {
   const search = typeof req.query.q === 'string' ? req.query.q.trim().slice(0, 60) : '';
   const literal = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); // user text must not act as a regex
-  const users = await User.find(search ? { name: { $regex: literal, $options: 'i' } } : {})
+  const users = await User.find({ isDeleted: { $ne: true }, ...(search && { name: { $regex: literal, $options: 'i' } }) })
     .select('name city role isBlocked avgRating createdAt')
     .sort({ createdAt: -1 })
     .limit(LIST_LIMIT + 1)
@@ -165,7 +165,7 @@ export async function blockUser(req, res) {
 }
 
 export async function unblockUser(req, res) {
-  const user = await User.findByIdAndUpdate(req.params.id, { $set: { isBlocked: false } });
+  const user = await User.findOneAndUpdate({ _id: req.params.id, isDeleted: { $ne: true } }, { $set: { isBlocked: false } });
   if (!user) throw new AppError(404, 'Member not found');
   res.json({ isBlocked: false });
 }

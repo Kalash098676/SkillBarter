@@ -27,6 +27,10 @@ export const createAccountLimiter = () =>
     keyGenerator: (req) => req.body.email,
   });
 
+// Wrong passwords when deleting an account. Use after requireAuth.
+export const createDeleteLimiter = () =>
+  limiter({ windowMs: 15 * MINUTE, limit: 10, skipSuccessfulRequests: true, keyGenerator: (req) => req.user.id });
+
 export const createRegisterLimiter = () => limiter({ windowMs: 60 * MINUTE, limit: 20 });
 
 export const createEmailLimiter = () => limiter({ windowMs: 15 * MINUTE, limit: 15 });

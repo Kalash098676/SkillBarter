@@ -24,10 +24,10 @@ export const registerSchema = z.object({
   password: newPassword,
 });
 
-export const loginSchema = z.object({
-  email,
-  password: z.string('Enter your password').min(1, 'Enter your password').max(200, 'Password is too long'),
-});
+const password = z.string('Enter your password').min(1, 'Enter your password').max(200, 'Password is too long');
+
+export const loginSchema = z.object({ email, password });
+export const deleteAccountSchema = z.object({ password });
 
 const token = z.string('This link is not valid').regex(/^[\w-]{43}$/, 'This link is not valid');
 

@@ -24,7 +24,7 @@ function Report({ report, onChange }) {
 
   return (
     <li className="card p-5 sm:p-6">
-      <h3 className="text-lg break-words">{reportedUser.name}{reportedUser.isBlocked && ' (blocked)'}</h3>
+      <h3 className="text-lg break-words">{reportedUser.name}{reportedUser.isBlocked && !reportedUser.isDeleted && ' (blocked)'}</h3>
       <p className="text-sm text-ink-soft">Reported by {report.reporter.name}, {formatDayTime(report.createdAt)}</p>
       <blockquote className="mt-3 border-l-2 border-line pl-4 break-words whitespace-pre-line">{report.reason}</blockquote>
       {session && (
