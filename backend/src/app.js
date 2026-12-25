@@ -4,6 +4,8 @@ import express from 'express';
 import helmet from 'helmet';
 import mongoose from 'mongoose';
 import { env, isProduction } from './config/env.js';
+import { explore } from './controllers/exploreController.js';
+import { createExploreLimiter } from './middleware/rateLimit.js';
 import { errorHandler, notFound } from './middleware/error.js';
 import { sendsRealMail } from './services/mailer.js';
 import { usesGoogleMeet } from './services/videoLinks.js';
@@ -58,6 +60,7 @@ export function createApp() {
     });
   });
 
+  app.get('/api/explore', createExploreLimiter(), explore);
   app.use('/api/auth', createAuthRoutes());
   app.use('/api/profile', profileRoutes);
   app.use('/api/matches', matchRoutes);

@@ -80,7 +80,7 @@ export function Privacy() {
       <ul>
         <li>One cookie keeps you logged in. There are no advertising or tracking cookies.</li>
         <li>Your browser also remembers small things, such as the two skills you chose on the front page.</li>
-        <li>If you use the microphone on the front page, your browser turns your voice into text and may send it to its maker for that. SkillCircle gets neither the recording nor the text.</li>
+        <li>If you use the microphone, your browser turns your voice into text and may send it to its maker for that. SkillCircle gets neither the recording nor the text. Only the skills, languages and times that you then search for or save are sent to us.</li>
       </ul>
       <h2>Other services</h2>
       <ul>

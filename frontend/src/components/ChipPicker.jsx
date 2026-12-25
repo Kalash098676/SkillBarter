@@ -8,7 +8,8 @@ const SELECTED = {
 
 // A set of on/off buttons.
 // options: [{ value, label, icon, disabledReason }], selected: array of values.
-export default function ChipPicker({ label, options, selected, onToggle, color = 'brand' }) {
+// fresh: chosen values to mark as new, because the voice input chose them.
+export default function ChipPicker({ label, options, selected, onToggle, fresh = [], color = 'brand' }) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-2">
       {options.map(({ value, label: text, icon, disabledReason }) => {
@@ -28,6 +29,7 @@ export default function ChipPicker({ label, options, selected, onToggle, color =
           >
             {isOn ? <CheckIcon weight="bold" className="size-4 shrink-0" aria-hidden="true" /> : icon}
             {text}
+            {isOn && fresh.includes(value) && <span className="badge-in rounded bg-brand px-1.5 text-xs font-semibold text-white">New</span>}
           </button>
         );
       })}

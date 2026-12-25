@@ -35,6 +35,9 @@ export const createRegisterLimiter = () => limiter({ windowMs: 60 * MINUTE, limi
 
 export const createEmailLimiter = () => limiter({ windowMs: 15 * MINUTE, limit: 15 });
 
+// The search on the front page, per visitor.
+export const createExploreLimiter = () => limiter({ windowMs: 10 * MINUTE, limit: 40 });
+
 // Per member. Every request can send emails, so nobody can flood an inbox.
 export const createRequestLimiter = () =>
   limiter({ windowMs: 60 * MINUTE, limit: 30, keyGenerator: (req) => req.user.id });

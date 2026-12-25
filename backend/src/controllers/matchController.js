@@ -1,11 +1,15 @@
 import { Skill, Swap, User } from '../models/index.js';
 import { POINTS, findMatches, suggestSkills } from '../services/matching.js';
+import { AppError } from '../utils/AppError.js';
+import { objectId } from '../validators/swap.js';
 
 // Only what matching needs. Email is never loaded, so it cannot leak.
 const MATCH_FIELDS = 'name city languages teaches wants availability avgRating isBlocked';
 
 export async function getMatches(req, res) {
   const me = req.user;
+  const skill = objectId.optional().safeParse(req.query.skill);
+  if (!skill.success) throw new AppError(400, 'Choose a skill');
 
   // Everyone in a cycle with me either wants what I teach or teaches what I want.
   const people = await User.find({
@@ -16,7 +20,7 @@ export async function getMatches(req, res) {
     .select(MATCH_FIELDS)
     .lean();
 
-  const matches = findMatches(me, people);
+  const matches = findMatches(me, people, 10, skill.data);
 
   const skillIds = new Set(matches.flatMap((match) => match.links.flatMap((link) => link.skills)));
   const skills = await Skill.find({ _id: { $in: [...skillIds] } }).select('name').lean();

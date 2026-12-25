@@ -13,12 +13,10 @@ export function readMyCircle() {
 export const saveMyCircle = ({ teach, want }) => store(KEY, { teach, want });
 export const forgetMyCircle = () => store(KEY, null);
 
-// You teach Dev, Dev teaches Riya, Riya teaches you. Dev and Riya are made up.
-export function exampleCircle({ teach, want }) {
-  const third = ['Baking', 'Yoga', 'Drawing'].find((name) => name !== teach && name !== want);
-  return [
-    { name: 'You', teaches: teach },
-    { name: 'Dev', teaches: third, isExample: true },
-    { name: 'Riya', teaches: want, isExample: true },
-  ];
-}
+// Where the two skills go in a circle of three. The other two are places and
+// not people, so they have no names.
+export const drawnCircle = (skills) => [
+  { name: 'You', teaches: skills?.teach },
+  { name: 'Third member', teaches: skills && 'another skill' },
+  { name: 'Your teacher', teaches: skills?.want },
+];

@@ -2,7 +2,7 @@ import ChipPicker from './ChipPicker.jsx';
 import SkillIcon from './SkillIcon.jsx';
 
 // blocked: skills already chosen in the other list (teach vs learn).
-export default function SkillPicker({ skills, selected, blocked, blockedReason, max, onToggle, color }) {
+export default function SkillPicker({ skills, selected, blocked, blockedReason, max, onToggle, fresh, color }) {
   const byCategory = new Map();
   for (const skill of skills) {
     byCategory.set(skill.category, [...(byCategory.get(skill.category) ?? []), skill]);
@@ -25,6 +25,7 @@ export default function SkillPicker({ skills, selected, blocked, blockedReason, 
             options={items.map((skill) => ({ value: skill._id, label: skill.name, icon: <SkillIcon name={skill.name} className="size-5 shrink-0 text-ink-soft" />, disabledReason: reason(skill._id) }))}
             selected={selected}
             onToggle={onToggle}
+            fresh={fresh}
             color={color}
           />
         </div>

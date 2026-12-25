@@ -21,7 +21,7 @@ function toNode(user) {
     teaches: new Set(user.teaches.map(String)),
     wants: new Set(user.wants.map(String)),
     languages: new Set(user.languages),
-    slots: new Set(user.availability.map((slot) => slot.day * 24 + slot.hour)),
+    slots: new Set((user.availability ?? []).map((slot) => slot.day * 24 + slot.hour)),
   };
 }
 
@@ -110,12 +110,22 @@ function toPeople(me, users) {
   return [...people.values()];
 }
 
-export function findMatches(currentUser, allUsers, limit = 10) {
+// With a skill id: only matches in which somebody else teaches that skill.
+export function findMatches(currentUser, allUsers, limit = 10, skill = null) {
   const me = toNode(currentUser);
   return findCycles(me, toPeople(me, allUsers))
     .map(buildMatch)
+    .filter((match) => !skill || match.links.some((link) => link.teacher !== me.id && link.skills.includes(skill)))
     .sort((a, b) => b.score - a.score || a.members.length - b.members.length || a.id.localeCompare(b.id))
     .slice(0, limit);
+}
+
+// How many two-way swaps and three-person circles are possible.
+export function countCycles(currentUser, allUsers) {
+  const me = toNode(currentUser);
+  const cycles = findCycles(me, toPeople(me, allUsers));
+  const swaps = cycles.filter((cycle) => cycle.length === 2).length;
+  return { swaps, circles: cycles.length - swaps };
 }
 
 // "One skill away": for each skill I cannot teach yet, pretend I learned it and

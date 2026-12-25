@@ -5,7 +5,7 @@ import ExampleCircle from '../components/ExampleCircle.jsx';
 import Reveal from '../components/Reveal.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
-import SpeakCircle from '../components/SpeakCircle.jsx';
+import FindByVoice from '../components/FindByVoice.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 import { useSeen } from '../hooks/useSeen.js';
@@ -71,7 +71,7 @@ export default function Landing() {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link to={user ? '/dashboard' : '/register'} className="btn btn-primary min-h-12 px-5">{user ? 'Go to your dashboard' : 'Create account'}</Link>
-              <a href="#speak" className="btn btn-quiet min-h-12 px-5">Try it with your skills</a>
+              <a href="#speak" className="btn btn-quiet min-h-12 px-5">Find a match by voice</a>
             </div>
           </div>
           <div className="mx-auto w-full max-w-md min-w-0">
@@ -80,7 +80,7 @@ export default function Landing() {
         </section>
 
         <div className="border-t border-line"><Reveal><HowItWorks /></Reveal></div>
-        <Reveal><SpeakCircle user={user} /></Reveal>
+        <Reveal><FindByVoice user={user} /></Reveal>
         <ClassPhotos />
 
         <section className="border-t border-line">

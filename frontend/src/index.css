@@ -182,6 +182,17 @@
   animation: pulse-soft 2s ease-in-out infinite;
 }
 
+/* Two rings that leave the microphone button while it listens. */
+@keyframes listen {
+  from { opacity: 0.55; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.12, 1.55); }
+}
+.listen-ring {
+  @apply pointer-events-none absolute inset-0 rounded-lg border-2 border-brand opacity-0;
+  animation: listen 1.8s ease-out infinite;
+  &.is-late { animation-delay: 0.9s; }
+}
+
 /* The line under the active tab, see useSlidingMarker.js. */
 .marker {
   @apply pointer-events-none absolute left-0 h-0.5 w-[100px] origin-left bg-brand opacity-0;

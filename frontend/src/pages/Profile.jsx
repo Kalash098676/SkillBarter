@@ -7,6 +7,7 @@ import FormField from '../components/FormField.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import Reviews from '../components/Reviews.jsx';
 import SkillPicker from '../components/SkillPicker.jsx';
+import VoiceProfile from '../components/VoiceProfile.jsx';
 import { EmptyState, ErrorState, Loading } from '../components/States.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePopup } from '../context/PopupContext.jsx';
@@ -43,6 +44,34 @@ const fingerprint = (form) =>
 
 const toggled = (list, value) => (list.includes(value) ? list.filter((item) => item !== value) : [...list, value]);
 
+const NOTHING_NEW = { teaches: [], wants: [], languages: [], availability: [] };
+
+// Adds what was heard to the form. Nothing that was chosen is ever removed.
+function addHeard(form, heard, options) {
+  const next = { ...form };
+  const fresh = { ...NOTHING_NEW };
+  const skipped = [];
+  const names = { teaches: [], wants: [] };
+  for (const [field, other] of [['teaches', 'wants'], ['wants', 'teaches']]) {
+    for (const name of heard[field]) {
+      const id = options.skills.find((skill) => skill.name === name)?._id;
+      if (!id) skipped.push(`${name} is not in the list of skills.`);
+      else if (next[other].includes(id)) skipped.push(`${name} is already chosen in the other list.`);
+      else if (!next[field].includes(id) && next[field].length >= options.maxSkills) skipped.push(`${name} does not fit: you can choose up to ${options.maxSkills} skills.`);
+      else if (!next[field].includes(id)) {
+        next[field] = [...next[field], id];
+        fresh[field] = [...fresh[field], id];
+        names[field].push(name);
+      }
+    }
+  }
+  fresh.languages = heard.languages.filter((name) => options.languages.includes(name) && !form.languages.includes(name));
+  next.languages = [...form.languages, ...fresh.languages];
+  fresh.availability = heard.slots.filter((slot) => !form.availability.some((old) => old.day === slot.day && old.hour === slot.hour));
+  next.availability = [...form.availability, ...fresh.availability];
+  return { next, fresh, answer: { added: { ...names, languages: fresh.languages, slots: fresh.availability }, skipped } };
+}
+
 function Section({ title, hint, error, children }) {
   return (
     <section className="card p-5 sm:p-6">
@@ -61,6 +90,7 @@ function ProfileForm({ options }) {
   const justSaved = useRef(false);
   const [form, setForm] = useState(() => withMyCircle(toForm(user), options.skills));
   const [start, setStart] = useState(form); // the form before anything was changed by hand
+  const [voice, setVoice] = useState({ count: 0, fresh: NOTHING_NEW, before: null }); // what the voice input chose
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState({ type: 'idle', message: '' }); // idle | saving | saved | error
 
@@ -92,8 +122,23 @@ function ProfileForm({ options }) {
 
   function change(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
+    setVoice((old) => ({ ...old, before: null })); // undoing would lose this change
     setErrors((current) => ({ ...current, [field]: undefined }));
     setStatus({ type: 'idle', message: '' });
+  }
+  function handleHeard(heard) {
+    const { next, fresh, answer } = addHeard(form, heard, options);
+    if (fingerprint(next) !== fingerprint(form)) {
+      setVoice((old) => ({ count: old.count + 1, fresh, before: form }));
+      setForm(next);
+      setErrors({});
+      setStatus({ type: 'idle', message: '' });
+    }
+    return answer;
+  }
+  function undoVoice() {
+    setForm(voice.before);
+    setVoice((old) => ({ count: old.count + 1, fresh: NOTHING_NEW, before: null }));
   }
   const toggle = (field) => (value) => change(field, toggled(form[field], value));
 
@@ -112,6 +157,7 @@ function ProfileForm({ options }) {
       }
       setForm(toForm(saved));
       setStart(toForm(saved));
+      setVoice((old) => ({ count: old.count, fresh: NOTHING_NEW, before: null }));
       const missing = saved.teaches.length === 0 ? 'teach' : 'want to learn';
       setStatus({ type: 'saved', message: `Profile saved. Add a skill you ${missing} to get matches.` });
     } catch (err) {
@@ -131,6 +177,7 @@ function ProfileForm({ options }) {
             Your two skills from the front page are already chosen below. Add when you are free, then save.
           </p>
         )}
+        <VoiceProfile onHeard={handleHeard} onUndo={undoVoice} canUndo={Boolean(voice.before)} />
         <Section title="About you">
           <div className="grid gap-5 sm:grid-cols-2">
             <FormField label="Name" autoComplete="name" value={form.name} error={errors.name} onChange={(e) => change('name', e.target.value)} />
@@ -145,20 +192,20 @@ function ProfileForm({ options }) {
         ) : (
           <>
             <Section title="I can teach" hint={`${form.teaches.length} of ${options.maxSkills} chosen`} error={errors.teaches}>
-              <SkillPicker {...skillProps} selected={form.teaches} blocked={form.wants} blockedReason="Already in “I want to learn”" onToggle={toggle('teaches')} color="coral" />
+              <SkillPicker {...skillProps} selected={form.teaches} blocked={form.wants} blockedReason="Already in “I want to learn”" fresh={voice.fresh.teaches} onToggle={toggle('teaches')} color="coral" />
             </Section>
             <Section title="I want to learn" hint={`${form.wants.length} of ${options.maxSkills} chosen`} error={errors.wants}>
-              <SkillPicker {...skillProps} selected={form.wants} blocked={form.teaches} blockedReason="Already in “I can teach”" onToggle={toggle('wants')} color="teal" />
+              <SkillPicker {...skillProps} selected={form.wants} blocked={form.teaches} blockedReason="Already in “I can teach”" fresh={voice.fresh.wants} onToggle={toggle('wants')} color="teal" />
             </Section>
           </>
         )}
 
         <Section title="Languages" hint="Choose the ones you can hold a class in." error={errors.languages}>
-          <ChipPicker label="Languages" options={options.languages.map((value) => ({ value, label: value }))} selected={form.languages} onToggle={toggle('languages')} />
+          <ChipPicker label="Languages" options={options.languages.map((value) => ({ value, label: value }))} selected={form.languages} fresh={voice.fresh.languages} onToggle={toggle('languages')} />
         </Section>
 
         <Section title="When are you free?" hint="Pick a day, then the hours a class could start. Times are in IST." error={errors.availability}>
-          <AvailabilityPicker slots={form.availability} onChange={(slots) => change('availability', slots)} />
+          <AvailabilityPicker key={voice.count} fresh={voice.fresh.availability} slots={form.availability} onChange={(slots) => change('availability', slots)} />
         </Section>
       </fieldset>
 

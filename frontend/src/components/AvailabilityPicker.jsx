@@ -21,10 +21,11 @@ const PARTS = [
 
 const hourLabel = (hour) => `${hour % 12 || 12} ${hour < 12 ? 'am' : 'pm'}`;
 
-export default function AvailabilityPicker({ slots, onChange }) {
+export default function AvailabilityPicker({ slots, onChange, fresh = [] }) {
   const [openDay, setOpenDay] = useState(() => DAYS.find(({ day }) => slots.some((s) => s.day === day))?.day ?? 1);
   const hoursOn = (day) => slots.filter((slot) => slot.day === day).map((slot) => slot.hour);
   const selected = hoursOn(openDay);
+  const isFresh = (day) => fresh.some((slot) => slot.day === day && hoursOn(day).includes(slot.hour));
   const dayName = DAYS.find(({ day }) => day === openDay).name;
 
   function toggle(hour) {
@@ -46,12 +47,13 @@ export default function AvailabilityPicker({ slots, onChange }) {
               key={day}
               type="button"
               aria-pressed={isOpen}
-              aria-label={`${name}, ${count} ${count === 1 ? 'hour' : 'hours'} free`}
+              aria-label={`${name}, ${count} ${count === 1 ? 'hour' : 'hours'} free${isFresh(day) ? ', new' : ''}`}
               onClick={() => setOpenDay(day)}
               className={`grid min-w-0 justify-items-center rounded-lg border py-2 transition-colors ${isOpen ? 'border-brand bg-brand-soft' : 'border-line bg-white hover:border-field'}`}
             >
               <span className="text-sm font-semibold">{short}</span>
               <span className={`text-sm tabular-nums ${count ? 'font-semibold text-brand' : 'text-ink-soft'}`}>{count} h</span>
+              {isFresh(day) && <span className="badge-in mt-0.5 rounded bg-brand px-1 text-xs font-semibold text-white">New</span>}
             </button>
           );
         })}
@@ -67,6 +69,7 @@ export default function AvailabilityPicker({ slots, onChange }) {
               options={part.hours.map((hour) => ({ value: hour, label: hourLabel(hour) }))}
               selected={selected}
               onToggle={toggle}
+              fresh={fresh.filter((slot) => slot.day === openDay).map((slot) => slot.hour)}
             />
           </div>
         ))}

@@ -3,12 +3,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
 
 const PROBLEMS = {
-  'not-allowed': 'The microphone is blocked. Allow it in your browser settings, or choose from the lists above.',
-  'service-not-allowed': 'Speech is turned off in this browser. Choose from the lists above.',
-  'audio-capture': 'No microphone was found. Choose from the lists above.',
-  'no-speech': 'I did not hear anything. Try again, or choose from the lists above.',
-  network: 'Speech needs an internet connection. Try again, or choose from the lists above.',
-  'language-not-supported': 'This browser cannot listen in this language. Try the other one, or choose from the lists above.',
+  'not-allowed': 'The microphone is blocked. Allow it in your browser settings, or type or choose instead.',
+  'service-not-allowed': 'Speech is turned off in this browser. Type or choose instead.',
+  'audio-capture': 'No microphone was found. Type or choose instead.',
+  'no-speech': 'I did not hear anything. Try again, or type or choose instead.',
+  network: 'Speech needs an internet connection. Try again, or type or choose instead.',
+  'language-not-supported': 'This browser cannot listen in this language. Try the other one, or type or choose instead.',
 };
 
 // Turns one spoken sentence into text with the Web Speech API.
@@ -18,6 +18,7 @@ export function useSpeech(onHeard) {
   const [isListening, setListening] = useState(false);
   const [text, setText] = useState('');
   const [problem, setProblem] = useState('');
+  const [isBlocked, setBlocked] = useState(false);
   const current = useRef(null);
   const handler = useRef(onHeard);
   useEffect(() => { handler.current = onHeard; });
@@ -34,6 +35,7 @@ export function useSpeech(onHeard) {
     cancel();
     setText('');
     setProblem('');
+    setBlocked(false);
     const recognition = new Recognition();
     current.current = recognition;
     recognition.lang = language;
@@ -53,7 +55,8 @@ export function useSpeech(onHeard) {
     recognition.onerror = ({ error }) => {
       if (!isCurrent() || error === 'aborted') return;
       failed = true;
-      setProblem(PROBLEMS[error] ?? 'That did not work. Try again, or choose from the lists above.');
+      setBlocked(error === 'not-allowed' || error === 'service-not-allowed');
+      setProblem(PROBLEMS[error] ?? 'That did not work. Try again, or type or choose instead.');
     };
     recognition.onend = () => {
       if (!isCurrent()) return;
@@ -71,5 +74,5 @@ export function useSpeech(onHeard) {
     }
   }
 
-  return { isSupported: Boolean(Recognition), isListening, text, problem, start, stop: () => current.current?.stop() };
+  return { isSupported: Boolean(Recognition), isListening, isBlocked, text, problem, start, stop: () => current.current?.stop() };
 }

@@ -74,6 +74,37 @@ function findAll(text, choices, better) {
 const byLength = (a, b) => b.end - b.start - (a.end - a.start);
 const byRank = (a, b) => a.rank - b.rank || byLength(a, b);
 
+// Which sign belongs to each thing in the text. Returns the things with a role
+// (undefined if it is not clear) and the sign's own words.
+function giveRoles(text, things, signPatterns) {
+  // A sign inside a skill name, such as "dance karti", does not count twice.
+  let signs = findAll(text, signPatterns, byRank)
+    .filter((sign) => things.every((thing) => sign.end <= thing.start || sign.start >= thing.end));
+  // "sikhani" is heard both for "to teach" and "to learn". If the sentence
+  // already says what the person teaches, it must be the other one. "Hindi aati
+  // hai" says that only where languages are not asked for.
+  const isAboutLanguage = (sign) => things.findLast((thing) => thing.end <= sign.start)?.isLanguage;
+  const saysTeach = signs.some((sign) => sign.role === 'teach' && !isAboutLanguage(sign));
+  signs = signs.map((sign) => (sign.role === 'unsure' ? { ...sign, role: saysTeach ? 'want' : 'teach' } : sign));
+  if (signs.length === 0) return things;
+
+  // The other word order: "guitar I can teach", "mujhe aata hai guitar".
+  const isOneLanguage = signs.every((sign) => sign.comesFirst === signs[0].comesFirst);
+  const startsWithSign = signs[0].start < things[0].start;
+  const endsWithSign = signs.at(-1).start > things.at(-1).start;
+  const isTurned = isOneLanguage && startsWithSign !== endsWithSign && startsWithSign !== signs[0].comesFirst;
+
+  return things.map((thing) => {
+    const before = signs.findLast((sign) => sign.end <= thing.start);
+    const after = signs.find((sign) => sign.start >= thing.end);
+    const options = [];
+    if (before && before.comesFirst !== isTurned) options.push([thing.start - before.end, before]);
+    if (after && after.comesFirst === isTurned) options.push([after.start - thing.end, after]);
+    const sign = options.sort((a, b) => a[0] - b[0])[0]?.[1];
+    return { ...thing, role: sign?.role, sign: sign && text.slice(sign.start, sign.end) };
+  });
+}
+
 // The answer has teach and want (a skill name or null) and heard, every skill
 // in the sentence. When it is not clear who does what, both stay null.
 export function hearSkills(sentence) {
@@ -83,29 +114,8 @@ export function hearSkills(sentence) {
   const answer = { teach: null, want: null, heard };
   if (skills.length === 0) return answer;
 
-  // A sign inside a skill name, such as "dance karti", does not count twice.
-  let signs = findAll(text, getPatterns().signs, byRank)
-    .filter((sign) => skills.every((skill) => sign.end <= skill.start || sign.start >= skill.end));
-  // "sikhani" is heard both for "to teach" and "to learn". If the sentence
-  // already says what the person teaches, it must be the other one.
-  const saysTeach = signs.some((sign) => sign.role === 'teach');
-  signs = signs.map((sign) => (sign.role === 'unsure' ? { ...sign, role: saysTeach ? 'want' : 'teach' } : sign));
-  if (signs.length === 0) return answer;
-
-  // The other word order: "guitar I can teach", "mujhe aata hai guitar".
-  const isOneLanguage = signs.every((sign) => sign.comesFirst === signs[0].comesFirst);
-  const startsWithSign = signs[0].start < skills[0].start;
-  const endsWithSign = signs.at(-1).start > skills.at(-1).start;
-  const isTurned = isOneLanguage && startsWithSign !== endsWithSign && startsWithSign !== signs[0].comesFirst;
-
-  for (const skill of skills) {
-    const before = signs.findLast((sign) => sign.end <= skill.start);
-    const after = signs.find((sign) => sign.start >= skill.end);
-    const options = [];
-    if (before && before.comesFirst !== isTurned) options.push([skill.start - before.end, before]);
-    if (after && after.comesFirst === isTurned) options.push([after.start - skill.end, after]);
-    const role = options.sort((a, b) => a[0] - b[0])[0]?.[1].role;
-    if (role && !answer[role] && skill.name !== answer.teach && skill.name !== answer.want) answer[role] = skill.name;
+  for (const { name, role } of giveRoles(text, skills, getPatterns().signs)) {
+    if (role && !answer[role] && name !== answer.teach && name !== answer.want) answer[role] = name;
   }
 
   // Two skills and one is clear: the other one has the other role.
@@ -114,4 +124,69 @@ export function hearSkills(sentence) {
     answer[answer.teach ? 'want' : 'teach'] = other;
   }
   return answer;
+}
+
+// The languages of the profile form.
+const LANGUAGES = [
+  ['Assamese', 'assamese|asamiya|असमिया'],
+  ['Bengali', 'bengali|bangla|बंगाली|बांग्ला'],
+  ['English', 'english|angrezi|angreji|इंग्लिश|अंग्रेजी'],
+  ['Gujarati', 'gujarati|गुजराती'],
+  ['Hindi', 'hindi|हिंदी|हिन्दी'],
+  ['Kannada', 'kannada|कन्नड|कन्नडा'],
+  ['Malayalam', 'malayalam|मलयालम'],
+  ['Marathi', 'marathi|मराठी'],
+  ['Odia', 'odia|oriya|उडिया|ओडिया'],
+  ['Punjabi', 'punjabi|panjabi|पंजाबी'],
+  ['Tamil', 'tamil|तमिल'],
+  ['Telugu', 'telugu|तेलुगु|तेलुगू'],
+  ['Urdu', 'urdu|उर्दू'],
+];
+const SPEAK_SIGNS = [
+  [true, 'speak', '(?:can |i )?speak|speaking|fluent in|talk in|my languages? (?:is|are)|languages?'],
+  [false, 'speak', 'bol(?:ta|ti|te|leta|leti| sakt\\p{L}*| let\\p{L}*)|baat kar\\p{L}*'],
+  [false, 'speak', 'बोल(?:ता|ती|ते| सकत[\\p{L}\\p{M}]*| लेत[\\p{L}\\p{M}]*)|बात कर[\\p{L}\\p{M}]*'],
+];
+const LESSON = /teach|sikha|seekha|sekha|padha|सिखा|पढा/;
+
+let profilePatterns;
+const getProfilePatterns = () => {
+  profilePatterns ??= {
+    // Hindi and English are languages and skills. findAll keeps the first one
+    // for the same words, and hearProfile() decides by what is said about it.
+    things: [
+      ...LANGUAGES.map(([name, words]) => ({ name, isLanguage: true, pattern: wholeWord(words) })),
+      ...getPatterns().skills,
+    ],
+    signs: [...SPEAK_SIGNS.map(([comesFirst, role, words]) => ({ comesFirst, role, pattern: wholeWord(words) })), ...getPatterns().signs],
+  };
+  return profilePatterns;
+};
+const SKILL_OF_LANGUAGE = { English: 'Spoken English', Hindi: 'Hindi' };
+
+// Every skill and language in a longer sentence, for the profile form. A skill
+// without a clear role goes into `unclear`.
+export function hearProfile(sentence) {
+  const text = clean(sentence);
+  const things = findAll(text, getProfilePatterns().things, byLength);
+  const lists = { teach: new Set(), want: new Set(), speak: new Set(), unclear: new Set() };
+  if (things.length > 0) {
+    for (const { name, isLanguage, role, sign } of giveRoles(text, things, getProfilePatterns().signs)) {
+      if (!isLanguage) {
+        lists[role === 'teach' || role === 'want' ? role : 'unclear'].add(name);
+      } else if (role === 'want' || (role === 'teach' && LESSON.test(sign))) {
+        // "I teach Hindi" is a skill, "I know Hindi" is a language. There is no
+        // such skill for the other languages, so those are left out.
+        if (SKILL_OF_LANGUAGE[name]) lists[role].add(SKILL_OF_LANGUAGE[name]);
+      } else {
+        lists.speak.add(name);
+      }
+    }
+  }
+  return {
+    teaches: [...lists.teach],
+    wants: [...lists.want].filter((name) => !lists.teach.has(name)),
+    languages: [...lists.speak],
+    unclear: [...lists.unclear].filter((name) => !lists.teach.has(name) && !lists.want.has(name)),
+  };
 }
