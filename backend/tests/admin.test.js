@@ -20,7 +20,7 @@ beforeEach(async () => {
 // student books a class with teacher; returns ids
 async function booked(student, teacher, skill, slot = 5) {
   const swap = (await student.post('/api/swaps/credit', { teacher: teacher.id, skill })).json.id;
-  await teacher.post(`/api/swaps/${swap}/accept`);
+  await ctx.acceptOnly(swap, teacher);
   const { slots } = (await student.get(`/api/swaps/${swap}/slots`)).json;
   const res = await student.post('/api/sessions', { swap, startTime: slots[slot].start, meetLink: 'meet.google.com/abc-defg-hij' });
   return { swap, session: res.json.id };
@@ -37,9 +37,9 @@ test('every admin route refuses members and guests', async () => {
   const id = a.id;
   const calls = [
     ['get', '/skills'], ['post', '/skills'], ['put', `/skills/${guitar}`], ['del', `/skills/${guitar}`],
-    ['get', '/reports'], ['post', `/reports/${id}/close`], ['get', '/users'], ['post', `/users/${id}/block`], ['post', `/users/${id}/unblock`],
+    ['get', '/overview'], ['get', '/me'], ['get', '/reports'], ['post', `/reports/${id}/close`], ['get', '/users'], ['post', `/users/${id}/block`], ['post', `/users/${id}/unblock`],
   ];
-  for (const [method, path] of calls) assert.equal((await b[method](`/api/admin${path}`, {})).status, 403, path);
+  for (const [method, path] of calls) assert.equal((await b[method](`/api/admin${path}`, {})).status, 401, path);
   assert.equal((await ctx.get('/api/admin/users')).status, 401);
 });
 
@@ -111,7 +111,7 @@ test('blocking logs the member out, ends swaps and releases credits', async () =
 
 test('blocking while a class is being booked never strands a credit', async () => {
   const swap = (await b.post('/api/swaps/credit', { teacher: a.id, skill: guitar })).json.id;
-  await a.post(`/api/swaps/${swap}/accept`);
+  await ctx.acceptOnly(swap, a);
   const { slots } = (await b.get(`/api/swaps/${swap}/slots`)).json;
   await Promise.all([
     b.post('/api/sessions', { swap, startTime: slots[3].start, meetLink: 'meet.google.com/abc-defg-hij' }),

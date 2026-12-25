@@ -5,7 +5,7 @@ import { deleteAccount } from '../services/deleteAccount.js';
 import { sendLink, useLink } from '../services/emailLinks.js';
 import { canSendMail } from '../services/mailer.js';
 import { AppError } from '../utils/AppError.js';
-import { clearAuthCookie, setAuthCookie } from '../utils/token.js';
+import { clearAdminCookie, clearAuthCookie, setAdminCookie, setAuthCookie } from '../utils/token.js';
 import { skillFields } from './profileController.js';
 
 const SALT_ROUNDS = 12;
@@ -50,14 +50,33 @@ export async function register(req, res) {
   res.status(201).json({ user: user.toPrivate() });
 }
 
-export async function login(req, res) {
-  const { email, password } = req.body;
-  const user = await User.findOne({ email }).select('+passwordHash').populate(skillFields);
+const wrongLogin = () => new AppError(401, 'Email or password is incorrect');
 
+async function findByPassword({ email, password }) {
+  const user = await User.findOne({ email }).select('+passwordHash');
   const passwordOk = await bcrypt.compare(password, user?.passwordHash ?? dummyHash);
-  if (!user || !passwordOk || isSampleAccount(email)) throw new AppError(401, 'Email or password is incorrect');
+  if (!user || !passwordOk || isSampleAccount(email)) throw wrongLogin();
+  return user;
+}
+
+// A member who is not an admin gets exactly the answer for a wrong password.
+export async function adminLogin(req, res) {
+  const user = await findByPassword(req.body);
+  if (user.role !== 'admin' || user.isBlocked) throw wrongLogin();
+  setAdminCookie(res, user);
+  res.json({ admin: { name: user.name } });
+}
+
+export function adminLogout(_req, res) {
+  clearAdminCookie(res);
+  res.status(204).end();
+}
+
+export async function login(req, res) {
+  const user = await findByPassword(req.body);
   if (user.isBlocked) throw new AppError(403, 'This account has been blocked');
 
+  await user.populate(skillFields);
   setAuthCookie(res, user);
   res.json({ user: user.toPrivate() });
 }

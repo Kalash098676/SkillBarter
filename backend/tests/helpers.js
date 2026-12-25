@@ -9,6 +9,7 @@ process.env.JWT_EXPIRES_DAYS = '7';
 process.env.TRUST_PROXY = '0';
 process.env.SMTP_HOST = '';
 process.env.BREVO_API_KEY = ''; // tests never send real email
+for (const name of ['CLIENT_ID', 'CLIENT_SECRET', 'REFRESH_TOKEN']) process.env[`GOOGLE_${name}`] = ''; // nor ask Google
 process.env.MONGODB_URI = 'mongodb://127.0.0.1:1/unused';
 
 export const createReplSet = () =>
@@ -82,7 +83,9 @@ export function setupApi(prepare) {
     const user = await ctx.User.create({
       name: `${name} Test`, email: `${name.toLowerCase()}@example.com`, passwordHash: 'x', city: 'Pune', ...fields,
     });
-    const cookie = `sc_token=${jwt.sign({}, process.env.JWT_SECRET, { subject: user.id })}`;
+    let cookie = `sc_token=${jwt.sign({}, process.env.JWT_SECRET, { subject: user.id })}`;
+    // Admins are logged in to both parts of the site.
+    if (user.role === 'admin') cookie += `; sc_admin=${jwt.sign({}, process.env.JWT_SECRET, { subject: user.id, audience: 'admin' })}`;
     return {
       id: user.id,
       get: (path) => ctx.get(path, cookie),
@@ -94,6 +97,14 @@ export function setupApi(prepare) {
         return [credits, heldCredits];
       },
     };
+  };
+  // Accepts a swap while nobody has free hours, so nothing is booked by itself.
+  // For tests in which the student books. The hours come back afterwards.
+  ctx.acceptOnly = async (swapId, ...members) => {
+    const saved = await ctx.User.find().select('availability').lean();
+    await ctx.User.updateMany({}, { availability: [] });
+    for (const member of members) await member.post(`/api/swaps/${swapId}/accept`);
+    for (const { _id, availability } of saved) await ctx.User.updateOne({ _id }, { availability });
   };
   // Emails are printed when SMTP is off. Collect them here instead.
   ctx.mails = [];

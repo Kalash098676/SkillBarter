@@ -2,6 +2,7 @@ import { createApp } from './app.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { env } from './config/env.js';
 import { startReminders } from './services/reminders.js';
+import { startDemoMembers } from './services/swaps.js';
 
 try {
   await connectDB();
@@ -21,10 +22,12 @@ const server = createApp().listen(env.PORT, (err) => {
 });
 
 const reminders = startReminders();
+const demoMembers = startDemoMembers();
 
 for (const signal of ['SIGINT', 'SIGTERM']) {
   process.on(signal, () => {
     reminders.stop();
+    demoMembers.stop();
     server.close(async () => {
       await disconnectDB();
       process.exit(0);

@@ -26,6 +26,10 @@ const schema = z.object({
   SMTP_USER: z.string().default(''),
   SMTP_PASS: z.string().default(''),
   MAIL_FROM: z.string().default(''),
+  // Google Meet links for classes. Without all three, classes use Jitsi rooms.
+  GOOGLE_CLIENT_ID: z.string().trim().default(''),
+  GOOGLE_CLIENT_SECRET: z.string().trim().default(''),
+  GOOGLE_REFRESH_TOKEN: z.string().trim().default(''),
 }).refine((e) => !e.SMTP_HOST || (e.SMTP_USER && e.SMTP_PASS && e.MAIL_FROM), {
   path: ['SMTP_HOST'],
   message: 'also needs SMTP_USER, SMTP_PASS and MAIL_FROM',

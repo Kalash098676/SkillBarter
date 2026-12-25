@@ -28,8 +28,7 @@ beforeEach(async () => {
   b = await ctx.member('Bina', { teaches: [s2], wants: [s1], ...fields });
   c = await ctx.member('Chetan', { teaches: [s3], wants: [s2], ...fields });
   swapId = (await a.post('/api/swaps', { members: [b.id, c.id], skills: [s1, s2, s3] })).json.id;
-  await b.post(`/api/swaps/${swapId}/accept`);
-  await c.post(`/api/swaps/${swapId}/accept`);
+  await ctx.acceptOnly(swapId, b, c);
 });
 
 test('needs the right password, and an admin cannot do it', async () => {

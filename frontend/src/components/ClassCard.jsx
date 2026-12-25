@@ -5,6 +5,7 @@ import { usePopup } from '../context/PopupContext.jsx';
 import { useAction } from '../hooks/useAction.js';
 import { useCelebrate } from '../hooks/useCelebrate.jsx';
 import { formatDayTime, formatTime } from '../utils/time.js';
+import BookingForm from './BookingForm.jsx';
 import ReasonForm from './ReasonForm.jsx';
 import SkillIcon from './SkillIcon.jsx';
 
@@ -14,6 +15,8 @@ export default function ClassCard({ session, phase, onChange }) {
   const { ask } = usePopup();
   const celebrate = useCelebrate();
   const [isReporting, setIsReporting] = useState(false);
+  const [isMoving, setIsMoving] = useState(false);
+  const isJitsi = session.meetLink.startsWith('https://meet.jit.si/');
   const isStudent = session.role === 'student';
 
   const act = (action, body) => run(async () => {
@@ -33,23 +36,29 @@ export default function ClassCard({ session, phase, onChange }) {
   }
 
   return (
-    <article className="card p-5">
+    <article className="card card-lift p-5">
       <div className="flex gap-3">
         <SkillIcon name={session.skill} className="mt-0.5 size-6 shrink-0 text-ink-soft" />
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <h3 className="text-lg break-words">{session.skill}</h3>
           <p>{isStudent ? `You learn from ${session.with.name}` : `You teach ${session.with.name}`}</p>
           <p className="text-ink-soft">{formatDayTime(session.startTime)} to {formatTime(session.endTime)} IST</p>
           {phase === 'ended' && !isStudent && <p className="mt-1">Waiting for {session.with.name} to mark it complete.</p>}
         </div>
+        {phase === 'live' && <span className="tag h-fit bg-brand-soft text-brand"><span className="pulse-dot" aria-hidden="true" />Live</span>}
       </div>
 
       {!isReporting && (
         <div className="mt-4 flex flex-wrap gap-3">
           {(phase === 'upcoming' || phase === 'live') && (
-            <a href={session.meetLink} target="_blank" rel="noreferrer" className="btn btn-primary">Join on Google Meet</a>
+            <a href={session.meetLink} target="_blank" rel="noreferrer" className="btn btn-primary">{isJitsi ? 'Join video call' : 'Join on Google Meet'}</a>
           )}
           <Link to={`/chats/${session.with.id}`} className="btn btn-quiet">Message</Link>
+          {phase === 'upcoming' && isStudent && (
+            <button type="button" className="btn btn-quiet" aria-expanded={isMoving} onClick={() => setIsMoving(!isMoving)}>
+              {isMoving ? 'Keep this time' : 'Change time'}
+            </button>
+          )}
           {phase === 'upcoming' && (
             <button type="button" className="btn btn-quiet" disabled={busy} onClick={cancel}>
               Cancel class
@@ -63,6 +72,14 @@ export default function ClassCard({ session, phase, onChange }) {
           {phase === 'ended' && (
             <button type="button" className="btn btn-quiet" disabled={busy} onClick={() => setIsReporting(true)}>Report a problem</button>
           )}
+        </div>
+      )}
+      {isJitsi && ['upcoming', 'live'].includes(phase) && !isMoving && (
+        <p className="mt-3 text-sm text-ink-soft">The call runs on Jitsi Meet. If it waits for a host, one of you has to log in there.</p>
+      )}
+      {isMoving && phase === 'upcoming' && (
+        <div className="rise mt-5 border-t border-line pt-5">
+          <BookingForm swapId={session.swap} sessionId={session.id} teacherName={session.with.name} onBooked={async () => { await onChange(); setIsMoving(false); }} />
         </div>
       )}
       {isReporting && phase === 'ended' && (

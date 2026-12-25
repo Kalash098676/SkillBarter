@@ -16,7 +16,7 @@ let a, b, swapId, start;
 
 async function creditSwap(student, teacher, skill) {
   const { json } = await student.post('/api/swaps/credit', { teacher: teacher.id, skill });
-  await teacher.post(`/api/swaps/${json.id}/accept`);
+  await ctx.acceptOnly(json.id, teacher);
   return json.id;
 }
 const book = (user, swap, startTime = start, link = meetLink) => user.post('/api/sessions', { swap, startTime, meetLink: link });
@@ -28,7 +28,7 @@ beforeEach(async () => {
   a = await ctx.member('Asha', { teaches: [s1], wants: [s2], availability: everyHour });
   b = await ctx.member('Bina', { teaches: [s2], wants: [s1], availability: everyHour });
   swapId = (await a.post('/api/swaps', { members: [b.id], skills: [s1, s2] })).json.id;
-  await b.post(`/api/swaps/${swapId}/accept`);
+  await ctx.acceptOnly(swapId, b);
   start = (await a.get(`/api/swaps/${swapId}/slots`)).json.slots[5].start;
 });
 
@@ -70,7 +70,8 @@ test('only the student can complete, and only after the end time', async () => {
 
 test('a teacher cannot be booked twice for one time, even at the same moment', async () => {
   const students = await Promise.all(['Ravi', 'Sara', 'Tom', 'Uma'].map((name) => ctx.member(name)));
-  const swaps = await Promise.all(students.map((student) => creditSwap(student, a, s1)));
+  const swaps = [];
+  for (const student of students) swaps.push(await creditSwap(student, a, s1));
   const results = await Promise.all(students.map((student, i) => book(student, swaps[i])));
   assert.deepEqual(statuses(results), [201, 409, 409, 409]);
   const totals = await Promise.all(students.map((student) => student.credits()));

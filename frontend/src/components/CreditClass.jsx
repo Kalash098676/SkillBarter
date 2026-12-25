@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { usePopup } from '../context/PopupContext.jsx';
 import { useAction } from '../hooks/useAction.js';
 import { useApi } from '../hooks/useApi.js';
+import { requestPopup } from '../utils/requestPopup.js';
 import Reviews from './Reviews.jsx';
 import { EmptyState, ErrorState, Loading } from './States.jsx';
 
@@ -12,15 +13,14 @@ function Teacher({ teacher, skill, canPay }) {
   const [sent, setSent] = useState(false);
   const { busy, error, run } = useAction();
   const { show } = usePopup();
+  const { refreshUser } = useAuth();
 
   async function send() {
-    if (await run(() => api.post('/swaps/credit', { teacher: teacher.id, skill }))) {
+    let result;
+    if (await run(async () => { result = await api.post('/swaps/credit', { teacher: teacher.id, skill }); })) {
       setSent(true);
-      show({
-        title: 'Request sent',
-        text: `Once ${teacher.name} accepts, you can book your class for 1 credit.`,
-        actions: [{ label: 'Keep looking', kind: 'primary', focus: true }, { label: 'See it in Swaps', value: '/swaps' }],
-      });
+      show(requestPopup(result.status, [teacher.name]));
+      if (result.status === 'active') refreshUser(); // a credit may be held now
     }
   }
 

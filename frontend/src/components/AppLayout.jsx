@@ -78,7 +78,6 @@ export default function AppLayout() {
           <nav ref={top.list} aria-label="Main" className="relative ml-4 hidden self-stretch lg:flex">
             {pages.map((page) => <NavLink key={page.to} to={page.to} className={linkClass}>{page.label}{page.to === '/chats' && <Unread count={unread} className="ml-1.5" />}</NavLink>)}
             <NavLink to="/profile" className={linkClass}>Profile</NavLink>
-            {user.role === 'admin' && <NavLink to="/admin" className={linkClass}>Admin</NavLink>}
             <span ref={top.marker} className="marker bottom-0" aria-hidden="true" />
           </nav>
           <Link

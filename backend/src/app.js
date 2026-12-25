@@ -6,14 +6,15 @@ import mongoose from 'mongoose';
 import { env, isProduction } from './config/env.js';
 import { errorHandler, notFound } from './middleware/error.js';
 import { sendsRealMail } from './services/mailer.js';
-import adminRoutes from './routes/adminRoutes.js';
+import { usesGoogleMeet } from './services/videoLinks.js';
+import { createAdminRoutes } from './routes/adminRoutes.js';
 import { createAuthRoutes } from './routes/authRoutes.js';
 import { createChatRoutes } from './routes/chatRoutes.js';
 import matchRoutes from './routes/matchRoutes.js';
 import profileRoutes from './routes/profileRoutes.js';
 import rippleRoutes from './routes/rippleRoutes.js';
 import sessionRoutes from './routes/sessionRoutes.js';
-import swapRoutes from './routes/swapRoutes.js';
+import { createSwapRoutes } from './routes/swapRoutes.js';
 import teacherRoutes from './routes/teacherRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 
@@ -51,6 +52,7 @@ export function createApp() {
     res.status(dbReady ? 200 : 503).json({
       ok: dbReady,
       email: sendsRealMail,
+      video: usesGoogleMeet ? 'google' : 'jitsi',
       ip: req.ip,
       proxies: (req.get('x-forwarded-for') ?? '').split(',').filter(Boolean).length,
     });
@@ -60,12 +62,12 @@ export function createApp() {
   app.use('/api/profile', profileRoutes);
   app.use('/api/matches', matchRoutes);
   app.use('/api/teachers', teacherRoutes);
-  app.use('/api/swaps', swapRoutes);
+  app.use('/api/swaps', createSwapRoutes());
   app.use('/api/sessions', sessionRoutes);
   app.use('/api/chats', createChatRoutes());
   app.use('/api/ripple', rippleRoutes);
   app.use('/api/users', userRoutes);
-  app.use('/api/admin', adminRoutes);
+  app.use('/api/admin', createAdminRoutes());
   app.use('/api', notFound);
 
   if (isProduction) serveWebsite(app);

@@ -1,5 +1,6 @@
 import { CaretRightIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
+import CountUp from '../components/CountUp.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import { EmptyState, Loading } from '../components/States.jsx';
 import SkillIcon from '../components/SkillIcon.jsx';
@@ -87,12 +88,7 @@ export default function Dashboard() {
     <>
       <PageHeader
         title={`Hi, ${user.name.split(' ')[0]}`}
-        action={
-          <div className="flex flex-wrap gap-3 empty:hidden">
-            {missing.length === 0 && <Link to="/matches" className="btn btn-primary">Find matches</Link>}
-            {user.role === 'admin' && <Link to="/admin" className="btn btn-quiet lg:hidden">Open admin panel</Link>}
-          </div>
-        }
+        action={missing.length === 0 && <Link to="/matches" className="btn btn-primary">Find matches</Link>}
       >
         {user.city}
       </PageHeader>
@@ -108,16 +104,16 @@ export default function Dashboard() {
       )}
 
       <div className="grid items-start gap-4 lg:grid-cols-[1fr_20rem]">
-        <section className="card min-w-0 p-5 sm:p-6">
+        <section className="card rise min-w-0 p-5 sm:p-6">
           <h2 className="mb-3 text-xl">Next up</h2>
           <NextUp userId={user.id} />
         </section>
-        <section className="card p-5 sm:p-6 lg:row-span-2">
-          <h2 className="text-3xl tabular-nums">{user.credits} {user.credits === 1 ? 'credit' : 'credits'}</h2>
+        <section className="card rise p-5 sm:p-6 lg:row-span-2" style={{ '--delay': '70ms' }}>
+          <h2 className="text-3xl tabular-nums"><CountUp value={user.credits} /> {user.credits === 1 ? 'credit' : 'credits'}</h2>
           {user.heldCredits > 0 && <p className="mt-1 font-semibold">{user.heldCredits} more held for booked classes</p>}
           <p className="mt-2 text-ink-soft">1 credit is 1 hour of learning. Teach an hour to earn one back.</p>
         </section>
-        <section className="card min-w-0 p-5 sm:p-6">
+        <section className="card rise min-w-0 p-5 sm:p-6" style={{ '--delay': '140ms' }}>
           <div className="mb-4 flex items-center justify-between gap-4">
             <h2 className="text-xl">Your skills</h2>
             <Link to="/profile" className="link -my-2 inline-flex min-h-11 items-center">Edit</Link>

@@ -3,6 +3,7 @@
 // teaches the first.
 // With `drawing` the lines are drawn once, one after another. `leg` is the
 // time for one line and `delay` the time before the first, both in seconds.
+// With `hasTraveller` a dot then keeps going around a circle of three.
 
 const NODE = 24;
 const COLORS = [
@@ -24,6 +25,8 @@ const SHAPES = {
   },
   3: {
     viewBox: '0 12 300 234',
+    // Once around, behind the people.
+    loop: 'M181.4 43.4A94 94 0 0 1 242.8 146.5L231 179L200 188Q150 206 100 188L69 179L57.2 146.5A94 94 0 0 1 118.6 43.4L150 38Z',
     nodes: [[150, 38], [231, 179], [69, 179]],
     lines: [
       { path: 'M181.4 43.4A94 94 0 0 1 242.8 146.5', end: [242.8, 146.5], turn: 99 },
@@ -45,8 +48,8 @@ function describe(people) {
     .join('. ');
 }
 
-export default function SwapCircle({ people, drawing = false, leg = 0.45, delay = 0, className = '' }) {
-  const { viewBox, nodes, lines } = SHAPES[people.length];
+export default function SwapCircle({ people, drawing = false, hasTraveller = false, leg = 0.45, delay = 0, className = '' }) {
+  const { viewBox, nodes, lines, loop } = SHAPES[people.length];
   return (
     <svg viewBox={viewBox} role="img" aria-label={describe(people) || 'Three people in a circle'} className={className}>
       {lines.map(({ path, end, turn }, i) => (
@@ -62,6 +65,9 @@ export default function SwapCircle({ people, drawing = false, leg = 0.45, delay 
           <path d="M-7-5 0 0-7 5" strokeLinecap="round" transform={`translate(${end}) rotate(${turn})`} className={drawing ? 'draw-head' : ''} />
         </g>
       ))}
+      {hasTraveller && loop && (
+        <circle r="5" className="traveller fill-brand" style={{ offsetPath: `path('${loop}')`, '--delay': `${delay + lines.length * leg + 0.3}s` }} />
+      )}
       {people.map((person, i) => {
         const [x, y] = nodes[i];
         return (

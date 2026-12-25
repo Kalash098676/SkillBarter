@@ -38,6 +38,7 @@ async function add() {
     wants: toIds(user.wants),
     passwordHash,
     emailVerified: true,
+    isDemo: true, // accepts every request by itself
   })));
   console.log(`Added ${users.length} dummy members. Log in as ${emails[0]}, password: ${password}`);
 }

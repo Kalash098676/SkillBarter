@@ -2,6 +2,8 @@ import mongoose from 'mongoose';
 import { Session, Swap, User } from '../models/index.js';
 import { cancelFutureClasses } from '../services/classes.js';
 import { CLASS_COST } from '../services/credits.js';
+import { notifyRequest } from '../services/notify.js';
+import { acceptAs, acceptForDemos } from '../services/swaps.js';
 import { AppError } from '../utils/AppError.js';
 import { CLASS_LENGTH, upcomingStarts } from '../utils/time.js';
 
@@ -13,7 +15,7 @@ const SWAP_DETAILS = [
 ];
 
 // The third person in a circle can see that a class is booked, but never its
-// Meet link. Links are only sent by the sessions API, to teacher and student.
+// video link. Links are only sent by the sessions API, to teacher and student.
 function present(swap, sessions) {
   return {
     id: String(swap._id),
@@ -44,13 +46,20 @@ export async function listSwaps(req, res) {
 }
 
 async function saveRequest(res, swap) {
+  let saved;
   try {
-    const saved = await Swap.create(swap);
-    res.status(201).json({ id: saved.id });
+    saved = await Swap.create(swap);
   } catch (err) {
     if (err.code === 11000) throw new AppError(409, 'This swap is already open. See it in My swaps.');
     throw err;
   }
+  // The request is saved. If this part fails, the job in services/swaps.js does it.
+  const status = await acceptForDemos(saved).catch((err) => {
+    console.error(`Demo members failed: ${err.message}`);
+    return saved.status;
+  });
+  notifyRequest(saved._id);
+  res.status(201).json({ id: saved.id, status });
 }
 
 export async function requestSwap(req, res) {
@@ -105,16 +114,7 @@ export async function acceptSwap(req, res) {
     throw new AppError(409, 'A member of this swap is no longer available');
   }
 
-  // One atomic step: add me, and switch to active if I was the last one. Two
-  // people accepting together, or one rejecting, cannot leave it half done.
-  const updated = await Swap.findOneAndUpdate(
-    { _id: req.params.id, status: 'pending', members: me, acceptedBy: { $ne: me } },
-    [
-      { $set: { acceptedBy: { $concatArrays: ['$acceptedBy', [me]] }, updatedAt: '$$NOW' } },
-      { $set: { status: { $cond: [{ $eq: [{ $size: '$acceptedBy' }, { $size: '$members' }] }, 'active', 'pending'] } } },
-    ],
-    { returnDocument: 'after', updatePipeline: true },
-  );
+  const updated = await acceptAs(req.params.id, me);
   if (!updated) await explain(req, 'This request is no longer waiting for your answer');
   res.json({ status: updated.status });
 }

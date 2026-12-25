@@ -38,6 +38,14 @@ confirmed.
 Emails (confirm links, password resets, reminders) are printed in the API terminal until you fill in the SMTP settings in
 `backend/.env`. To make a registered member an admin: `npm run make-admin -- someone@example.com`.
 
+The admin panel is at `/admin` and has its own login (`/admin/login`), with the email and
+password of an admin account. Members never see a link to it. After `npm run seed`, use
+`admin@example.com` and the password in `backend/seed/data.js`.
+
+When everyone has accepted a swap, its classes are booked at the first hours that fit, at
+least 12 hours ahead. Each class gets a video link: Google Meet if the `GOOGLE_` settings are
+filled in (see DEPLOYMENT.md), otherwise a Jitsi room.
+
 Tests: `cd backend && npm test`. They use their own temporary database.
 
 ## Dummy members
@@ -51,5 +59,6 @@ npm run dummy:remove -- you@gmail.com skillcircle
 ```
 
 The last word is the database name. Without it, the database in `.env` is used. `add` shows
-one password for all of them. `remove` also deletes their swaps, classes, chats and reviews,
+one password for all of them. Dummy members accept every request by themselves within a
+minute. `remove` also deletes their swaps, classes, chats and reviews,
 and gives held credits back to real members.

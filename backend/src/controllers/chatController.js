@@ -1,11 +1,24 @@
+import mongoose from 'mongoose';
 import { Message, Swap, User } from '../models/index.js';
 import { pairKey } from '../models/Message.js';
 import { AppError } from '../utils/AppError.js';
 
 const HISTORY = 100; // messages shown in one conversation
 
-// People can write to each other once they share a swap that everybody accepted.
-const sharedSwap = (...members) => ({ members: { $all: members }, status: { $in: ['active', 'completed'] } });
+const EARLY_MESSAGES = 5; // per person, until everybody has accepted
+
+// People can write to each other from the moment one of them sends a request.
+const sharedSwap = (...members) => ({ members: { $all: members }, status: { $in: ['pending', 'active', 'completed'] } });
+
+// How many messages I may still send: null = no limit, 0 = none. A declined or
+// withdrawn request does not count as shared, so that chat is read-only.
+async function messagesLeft(me, other, dbSession = null) {
+  const swaps = await Swap.find(sharedSwap(me, other)).select('status createdAt').sort({ createdAt: 1 }).session(dbSession).lean();
+  if (swaps.length === 0) return 0;
+  if (swaps.some((swap) => swap.status !== 'pending')) return null;
+  const sent = await Message.countDocuments({ pair: pairKey(me, other), from: me, createdAt: { $gte: swaps[0].createdAt } }).session(dbSession);
+  return Math.max(0, EARLY_MESSAGES - sent);
+}
 
 const present = (message, me) => ({
   id: String(message._id),
@@ -57,9 +70,10 @@ export async function readChat(req, res) {
   const me = req.user._id;
   const other = req.params.id;
   const pair = pairKey(me, other);
-  const [person, shares, newestFirst] = await Promise.all([
+  const [person, shares, left, newestFirst] = await Promise.all([
     User.findById(other).select('name isBlocked isDeleted').lean(),
     Swap.exists(sharedSwap(me, other)),
+    messagesLeft(me, other),
     Message.find({ pair }).sort({ _id: -1 }).limit(HISTORY).lean(),
   ]);
   // The same answer for a stranger and for an id that does not exist.
@@ -71,7 +85,9 @@ export async function readChat(req, res) {
 
   res.json({
     person: { id: other, name: person.name, isDeleted: Boolean(person.isDeleted) },
-    canSend: Boolean(shares) && !person.isBlocked,
+    canSend: left !== 0 && !person.isBlocked,
+    left, // null = no limit
+    isPending: Boolean(shares) && left !== null, // not everybody has accepted yet
     messages: newestFirst.reverse().map((message) => present(message, me)),
   });
 }
@@ -79,9 +95,18 @@ export async function readChat(req, res) {
 export async function sendMessage(req, res) {
   const me = req.user._id;
   const other = req.params.id;
-  const allowed =
-    other !== req.user.id && (await Swap.exists(sharedSwap(me, other))) && (await User.exists({ _id: other, isBlocked: false }));
-  if (!allowed) throw new AppError(403, 'You can only write to members of your active or completed swaps');
-  const message = await Message.create({ pair: pairKey(me, other), from: me, to: other, text: req.body.text });
+  const isReachable = other !== req.user.id && (await User.exists({ _id: other, isBlocked: false }));
+  if (!isReachable || !(await Swap.exists(sharedSwap(me, other)))) {
+    throw new AppError(403, 'You can only write to members you share an open or completed swap with');
+  }
+  const message = await mongoose.connection.transaction(async (dbSession) => {
+    // Locks a waiting request, so messages sent together are counted one by one.
+    await Swap.updateMany({ members: { $all: [me, other] }, status: 'pending' }, { $inc: { __v: 1 } }, { session: dbSession, timestamps: false });
+    if ((await messagesLeft(me, other, dbSession)) === 0) {
+      throw new AppError(403, `You can send ${EARLY_MESSAGES} messages until everyone accepts the request`);
+    }
+    const [saved] = await Message.create([{ pair: pairKey(me, other), from: me, to: other, text: req.body.text }], { session: dbSession });
+    return saved;
+  });
   res.status(201).json({ message: present(message, me) });
 }

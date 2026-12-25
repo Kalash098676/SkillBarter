@@ -7,6 +7,24 @@ import { AppError } from '../utils/AppError.js';
 const transaction = (work) => mongoose.connection.transaction(work);
 const LIST_LIMIT = 50;
 
+// ---- Overview ----
+
+export async function getOverview(_req, res) {
+  const now = new Date();
+  const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+  const members = { isDeleted: { $ne: true }, isDemo: { $ne: true }, role: { $ne: 'admin' } };
+  const [memberCount, newMembers, openReports, waitingSwaps, activeSwaps, upcomingClasses, completedClasses] = await Promise.all([
+    User.countDocuments(members),
+    User.countDocuments({ ...members, createdAt: { $gte: weekAgo } }),
+    Report.countDocuments({ status: 'open' }),
+    Swap.countDocuments({ status: 'pending' }),
+    Swap.countDocuments({ status: 'active' }),
+    Session.countDocuments({ status: 'booked', startTime: { $gt: now } }),
+    Session.countDocuments({ status: 'completed' }),
+  ]);
+  res.json({ members: memberCount, newMembers, openReports, waitingSwaps, activeSwaps, upcomingClasses, completedClasses });
+}
+
 // ---- Skills ----
 
 export async function listSkills(_req, res) {

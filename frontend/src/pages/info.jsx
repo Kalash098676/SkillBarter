@@ -43,8 +43,8 @@ export function About() {
       </p>
       <h2>How classes work</h2>
       <ul>
-        <li>Every class is one hour, with one teacher and one student, on Google Meet.</li>
-        <li>A swap starts only after everyone in it has accepted.</li>
+        <li>Every class is one hour, with one teacher and one student, by video call.</li>
+        <li>A swap starts only after everyone in it has accepted. Its classes are then booked at hours that fit, and the student can change the time.</li>
         <li>If nobody fits, a credit pays for one hour with any teacher. Teaching an hour earns one back.</li>
         <li>After a class the student can leave a review. Problems go to an admin, who decides about the credit.</li>
       </ul>
@@ -67,7 +67,7 @@ export function Privacy() {
       <h2>What is stored</h2>
       <ul>
         <li>Your name, email address, city, languages, skills and free hours. Your password is stored only in scrambled form.</li>
-        <li>Your swaps, classes, Google Meet links, credits, chat messages, reviews and reports.</li>
+        <li>Your swaps, classes, video links, credits, chat messages, reviews and reports.</li>
       </ul>
       <h2>How long it is kept</h2>
       <p>Your data is kept for as long as you have an account. What happens after that is described under “Deleting your account” below.</p>
@@ -84,8 +84,8 @@ export function Privacy() {
       </ul>
       <h2>Other services</h2>
       <ul>
-        <li>Vercel and Render run the website, MongoDB stores the data and Brevo sends the emails.</li>
-        <li>Classes happen on Google Meet, under Google’s own privacy terms.</li>
+        <li>Vercel and Render run the website, MongoDB stores the data and Brevo sends the emails, for example when you get a request or a class is booked.</li>
+        <li>Classes happen on Google Meet or Jitsi Meet, under their own privacy terms.</li>
       </ul>
       <h2>Your choices</h2>
       <p>

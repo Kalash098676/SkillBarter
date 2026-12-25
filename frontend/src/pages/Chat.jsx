@@ -18,6 +18,12 @@ function MessageText({ text }) {
   );
 }
 
+function closedReason({ person, isPending, left }) {
+  if (person.isDeleted) return 'This member has deleted their account.';
+  if (isPending && left === 0) return 'You have sent 5 messages. You can write more once everyone accepts the request.';
+  return 'This chat is read-only, because you share no open swap.';
+}
+
 function Conversation({ id }) {
   const { data, error, reload, refresh } = useApi(`/chats/${id}`);
   const { busy, error: sendError, run } = useAction();
@@ -42,7 +48,7 @@ function Conversation({ id }) {
     event.preventDefault();
     if (busy || !text.trim()) return;
     if (await run(() => api.post(`/chats/${id}`, { text }))) {
-      setText('');
+      setText((now) => (now === text ? '' : now)); // keep what was typed meanwhile
       await refresh().catch(() => {}); // the next poll shows it otherwise
     }
   }
@@ -72,6 +78,11 @@ function Conversation({ id }) {
 
         {data.canSend ? (
           <form onSubmit={handleSubmit} className="border-t border-line p-3 sm:p-4">
+            {data.left !== null && (
+              <p className="mb-2 px-2 text-sm text-ink-soft">
+                {data.left} {data.left === 1 ? 'message' : 'messages'} left until everyone accepts the request.
+              </p>
+            )}
             {sendError && <p role="alert" className="mb-2 px-2 text-danger">{sendError}</p>}
             <div className="flex items-end gap-2">
               <textarea
@@ -91,7 +102,7 @@ function Conversation({ id }) {
             </div>
           </form>
         ) : (
-          <p className="border-t border-line p-4 text-center text-ink-soft">{data.person.isDeleted ? 'This member has deleted their account.' : 'You can write again when you share an active swap.'}</p>
+          <p className="border-t border-line p-4 text-center text-ink-soft">{closedReason(data)}</p>
         )}
       </section>
       {!data.person.isDeleted && <div className="mt-1"><ReportMember userId={id} name={data.person.name} /></div>}

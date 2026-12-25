@@ -1,3 +1,4 @@
+import Reveal from './Reveal.jsx';
 import guitarLarge from '../assets/class-guitar-960.webp';
 import guitarSmall from '../assets/class-guitar-480.webp';
 import notesLarge from '../assets/class-notes-960.webp';
@@ -14,10 +15,10 @@ const photos = [
 export default function ClassPhotos() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
-      <h2 className="text-2xl sm:text-3xl">Every class is one to one, on Google Meet</h2>
+      <h2 className="text-2xl sm:text-3xl">Every class is one to one, by video call</h2>
       <ul className="mt-8 grid gap-8 md:grid-cols-3 md:gap-6">
-        {photos.map(({ small, large, title, text, alt }) => (
-          <li key={title}>
+        {photos.map(({ small, large, title, text, alt }, i) => (
+          <Reveal as="li" key={title} delay={i * 90}>
             <img
               src={large}
               srcSet={`${small} 480w, ${large} 960w`}
@@ -31,7 +32,7 @@ export default function ClassPhotos() {
             />
             <h3 className="mt-4 text-lg">{title}</h3>
             <p className="mt-1 text-ink-soft">{text}</p>
-          </li>
+          </Reveal>
         ))}
       </ul>
     </section>

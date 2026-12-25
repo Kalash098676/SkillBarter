@@ -4,6 +4,11 @@ const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 const IST_OFFSET = 5.5 * HOUR;
 
+const india = new Intl.DateTimeFormat('en-IN', {
+  timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit',
+});
+export const formatInIndia = (date) => india.format(date);
+
 export const CLASS_LENGTH = HOUR;
 export const BOOKING_DAYS = 14;
 

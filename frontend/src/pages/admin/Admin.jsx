@@ -1,22 +1,20 @@
-import { useState } from 'react';
+// The admin site, downloaded only by people who open /admin.
 import PageHeader from '../../components/PageHeader.jsx';
-import Tabs from '../../components/Tabs.jsx';
-import Members from './Members.jsx';
-import Reports from './Reports.jsx';
-import Skills from './Skills.jsx';
+import MemberList from './Members.jsx';
+import NumberList from './Overview.jsx';
+import ReportList from './Reports.jsx';
+import SkillList from './Skills.jsx';
 
-const TABS = { Reports, Members, Skills };
+export { default as AdminLayout } from './AdminLayout.jsx';
+export { default as AdminLogin } from './AdminLogin.jsx';
 
-export default function Admin() {
-  const [tab, setTab] = useState('Reports');
-  const Tab = TABS[tab];
-  return (
-    <>
-      <PageHeader title="Admin" />
-      <Tabs label="Section" options={Object.keys(TABS).map((name) => ({ value: name, label: name }))} value={tab} onChange={setTab} />
-      <div key={tab} className="page-in mt-6">
-        <Tab />
-      </div>
-    </>
-  );
-}
+const page = (title, Content) => () => (
+  <>
+    <PageHeader title={title} />
+    <Content />
+  </>
+);
+export const Overview = page('Overview', NumberList);
+export const Reports = page('Reports', ReportList);
+export const Members = page('Members', MemberList);
+export const Skills = page('Skills', SkillList);

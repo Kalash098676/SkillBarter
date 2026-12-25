@@ -1,14 +1,16 @@
 import { isSampleAccount } from '../config/env.js';
 import { User } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
-import { COOKIE_NAME, clearAuthCookie, readToken } from '../utils/token.js';
+import { ADMIN_COOKIE, COOKIE_NAME, clearAdminCookie, clearAuthCookie, readAdminToken, readToken } from '../utils/token.js';
 
 // The website asks "who is logged in?" on every first visit, with ?optional.
 // Having no login is then a normal answer and not an error.
-export function allowGuest(req, res, next) {
-  if (req.query.optional !== undefined && !req.cookies[COOKIE_NAME]) return res.json({ user: null });
+const guestAnswer = (cookie, answer) => (req, res, next) => {
+  if (req.query.optional !== undefined && !req.cookies[cookie]) return res.json(answer);
   next();
-}
+};
+export const allowGuest = guestAnswer(COOKIE_NAME, { user: null });
+export const allowGuestAdmin = guestAnswer(ADMIN_COOKIE, { admin: null });
 
 // The user is loaded on every request, so blocking someone or changing their
 // role takes effect immediately and not when their token expires.
@@ -39,8 +41,15 @@ export function requireVerified(req, _res, next) {
   next();
 }
 
-// Always use after requireAuth.
-export function requireAdmin(req, _res, next) {
-  if (req.user?.role !== 'admin') throw new AppError(403, 'Only admins can do this');
+// For the admin API. Only the admin login counts, so being logged in on the
+// member site opens nothing here, not even for an admin.
+export async function requireAdmin(req, res, next) {
+  const token = readAdminToken(req.cookies[ADMIN_COOKIE]);
+  const user = token && (await User.findById(token.userId));
+  if (!user || user.role !== 'admin' || user.isBlocked || user.tokenVersion !== token.version || isSampleAccount(user.email)) {
+    clearAdminCookie(res);
+    throw new AppError(401, 'Please log in as an admin');
+  }
+  req.user = user;
   next();
 }

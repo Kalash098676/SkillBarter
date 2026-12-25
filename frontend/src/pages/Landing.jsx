@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
 import ClassPhotos from '../components/ClassPhotos.jsx';
 import ExampleCircle from '../components/ExampleCircle.jsx';
+import Reveal from '../components/Reveal.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
 import SpeakCircle from '../components/SpeakCircle.jsx';
@@ -12,7 +13,7 @@ import { useSeen } from '../hooks/useSeen.js';
 const steps = [
   { title: 'List your skills', text: 'Choose what you can teach, what you want to learn and when you are free.' },
   { title: 'Find your circle', text: 'We look for two-way swaps and three-person circles, then rank the best fits.' },
-  { title: 'Meet and learn', text: 'Once everyone accepts, book one-hour classes on Google Meet.' },
+  { title: 'Meet and learn', text: 'Once everyone accepts, your one-hour video classes are booked at times that fit.' },
 ];
 const credits = [
   ['2 credits', 'when you join'],
@@ -78,12 +79,12 @@ export default function Landing() {
           </div>
         </section>
 
-        <div className="border-t border-line"><HowItWorks /></div>
-        <SpeakCircle user={user} />
+        <div className="border-t border-line"><Reveal><HowItWorks /></Reveal></div>
+        <Reveal><SpeakCircle user={user} /></Reveal>
         <ClassPhotos />
 
         <section className="border-t border-line">
-          <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-8 px-4 py-14 sm:py-20 lg:grid-cols-2">
+          <Reveal className="mx-auto grid max-w-6xl gap-x-16 gap-y-8 px-4 py-14 sm:py-20 lg:grid-cols-2">
             <div>
               <h2 className="text-2xl sm:text-3xl">No match yet? Use a credit.</h2>
               <p className="mt-2 max-w-lg text-ink-soft">
@@ -98,7 +99,7 @@ export default function Landing() {
                 </div>
               ))}
             </dl>
-          </div>
+          </Reveal>
         </section>
       </main>
       <SiteFooter />

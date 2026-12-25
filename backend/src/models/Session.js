@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { VIDEO_LINK } from '../services/videoLinks.js';
 
 const { Schema } = mongoose;
 
@@ -16,7 +17,7 @@ const sessionSchema = new Schema(
     meetLink: {
       type: String,
       required: true,
-      match: [/^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/, 'Enter a valid Google Meet link'],
+      match: [VIDEO_LINK, 'This is not a valid video link'],
     },
     status: {
       type: String,

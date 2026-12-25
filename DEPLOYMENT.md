@@ -76,6 +76,9 @@ Environment variables (never put these in the code):
 | `APP_URL` | `https://your-app.onrender.com` |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM` | from step 3 |
 
+`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REFRESH_TOKEN` are optional, see
+"Google Meet links" below.
+
 `PORT` is set by the host. The site must use HTTPS, or the login cookie is not saved.
 Render does this for you.
 
@@ -104,6 +107,25 @@ SMTP is blocked there, but Brevo's HTTPS API works.
 
 From then on, new members must confirm their email address.
 
+### Optional: Google Meet links
+
+Without these settings every class gets a Jitsi room, which needs no setup. But the
+first person in a Jitsi room has to log in there with Google, GitHub or Facebook. For Google Meet:
+
+1. On console.cloud.google.com create a project and enable the **Google Meet REST API**.
+2. Set up the OAuth consent screen (External) and set it to **In production**. While it is
+   in "Testing", Google ends the refresh token after 7 days.
+3. Create an OAuth client of the type **Web application**, with the redirect address
+   `https://developers.google.com/oauthplayground`.
+4. Open that address. In its settings choose "Use your own OAuth credentials" and enter the
+   client ID and secret. Authorize the scope
+   `https://www.googleapis.com/auth/meetings.space.created` with the Google account that
+   should own the meetings, then exchange the code for tokens.
+5. On Render set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REFRESH_TOKEN`.
+   `/api/health` must then show `"video":"google"`.
+
+If Google fails for a class, that class gets a Jitsi room and the reason is in the logs.
+
 ## 5. Check TRUST_PROXY (important)
 
 Open `https://your-app.onrender.com/api/health`. `ip` must be **your own** public IP
@@ -125,7 +147,8 @@ purpose, because its password is public.
    `cd backend` and `npm run make-admin -- you@example.com`
 3. **Change `MONGODB_URI` back to the local database.** Otherwise `npm run seed:reset`
    on your computer would delete the live data.
-4. Reload the site, open Admin > Skills and add the skills.
+4. Open `/admin` on the site, log in with that account and add the skills under Skills.
+   The admin login is separate: being logged in as a member does not open it.
 
 ## 7. Final test
 
@@ -133,8 +156,9 @@ purpose, because its password is public.
   your live site. If it opens `localhost`, `APP_URL` is wrong.
 - Use "Forgot your password?" once and log in with the new password.
 - Register two test members, make them match, and accept a swap.
-- Book a class less than an hour away. Both should get an email within a minute.
-- Check that a normal member cannot open `/admin`.
+- Its classes should be booked by themselves, each with a video link that opens.
+- Move a class to less than an hour away. Both should get an email within a minute.
+- Check that `/admin` asks for the admin login and refuses a normal member.
 
 ## Later
 

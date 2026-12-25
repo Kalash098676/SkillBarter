@@ -18,12 +18,12 @@ export default function Chats() {
       {header}
       {data.chats.length === 0 ? (
         <EmptyPage title="No chats yet" action={<Link to="/swaps" className="btn btn-primary">See your swaps</Link>}>
-          You can write to someone as soon as everybody has accepted your swap.
+          A chat opens as soon as one of you sends a swap request.
         </EmptyPage>
       ) : (
         <ul className="card overflow-hidden">
-          {data.chats.map(({ person, last, unread }) => (
-            <li key={person.id} className="border-t border-line first:border-0">
+          {data.chats.map(({ person, last, unread }, i) => (
+            <li key={person.id} className="rise border-t border-line first:border-0" style={{ '--delay': `${Math.min(i, 8) * 40}ms` }}>
               <Link to={`/chats/${person.id}`} className="flex items-center gap-4 p-4 -outline-offset-2 transition-colors hover:bg-mist sm:px-5">
                 <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-soft font-semibold text-brand">
                   {person.name[0].toUpperCase()}

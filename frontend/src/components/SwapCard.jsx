@@ -24,7 +24,9 @@ const andList = new Intl.ListFormat('en');
 
 function Status({ status, isJustActive }) {
   const [text, color] = STATUS[status];
-  if (!isJustActive) return <span className={`tag ${color}`}>{text}</span>;
+  if (!isJustActive) {
+    return <span className={`tag ${color}`}>{status === 'pending' && <span className="pulse-dot" aria-hidden="true" />}{text}</span>;
+  }
   const [oldText, oldColor] = STATUS.pending;
   return (
     <span className="grid justify-items-end *:col-start-1 *:row-start-1">
@@ -71,7 +73,7 @@ export default function SwapCard({ swap, myId, isJustActive, onChange }) {
   const canBook = swap.status === 'active' && myClass && !myClass.session;
 
   return (
-    <article ref={card} className="card scroll-mt-20 scroll-mb-24 p-5 sm:p-6">
+    <article ref={card} className="card card-lift scroll-mt-20 scroll-mb-24 p-5 sm:p-6">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-xl break-words">{andList.format(others.map((member) => member.name))}</h3>
@@ -97,7 +99,7 @@ export default function SwapCard({ swap, myId, isJustActive, onChange }) {
                   <p className="text-sm text-ink-soft">{CLASS_STATUS[link.session.status] ?? `Booked for ${formatDayTime(link.session.startTime)}`}</p>
                 ) : (
                   swap.status === 'active' && (
-                    <p className="text-sm text-ink-soft">{isMe(link.student) ? 'Ready for you to book' : `${nameOf(link.student)} has not booked yet`}</p>
+                    <p className="text-sm text-ink-soft">{isMe(link.student) ? 'No time yet. Choose one below.' : `${nameOf(link.student)} has not chosen a time yet`}</p>
                   )
                 )}
               </div>
@@ -125,10 +127,13 @@ export default function SwapCard({ swap, myId, isJustActive, onChange }) {
         )}
         {canBook && (
           <button type="button" className={`btn ${isBooking ? 'btn-quiet' : 'btn-primary'}`} onClick={() => setIsBooking(!isBooking)}>
-            {isBooking ? 'Close booking' : 'Book your class'}
+            {isBooking ? 'Close' : 'Choose a time'}
           </button>
         )}
-        {['active', 'completed'].includes(swap.status) &&
+        {swap.status === 'active' && swap.links.some((link) => link.session?.status === 'booked' && (isMe(link.teacher) || isMe(link.student))) && (
+          <Link to="/classes" className={`btn ${canBook ? 'btn-quiet' : 'btn-primary'}`}>See video links</Link>
+        )}
+        {['pending', 'active', 'completed'].includes(swap.status) &&
           reachable.map((member) => (
             <Link key={member.id} to={`/chats/${member.id}`} className="btn btn-quiet">Message {member.name.split(' ')[0]}</Link>
           ))}

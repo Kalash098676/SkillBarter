@@ -59,14 +59,18 @@ export default function Classes() {
       {header}
       {data.sessions.length === 0 && (
         <EmptyPage title="No classes yet" action={<Link to="/swaps" className="btn btn-primary">See your swaps</Link>}>
-          Once a swap is active, book your class from the Swaps page.
+          When everyone accepts a swap, its classes are booked for you and appear here.
         </EmptyPage>
       )}
       {groups.map(([title, items]) => (
         <section key={title} className="mt-8 first-of-type:mt-0">
           <h2 className="mb-3 text-lg">{title}</h2>
           <div className="grid gap-4 md:grid-cols-2">
-            {items.map(({ session, phase }) => <ClassCard key={session.id} session={session} phase={phase} onChange={handleChange} />)}
+            {items.map(({ session, phase }, i) => (
+              <div key={session.id} className="rise min-w-0" style={{ '--delay': `${Math.min(i, 5) * 70}ms` }}>
+                <ClassCard session={session} phase={phase} onChange={handleChange} />
+              </div>
+            ))}
           </div>
         </section>
       ))}

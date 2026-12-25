@@ -20,7 +20,7 @@ export default function ExampleCircle() {
   return (
     <section aria-labelledby="example-circle" className="card p-5 sm:p-6">
       <h2 id="example-circle" className="text-base">Example circle</h2>
-      <SwapCircle people={people} drawing leg={LEG} delay={START} className="mx-auto mt-2 w-full max-w-80" />
+      <SwapCircle people={people} drawing hasTraveller leg={LEG} delay={START} className="mx-auto mt-2 w-full max-w-80" />
       <ul className="mt-3">
         {classes.map(({ skill, text, time, dot }, i) => (
           <li key={skill} className="border-t border-line">

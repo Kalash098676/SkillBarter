@@ -35,14 +35,18 @@ export default function Swaps() {
       {header}
       {groups.length === 0 && (
         <EmptyPage title="No swaps yet" action={<Link to="/matches" className="btn btn-primary">See your matches</Link>}>
-          Send a request from your matches. It starts when everyone accepts.
+          Send a request from your matches. Your classes are booked when everyone accepts.
         </EmptyPage>
       )}
       {groups.map(([title, swaps]) => (
         <section key={title} className="mt-8 first-of-type:mt-0">
           <h2 className="mb-3 text-lg">{title}</h2>
           <div className="grid gap-4">
-            {swaps.map((swap) => <SwapCard key={swap.id} swap={swap} myId={user.id} isJustActive={justActive.includes(swap.id)} onChange={handleChange} />)}
+            {swaps.map((swap, i) => (
+              <div key={swap.id} className="rise min-w-0" style={{ '--delay': `${Math.min(i, 5) * 70}ms` }}>
+                <SwapCard swap={swap} myId={user.id} isJustActive={justActive.includes(swap.id)} onChange={handleChange} />
+              </div>
+            ))}
           </div>
         </section>
       ))}

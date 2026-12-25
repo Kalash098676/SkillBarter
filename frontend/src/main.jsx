@@ -5,7 +5,7 @@ import '@fontsource-variable/hanken-grotesk';
 import './index.css';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import { PageLoading } from './components/States.jsx';
-import { AdminOnly, GuestOnly, RequireLogin } from './components/RouteGuards.jsx';
+import { GuestOnly, RequireLogin } from './components/RouteGuards.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { PopupProvider } from './context/PopupContext.jsx';
 import Landing from './pages/Landing.jsx';
@@ -45,10 +45,15 @@ const router = createBrowserRouter(
           <Route path="/chats/:id" lazy={lazyPage(member, 'Chat')} />
           <Route path="/ripple" lazy={lazyPage(member, 'Ripple')} />
           <Route path="/profile" lazy={lazyPage(member, 'Profile')} />
-          <Route element={<AdminOnly />}>
-            <Route path="/admin" lazy={lazyPage(admin)} />
-          </Route>
         </Route>
+      </Route>
+      {/* A separate site with its own login. Members never see a link to it. */}
+      <Route path="/admin/login" lazy={lazyPage(admin, 'AdminLogin')} />
+      <Route path="/admin" lazy={lazyPage(admin, 'AdminLayout')}>
+        <Route index lazy={lazyPage(admin, 'Overview')} />
+        <Route path="reports" lazy={lazyPage(admin, 'Reports')} />
+        <Route path="members" lazy={lazyPage(admin, 'Members')} />
+        <Route path="skills" lazy={lazyPage(admin, 'Skills')} />
       </Route>
       <Route path="*" lazy={lazyPage(notFound)} />
     </Route>,

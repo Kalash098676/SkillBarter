@@ -1,13 +1,10 @@
 import cron from 'node-cron';
 import { env } from '../config/env.js';
 import { Session } from '../models/index.js';
+import { formatInIndia } from '../utils/time.js';
 import { sendMail, sendsRealMail } from './mailer.js';
 
 const HOUR = 60 * 60 * 1000;
-
-const formatTime = new Intl.DateTimeFormat('en-IN', {
-  timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit',
-});
 
 function buildMail(session, person, other, isTeacher) {
   const skill = session.skill?.name ?? 'your skill';
@@ -18,8 +15,8 @@ function buildMail(session, person, other, isTeacher) {
       `Hi ${person.name},`,
       '',
       isTeacher ? `You teach ${skill} to ${other.name}.` : `You learn ${skill} from ${other.name}.`,
-      `Time: ${formatTime.format(session.startTime)} IST`,
-      `Google Meet: ${session.meetLink}`,
+      `Time: ${formatInIndia(session.startTime)} IST`,
+      `Video link: ${session.meetLink}`,
       '',
       `See your classes: ${env.APP_URL}/classes`,
       '',

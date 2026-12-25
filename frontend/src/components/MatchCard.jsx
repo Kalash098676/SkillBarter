@@ -2,7 +2,10 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api/client.js';
 import { usePopup } from '../context/PopupContext.jsx';
+import { useAuth } from '../context/AuthContext.jsx';
 import { useAction } from '../hooks/useAction.js';
+import { useCountUp } from '../hooks/useCountUp.js';
+import { requestPopup } from '../utils/requestPopup.js';
 import Reviews from './Reviews.jsx';
 import SwapCircle from './SwapCircle.jsx';
 
@@ -16,6 +19,7 @@ const PARTS = [
 ];
 
 function ScoreRing({ score }) {
+  const shown = useCountUp(score);
   return (
     <svg viewBox="0 0 64 64" role="img" aria-label={`Match score ${score} out of 100`} className="size-16 shrink-0">
       <circle cx="32" cy="32" r="28" fill="none" className="stroke-line" strokeWidth="4" />
@@ -31,7 +35,7 @@ function ScoreRing({ score }) {
         style={{ '--score': score }}
         transform="rotate(-90 32 32)"
       />
-      <text x="32" y="38" textAnchor="middle" className="fill-ink text-lg font-semibold">{score}</text>
+      <text x="32" y="38" textAnchor="middle" className="fill-ink text-lg font-semibold tabular-nums">{shown}</text>
     </svg>
   );
 }
@@ -63,6 +67,7 @@ function RequestSwap({ match }) {
   const [sent, setSent] = useState(match.isOpen);
   const { busy, error, run } = useAction();
   const { show } = usePopup();
+  const { refreshUser } = useAuth();
 
   if (sent) {
     return (
@@ -74,13 +79,11 @@ function RequestSwap({ match }) {
 
   async function send() {
     const body = { members: members.slice(1).map((member) => member.id), skills };
-    if (await run(() => api.post('/swaps', body))) {
+    let result;
+    if (await run(async () => { result = await api.post('/swaps', body); })) {
       setSent(true);
-      show({
-        title: 'Request sent',
-        text: `Now it is up to ${andList.format(members.slice(1).map((member) => member.name))}. The swap starts when everyone accepts.`,
-        actions: [{ label: 'Keep looking', kind: 'primary', focus: true }, { label: 'See it in Swaps', value: '/swaps' }],
-      });
+      show(requestPopup(result.status, members.slice(1).map((member) => member.name)));
+      if (result.status === 'active') refreshUser(); // a credit may be held now
     }
   }
 
@@ -121,7 +124,7 @@ export default function MatchCard({ match, maxPoints }) {
   }));
 
   return (
-    <article className="card grid overflow-hidden md:grid-cols-[18rem_1fr]">
+    <article className="card card-lift grid overflow-hidden md:grid-cols-[18rem_1fr]">
       <div className="border-b border-line p-4 md:border-r md:border-b-0">
         <SwapCircle people={people} className="mx-auto w-full max-w-72" />
       </div>

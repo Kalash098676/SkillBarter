@@ -14,12 +14,6 @@ export function RequireLogin() {
   return user ? <Outlet /> : <Navigate to="/login" replace state={{ from: pathname }} />;
 }
 
-// Use inside RequireLogin.
-export function AdminOnly() {
-  const { user } = useAuth();
-  return user.role === 'admin' ? <Outlet /> : <Navigate to="/dashboard" replace />;
-}
-
 // The forms are shown at once, without waiting for the login check.
 export function GuestOnly() {
   const { user } = useAuth();

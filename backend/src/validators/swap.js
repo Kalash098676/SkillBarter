@@ -17,16 +17,22 @@ export const swapSchema = z
 
 export const creditSwapSchema = z.object({ teacher: objectId, skill: objectId });
 
+const startTime = z.iso.datetime('Choose a time').transform((value) => new Date(value));
+
+export const moveSchema = z.object({ startTime });
+
 export const bookingSchema = z.object({
   swap: objectId,
-  startTime: z.iso.datetime('Choose a time').transform((value) => new Date(value)),
+  startTime,
+  // Optional: without it, the class gets its own link.
   meetLink: z
     .string('Paste a Google Meet link')
     .trim()
     .max(200, 'Enter a valid Google Meet link')
     // Accept what people really paste: no https://, or ?authuser=0 at the end.
     .transform((link) => `https://${link.replace(/^https?:\/\//i, '').split(/[?#]/)[0].replace(/\/$/, '')}`.toLowerCase())
-    .pipe(z.string().regex(/^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/, 'Enter a link like meet.google.com/abc-defg-hij')),
+    .pipe(z.string().regex(/^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/, 'Enter a link like meet.google.com/abc-defg-hij'))
+    .optional(),
 });
 
 export const disputeSchema = z.object({
