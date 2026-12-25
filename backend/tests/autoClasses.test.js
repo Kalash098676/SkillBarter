@@ -3,7 +3,7 @@ import { beforeEach, test } from 'node:test';
 import { setupApi } from './helpers.js';
 
 const HOUR = 3600_000;
-const JITSI = /^https:\/\/meet\.jit\.si\/SkillCircle-[a-f0-9]{32}$/;
+const JITSI = /^https:\/\/meet\.ffmuc\.net\/SkillCircle-[a-f0-9]{32}$/;
 const everyHour = Array.from({ length: 168 }, (_, i) => ({ day: Math.floor(i / 24), hour: i % 24 }));
 
 let s1, s2, s3;
@@ -133,7 +133,7 @@ test('members get an email for a request and for booked classes, demo members do
   for (const person of ['asha', 'bina']) {
     const mail = await ctx.nextMail(`${person}@example.com`);
     assert.match(mail, /Your classes are booked/);
-    assert.equal(mail.match(/meet\.jit\.si/g).length, 2); // only the links of their own classes
+    assert.equal(mail.match(/meet\.ffmuc\.net/g).length, 2); // only the links of their own classes
     assert.equal(mail.match(/@example/g).length, 1); // only their own address
   }
   assert.ok(!ctx.mails.some((mail) => mail.includes('To: chand@')));

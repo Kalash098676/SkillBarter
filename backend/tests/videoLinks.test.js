@@ -33,7 +33,7 @@ test('if Google fails, the class still gets a link', async (t) => {
   for (const answer of [{ status: 403, body: { error: { status: 'PERMISSION_DENIED' } } }, { status: 200, body: { meetingUri: 'https://evil.example/x' } }]) {
     spaces = answer;
     const link = await createVideoLink();
-    assert.match(link, /^https:\/\/meet\.jit\.si\/SkillCircle-/);
+    assert.match(link, /^https:\/\/meet\.ffmuc\.net\/SkillCircle-/);
     assert.match(link, VIDEO_LINK);
   }
 });

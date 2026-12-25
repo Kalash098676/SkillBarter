@@ -16,7 +16,8 @@ export default function ClassCard({ session, phase, onChange }) {
   const celebrate = useCelebrate();
   const [isReporting, setIsReporting] = useState(false);
   const [isMoving, setIsMoving] = useState(false);
-  const isJitsi = session.meetLink.startsWith('https://meet.jit.si/');
+  const isGoogle = session.meetLink.startsWith('https://meet.google.com/');
+  const needsLogin = session.meetLink.startsWith('https://meet.jit.si/'); // one of the two has to log in there
   const isStudent = session.role === 'student';
 
   const act = (action, body) => run(async () => {
@@ -51,7 +52,7 @@ export default function ClassCard({ session, phase, onChange }) {
       {!isReporting && (
         <div className="mt-4 flex flex-wrap gap-3">
           {(phase === 'upcoming' || phase === 'live') && (
-            <a href={session.meetLink} target="_blank" rel="noreferrer" className="btn btn-primary">{isJitsi ? 'Join video call' : 'Join on Google Meet'}</a>
+            <a href={session.meetLink} target="_blank" rel="noreferrer" className="btn btn-primary">{isGoogle ? 'Join on Google Meet' : 'Join video call'}</a>
           )}
           <Link to={`/chats/${session.with.id}`} className="btn btn-quiet">Message</Link>
           {phase === 'upcoming' && isStudent && (
@@ -74,7 +75,10 @@ export default function ClassCard({ session, phase, onChange }) {
           )}
         </div>
       )}
-      {isJitsi && ['upcoming', 'live'].includes(phase) && !isMoving && (
+      {!isGoogle && !needsLogin && ['upcoming', 'live'].includes(phase) && !isMoving && (
+        <p className="mt-3 text-sm text-ink-soft">Enter your name there and press “Join meeting”. No login needed.</p>
+      )}
+      {needsLogin && ['upcoming', 'live'].includes(phase) && !isMoving && (
         <div className="mt-4 rounded-lg bg-mist p-3 text-sm">
           <p>
             {isStudent

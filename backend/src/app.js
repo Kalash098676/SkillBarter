@@ -54,7 +54,7 @@ export function createApp() {
     res.status(dbReady ? 200 : 503).json({
       ok: dbReady,
       email: sendsRealMail,
-      video: usesGoogleMeet ? 'google' : 'jitsi',
+      video: usesGoogleMeet ? 'google' : env.JITSI_HOST,
       ip: req.ip,
       proxies: (req.get('x-forwarded-for') ?? '').split(',').filter(Boolean).length,
     });

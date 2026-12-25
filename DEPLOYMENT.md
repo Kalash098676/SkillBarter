@@ -109,8 +109,12 @@ From then on, new members must confirm their email address.
 
 ### Optional: Google Meet links
 
-Without these settings every class gets a Jitsi room, which needs no setup. But the
-first person in a Jitsi room has to log in there with Google or GitHub. For Google Meet:
+Without these settings every class gets a Jitsi room on meet.ffmuc.net, which needs no
+setup and no login. Volunteers run that server without guarantees, and allow teaching but
+not selling courses. `JITSI_HOST=meet.jit.si` switches new classes to the main Jitsi
+server, where one of the two people has to log in with Google or GitHub.
+
+For Google Meet:
 
 1. On console.cloud.google.com create a project and enable the **Google Meet REST API**.
 2. Set up the OAuth consent screen (External) and set it to **In production**. While it is

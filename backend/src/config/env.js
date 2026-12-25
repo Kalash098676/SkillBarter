@@ -26,6 +26,9 @@ const schema = z.object({
   SMTP_USER: z.string().default(''),
   SMTP_PASS: z.string().default(''),
   MAIL_FROM: z.string().default(''),
+  // The Jitsi server for classes. meet.ffmuc.net needs no login, but is run by
+  // volunteers. On meet.jit.si one of the two people has to log in.
+  JITSI_HOST: z.enum(['meet.ffmuc.net', 'meet.jit.si']).default('meet.ffmuc.net'),
   // Google Meet links for classes. Without all three, classes use Jitsi rooms.
   GOOGLE_CLIENT_ID: z.string().trim().default(''),
   GOOGLE_CLIENT_SECRET: z.string().trim().default(''),

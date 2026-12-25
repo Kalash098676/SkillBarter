@@ -5,14 +5,14 @@ const TIMEOUT = 8_000;
 const MEET = /^https:\/\/meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}$/;
 // Every link a class may have. The room name is long and random, because
 // anybody who knows it can walk in.
-export const VIDEO_LINK = /^https:\/\/(meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}|meet\.jit\.si\/SkillCircle-[a-f0-9]{32})$/;
+export const VIDEO_LINK = /^https:\/\/(meet\.google\.com\/[a-z]{3}-[a-z]{4}-[a-z]{3}|(meet\.ffmuc\.net|meet\.jit\.si)\/SkillCircle-[a-f0-9]{32})$/;
 
 export const usesGoogleMeet = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && env.GOOGLE_REFRESH_TOKEN);
 
-const jitsiLink = () => `https://meet.jit.si/SkillCircle-${randomBytes(16).toString('hex')}`;
+const jitsiLink = () => `https://${env.JITSI_HOST}/SkillCircle-${randomBytes(16).toString('hex')}`;
 
-// Lines for an email, below the link. Jitsi starts a call only after one person
-// has logged in there, so the teacher does that. Google Meet needs no help.
+// Lines for an email, below the link. meet.jit.si starts a call only after one
+// person has logged in there, so the teacher does that. The others need no help.
 export function joinHelp(link, isTeacher, teacherName) {
   if (!link.startsWith('https://meet.jit.si/')) return [];
   return [

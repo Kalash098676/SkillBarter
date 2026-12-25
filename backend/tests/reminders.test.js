@@ -58,7 +58,7 @@ test('a failed email is tried again without repeating the other one', async (t) 
   assert.deepEqual(mails.map((mail) => mail.to), ['asha@example.com', 'bina@example.com']);
 });
 
-test('on Jitsi the teacher is told to start the call, on Google Meet nobody is', async () => {
+test('on meet.jit.si the teacher is told to start the call, on Google Meet nobody is', async () => {
   const meet = await lesson(50);
   const first = inbox();
   await sendDueReminders({ send: first.send });

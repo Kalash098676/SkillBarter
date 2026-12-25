@@ -85,7 +85,7 @@ export function Privacy() {
       <h2>Other services</h2>
       <ul>
         <li>Vercel and Render run the website, MongoDB stores the data and Brevo sends the emails, for example when you get a request or a class is booked.</li>
-        <li>Classes happen on Google Meet or Jitsi Meet, under their own privacy terms.</li>
+        <li>Classes happen on Google Meet or on a Jitsi Meet server, for example the one of the volunteers of Freifunk München (meet.ffmuc.net), under their own privacy terms.</li>
       </ul>
       <h2>Your choices</h2>
       <p>
