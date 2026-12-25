@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { api } from '../api/client.js';
 import { useSpeech } from '../hooks/useSpeech.js';
@@ -17,11 +17,11 @@ function understand(sentences) {
   return answers.find((answer) => answer.teach && answer.want) ?? answers.find((answer) => answer.teach || answer.want) ?? answers[0];
 }
 
-function SkillSelect({ label, value, taken, onChange }) {
+function SkillSelect({ label, value, taken, onChange, ref }) {
   return (
     <label className="block min-w-0">
       <span className="mb-1.5 block text-sm font-semibold">{label}</span>
-      <select value={value} onChange={(event) => onChange(event.target.value)} className="input w-full">
+      <select ref={ref} value={value} onChange={(event) => onChange(event.target.value)} className="input w-full">
         <option value="">Choose a skill</option>
         {spokenSkills.map(({ name }) => (
           <option key={name} value={name} disabled={name === taken}>{name}</option>
@@ -82,7 +82,8 @@ function Result({ search, user, isNew, onRetry }) {
 }
 
 // Say or choose two skills, and see how many real members fit.
-export default function FindByVoice({ user }) {
+// pick: { want } when a skill was chosen elsewhere on the page.
+export default function FindByVoice({ user, pick }) {
   const [skills, setSkills] = useState(() => readMyCircle() ?? { teach: '', want: '' });
   const [search, setSearch] = useState(null); // { id, state, skills, counts, message }
   const [note, setNote] = useState('');
@@ -92,6 +93,18 @@ export default function FindByVoice({ user }) {
   const speech = useSpeech(handleHeard);
   // Somebody who already filled in a profile only looks around here.
   const isNew = !user || (user.teaches.length === 0 && user.wants.length === 0);
+
+  // A skill chosen above: fill it in, and go on with what is still missing.
+  const teachField = useRef(null);
+  useEffect(() => {
+    if (!pick) return;
+    setSkills((old) => ({ teach: old.teach === pick.want ? '' : old.teach, want: pick.want }));
+    setResult(null);
+    setNote(`You want to learn ${sayName(pick.want)}. Now choose what you can teach.`);
+    const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    teachField.current.focus({ preventScroll: true });
+    teachField.current.scrollIntoView({ block: 'center', behavior: isCalm ? 'auto' : 'smooth' });
+  }, [pick]);
 
   async function find(next) {
     lastId.current += 1;
@@ -156,11 +169,11 @@ export default function FindByVoice({ user }) {
   }
 
   return (
-    <section id="speak" className="scroll-mt-16 bg-white">
+    <section id="speak" className="scroll-mt-16 bg-tint-blue">
       <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-10 px-4 py-14 sm:py-20 lg:grid-cols-2">
         <div className="min-w-0">
-          <h2 className="text-2xl sm:text-3xl">{speech.isSupported ? 'Find a match by voice' : 'Find a match'}</h2>
-          <p className="mt-2 mb-6 max-w-lg text-ink-soft">
+          <h2 className="heading-line text-2xl sm:text-3xl">{speech.isSupported ? 'Find a match by voice' : 'Find a match'}</h2>
+          <p className="mt-4 mb-6 max-w-lg text-ink-soft">
             {speech.isSupported ? 'Say' : 'Choose'} what you can teach and what you want to learn, and see how many real members fit.
           </p>
 
@@ -175,13 +188,13 @@ export default function FindByVoice({ user }) {
           <p role="status" className="mt-4 font-semibold empty:hidden">{note}</p>
 
           <form onSubmit={handleSubmit} className={`grid gap-4 sm:grid-cols-2 ${speech.isSupported ? 'mt-6 border-t border-line pt-6' : ''}`}>
-            <SkillSelect label="I can teach" value={skills.teach} taken={skills.want} onChange={(value) => change('teach', value)} />
+            <SkillSelect ref={teachField} label="I can teach" value={skills.teach} taken={skills.want} onChange={(value) => change('teach', value)} />
             <SkillSelect label="I want to learn" value={skills.want} taken={skills.teach} onChange={(value) => change('want', value)} />
             <button type="submit" className={`btn sm:col-span-2 sm:justify-self-start ${speech.isSupported ? 'btn-quiet' : 'btn-primary'}`}>Find matches</button>
           </form>
         </div>
 
-        <div ref={answer} className="min-w-0 self-center text-center">
+        <div ref={answer} className="card accent-line is-circle min-w-0 self-center p-6 text-center">
           <SwapCircle key={search?.id} people={drawnCircle(search?.skills)} drawing={Boolean(search)} leg={LEG} className="mx-auto w-full max-w-80" />
           <div role="status" className="mx-auto mt-4 max-w-md sm:min-h-40">
             {search

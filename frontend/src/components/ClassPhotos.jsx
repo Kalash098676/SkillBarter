@@ -24,7 +24,7 @@ const feature = clips.learn.video
 export default function ClassPhotos() {
   return (
     <section className="bg-tint-sand"><div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
-      <h2 className="text-2xl sm:text-3xl">Every class is one to one, by video call</h2>
+      <h2 className="heading-line text-2xl sm:text-3xl">Every class is one to one, by video call</h2>
       <Reveal className="photo mt-8">
         <div className="relative aspect-video overflow-hidden rounded-xl lg:aspect-21/9">
           <Clip name="learn" photo={{ src: guitarWide, srcSet: `${guitarLarge} 960w, ${guitarWide} 1400w` }} sizes="(min-width: 1152px) 1120px, 94vw" alt={feature.alt} />

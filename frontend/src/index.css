@@ -40,6 +40,7 @@
   /* Sections. night is the one dark colour, the others are for text on it. */
   --color-tint-green: #eaf3ef;
   --color-tint-sand: #faf5ea;
+  --color-tint-blue: #edf3f9;
   --color-night: #0e2f28;
   --color-night-line: #2c5247;
   --color-night-soft: #b9d0c8;
@@ -296,6 +297,50 @@
     height: 4px;
     background: linear-gradient(to right, var(--color-coral) 0 33.33%, var(--color-sun) 33.33% 66.66%, var(--color-teal) 66.66%);
   }
+  /* One category of skills on the landing page. */
+  .wall-card {
+    @apply h-full rounded-xl p-3 sm:p-5;
+    background: var(--cat-soft);
+    transition: transform 220ms var(--ease-out);
+  }
+  .wall-icon {
+    @apply grid size-11 place-items-center rounded-lg text-white;
+    background: var(--cat);
+    transition: transform 220ms var(--ease-out);
+  }
+  .wall-skill {
+    @apply -mx-2 flex min-h-11 w-[calc(100%+1rem)] items-center justify-between gap-2 rounded-lg px-2 text-left font-semibold max-sm:text-sm;
+    color: var(--cat);
+    transition: background-color 180ms, color 180ms;
+    > svg { transition: transform 220ms var(--ease-out); }
+    &:is(:focus-visible, :active) {
+      background: var(--cat);
+      color: white;
+      > svg { transform: translateX(3px); }
+    }
+  }
+  /* A tile on the dark section, lit from its edge. */
+  .night-card {
+    @apply relative rounded-xl border border-night-line p-5;
+    background: color-mix(in srgb, var(--glow) 9%, var(--color-night));
+    transition: transform 220ms var(--ease-out), border-color 220ms;
+    > svg { color: var(--glow); transition: transform 220ms var(--ease-out); }
+    > p:first-of-type { color: var(--glow); }
+    &:active { border-color: var(--glow); }
+  }
+  /* A short line under a heading that grows when the section appears. */
+  .heading-line::after {
+    @apply mt-3 block h-1 w-16 origin-left rounded-full;
+    content: '';
+    background: linear-gradient(to right, var(--color-coral) 0 33.33%, var(--color-sun) 33.33% 66.66%, var(--color-teal) 66.66%);
+    transition: transform 500ms var(--ease-out) 200ms;
+  }
+  .reveal[data-waiting] .heading-line::after { transform: scaleX(0); }
+  /* How far down the page is. Browsers without scroll timelines show nothing. */
+  .scroll-line {
+    @apply absolute inset-x-0 -bottom-px hidden origin-left;
+    height: 2px;
+  }
   /* The rings on the dark header of the dashboard. */
   .night-rings {
     opacity: 0.55;
@@ -328,6 +373,16 @@
       background: var(--cat);
       color: white;
       transform: scale(1.06);
+    }
+    .wall-card:hover,
+    .night-card:hover { transform: translateY(-3px); }
+    .wall-card:hover .wall-icon,
+    .night-card:hover > svg { transform: scale(1.08); }
+    .night-card:hover { border-color: var(--glow); }
+    .wall-skill:hover {
+      background: var(--cat);
+      color: white;
+      > svg { transform: translateX(3px); }
     }
     .step:hover .step-icon {
       transform: translateY(-3px) scale(1.06);
@@ -475,6 +530,25 @@
   }
 }
 
+/* Rings.jsx. The fade hides the round end of a line that has not started. */
+.ring-arc {
+  stroke-dasharray: 1;
+  animation: draw var(--leg) linear var(--delay) backwards, fade 80ms var(--delay) backwards;
+}
+/* Rings below the screen wait until they are seen. */
+.reveal[data-waiting] .ring-arc { animation-play-state: paused; }
+
+@keyframes grow {
+  from { transform: scaleX(0); }
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-line {
+    display: block;
+    animation: grow linear;
+    animation-timeline: scroll(root);
+  }
+}
+
 /* The dot that keeps going around the example circle. Hidden without motion. */
 @keyframes travel {
   from { offset-distance: 0%; }
@@ -559,6 +633,9 @@
     animation: none !important;
     transition: none !important;
   }
+  .scroll-line {
+    display: none;
+  }
   .status-before {
     display: none;
   }
@@ -568,6 +645,11 @@
   .stat:hover .stat-icon,
   .card-lift:hover .skill-tile,
   .step:hover .step-icon,
+  .wall-card:hover,
+  .night-card:hover,
+  .wall-icon,
+  .wall-skill > svg,
+  .night-card > svg,
   .row:hover > *,
   .chip,
   .photo:hover .photo-image,

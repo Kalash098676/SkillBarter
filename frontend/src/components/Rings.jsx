@@ -8,7 +8,7 @@ export default function Rings({ className = '' }) {
   return (
     <svg viewBox="0 0 100 100" fill="none" strokeWidth="9" strokeLinecap="round" className={className} aria-hidden="true">
       {arcs.map(([color, path], i) => (
-        <path key={color} d={path} pathLength="1" className={`draw-line ${color}`} style={{ '--leg': '0.4s', '--delay': `${0.15 + i * 0.3}s` }} />
+        <path key={color} d={path} pathLength="1" className={`ring-arc ${color}`} style={{ '--leg': '0.4s', '--delay': `${0.15 + i * 0.3}s` }} />
       ))}
     </svg>
   );
