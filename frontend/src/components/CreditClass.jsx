@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { usePopup } from '../context/PopupContext.jsx';
 import { useAction } from '../hooks/useAction.js';
 import { useApi } from '../hooks/useApi.js';
-import { requestPopup } from '../utils/requestPopup.js';
+import { requestPopup } from '../utils/requestPopup.jsx';
 import Reviews from './Reviews.jsx';
 import { EmptyState, ErrorState, Loading } from './States.jsx';
 

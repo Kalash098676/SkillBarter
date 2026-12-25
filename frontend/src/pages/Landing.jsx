@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
-import { CirclesThreeIcon, ListChecksIcon, VideoCameraIcon } from '@phosphor-icons/react';
+import { ArrowRightIcon, CirclesThreeIcon, ListChecksIcon, MicrophoneIcon, VideoCameraIcon } from '@phosphor-icons/react';
 import { Link, useLocation } from 'react-router';
 import ClassPhotos from '../components/ClassPhotos.jsx';
 import ExampleCircle from '../components/ExampleCircle.jsx';
 import Reveal from '../components/Reveal.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
+import SkillStrip from '../components/SkillStrip.jsx';
 import FindByVoice from '../components/FindByVoice.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePageTitle } from '../hooks/usePageTitle.js';
@@ -66,13 +67,16 @@ export default function Landing() {
       <main>
         <section className="mx-auto grid max-w-6xl items-center gap-x-16 gap-y-10 px-4 py-10 sm:py-14 lg:grid-cols-[1fr_27rem] lg:py-16">
           <div>
-            <h1 className="text-hero max-w-xl">Teach what you know. Learn what you don’t.</h1>
+            <h1 className="text-hero max-w-xl">
+              <span className="rise block">Teach what you know. </span>
+              <span className="rise block" style={{ '--delay': '180ms' }}>Learn what you don’t.</span>
+            </h1>
             <p className="mt-4 max-w-lg text-lg text-ink-soft">
               SkillCircle finds the people who make a fair swap possible, even when it takes three. No money changes hands.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link to={user ? '/dashboard' : '/register'} className="btn btn-primary min-h-12 px-5">{user ? 'Go to your dashboard' : 'Create account'}</Link>
-              <a href="#speak" className="btn btn-quiet min-h-12 px-5">Find a match by voice</a>
+              <Link to={user ? '/dashboard' : '/register'} className="btn btn-primary min-h-12 px-5">{user ? 'Go to your dashboard' : 'Create account'}<ArrowRightIcon className="size-5" aria-hidden="true" /></Link>
+              <a href="#speak" className="btn btn-quiet min-h-12 px-5"><MicrophoneIcon className="size-5" aria-hidden="true" />Find a match by voice</a>
             </div>
           </div>
           <div className="mx-auto w-full max-w-md min-w-0">
@@ -80,6 +84,7 @@ export default function Landing() {
           </div>
         </section>
 
+        <SkillStrip />
         <div className="bg-tint-green"><Reveal><HowItWorks /></Reveal></div>
         <Reveal><FindByVoice user={user} /></Reveal>
         <section className="bg-night text-white">

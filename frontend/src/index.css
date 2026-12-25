@@ -1,8 +1,8 @@
 @import 'tailwindcss';
 
 /* coral, sun and teal are the three people in a circle (plum, ochre and blue).
-   Use them only for dots, arrows, badges and chosen chips. brand is for
-   buttons and links. */
+   They also colour skill categories, icons and the lines on cards. brand is
+   for buttons and links. */
 @theme {
   --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
   --font-display: var(--font-sans);
@@ -81,10 +81,35 @@
 
 @layer components {
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-transparent px-4 text-center font-semibold disabled:cursor-not-allowed disabled:opacity-55;
-    transition: background-color 150ms, border-color 150ms, transform 150ms;
+    @apply relative inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-transparent px-4 text-center font-semibold disabled:cursor-not-allowed disabled:opacity-55;
+    transition: background-color 200ms, border-color 200ms, transform 150ms;
+    > svg {
+      transition: transform 200ms var(--ease-out);
+    }
+    /* The shadow is painted once and only fades. */
+    &::after {
+      @apply pointer-events-none absolute -inset-px rounded-lg opacity-0;
+      content: '';
+      box-shadow: 0 6px 16px color-mix(in srgb, var(--glow, var(--color-brand)) 32%, transparent);
+      transition: opacity 200ms;
+    }
     &:active:not(:disabled) {
-      transform: scale(0.98);
+      transform: scale(0.97);
+    }
+    &:focus-visible::after,
+    &:active:not(:disabled)::after {
+      opacity: 1;
+    }
+    &:focus-visible > svg {
+      transform: translateX(2px);
+    }
+    @media (hover: hover) {
+      &:hover:not(:disabled)::after {
+        opacity: 1;
+      }
+      &:hover:not(:disabled) > svg {
+        transform: translateX(2px);
+      }
     }
   }
   .btn-primary {
@@ -94,17 +119,37 @@
     @apply border-field bg-white text-ink enabled:hover:border-ink [a&]:hover:border-ink;
   }
   .btn-danger {
+    --glow: var(--color-danger);
     @apply bg-danger text-white enabled:hover:bg-[color-mix(in_srgb,var(--color-danger),black_15%)];
   }
   .card {
     @apply rounded-xl border border-line bg-white;
   }
   .card-lift {
-    transition: transform 180ms var(--ease-out), border-color 180ms;
+    --edge: var(--accent, var(--cat, var(--color-brand)));
+    @apply relative;
+    transition: transform 220ms var(--ease-out), border-color 220ms;
+    &::after {
+      @apply pointer-events-none absolute -inset-px rounded-xl opacity-0;
+      content: '';
+      box-shadow: 0 12px 28px color-mix(in srgb, var(--edge) 20%, transparent);
+      transition: opacity 220ms;
+    }
+    /* The same for a mouse and for the keyboard. On a touch screen, while pressed. */
+    &:has(:focus-visible),
+    &:active {
+      border-color: var(--edge);
+      &::after {
+        opacity: 1;
+      }
+    }
     @media (hover: hover) {
       &:hover {
-        @apply border-field;
-        transform: translateY(-2px);
+        border-color: var(--edge);
+        transform: translateY(-3px);
+        &::after {
+          opacity: 1;
+        }
       }
     }
   }
@@ -119,8 +164,67 @@
   .cat-other { --cat: var(--color-brand); --cat-soft: var(--color-brand-soft); }
   .skill-tag {
     @apply inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-semibold;
+    @apply relative isolate overflow-hidden;
     background: var(--cat-soft);
     color: var(--cat);
+    transition: color 200ms;
+    &::before {
+      @apply absolute inset-0 -z-10 opacity-0;
+      content: '';
+      background: var(--cat);
+      transition: opacity 200ms;
+    }
+    &:active {
+      color: white;
+      &::before {
+        opacity: 1;
+      }
+    }
+    @media (hover: hover) {
+      &:hover {
+        color: white;
+        &::before {
+          opacity: 1;
+        }
+      }
+    }
+  }
+  /* A line slides in under the link. is-low: at the edge of the header. */
+  .nav-link {
+    @apply relative;
+    &::after {
+      @apply absolute inset-x-3 bottom-2 h-0.5 origin-left bg-brand;
+      content: '';
+      transform: scaleX(0);
+      transition: transform 220ms var(--ease-out);
+    }
+    &.is-low::after {
+      @apply inset-x-0 bottom-0;
+    }
+    &:focus-visible::after,
+    &:active::after {
+      transform: none;
+    }
+    @media (hover: hover) {
+      &:hover::after {
+        transform: none;
+      }
+    }
+  }
+  .photo-image,
+  .photo-caption {
+    transition: transform 500ms var(--ease-out);
+  }
+  @media (hover: hover) {
+    .photo:hover .photo-image {
+      transform: scale(1.04);
+    }
+    .photo:hover .photo-caption {
+      transform: translateY(-4px);
+    }
+  }
+  .circle-part {
+    transition: opacity 200ms;
   }
   .skill-tile {
     @apply grid size-11 shrink-0 place-items-center rounded-lg;
@@ -177,6 +281,46 @@
 }
 @keyframes draw {
   from { stroke-dashoffset: 1; }
+}
+
+@keyframes slide {
+  from { opacity: 0; transform: translateX(var(--from)); }
+}
+.from-right { --from: 14px; animation: slide 260ms var(--ease-out); }
+.from-left { --from: -14px; animation: slide 260ms var(--ease-out); }
+
+/* Burst.jsx: the rings are only visible while they spread. */
+@keyframes burst {
+  0% { opacity: 0; transform: scale(0.5); }
+  25% { opacity: 0.9; }
+  100% { opacity: 0; transform: scale(1.7); }
+}
+.burst {
+  @apply relative inline-flex items-center justify-center;
+}
+.burst-ring {
+  @apply pointer-events-none absolute size-14 rounded-full border-2 opacity-0;
+  animation: burst 500ms ease-out var(--delay);
+}
+
+/* SkillStrip.jsx */
+@keyframes strip {
+  to { transform: translateX(-50%); }
+}
+.strip {
+  @apply min-w-0 flex-1 overflow-hidden;
+  mask-image: linear-gradient(to right, transparent, black 2rem calc(100% - 2rem), transparent);
+}
+.strip-track {
+  @apply flex w-max;
+  animation: strip 70s linear infinite;
+  .is-paused & { animation-play-state: paused; }
+}
+.strip-list {
+  @apply flex gap-3 pr-3;
+}
+@media (hover: hover) {
+  .strip:hover .strip-track { animation-play-state: paused; }
 }
 
 .page-in { animation: fade 150ms ease-out; }
@@ -305,7 +449,24 @@
     display: none;
   }
   .btn:active:not(:disabled),
-  .card-lift:hover {
-    transform: none;
+  .btn > svg,
+  .card-lift:hover,
+  .photo:hover .photo-image,
+  .photo:hover .photo-caption {
+    transform: none !important;
+  }
+  .strip {
+    mask-image: none;
+  }
+  .strip-track {
+    width: auto;
+  }
+  .strip-list {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0;
+  }
+  .strip-list[aria-hidden] {
+    display: none;
   }
 }

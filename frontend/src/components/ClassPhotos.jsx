@@ -18,8 +18,8 @@ export default function ClassPhotos() {
       <h2 className="text-2xl sm:text-3xl">Every class is one to one, by video call</h2>
       <ul className="mt-8 grid gap-8 md:grid-cols-3 md:gap-6">
         {photos.map(({ small, large, title, text, alt }, i) => (
-          <Reveal as="li" key={title} delay={i * 90}>
-            <img
+          <Reveal as="li" key={title} delay={i * 90} className="photo">
+            <div className="overflow-hidden rounded-xl"><img
               src={large}
               srcSet={`${small} 480w, ${large} 960w`}
               sizes="(min-width: 1152px) 357px, (min-width: 768px) 31vw, 94vw"
@@ -28,10 +28,12 @@ export default function ClassPhotos() {
               loading="lazy"
               decoding="async"
               alt={alt}
-              className="aspect-4/3 w-full rounded-xl object-cover"
-            />
-            <h3 className="mt-4 text-lg">{title}</h3>
-            <p className="mt-1 text-ink-soft">{text}</p>
+              className="photo-image aspect-4/3 w-full object-cover"
+            /></div>
+            <div className="photo-caption">
+              <h3 className="mt-4 text-lg">{title}</h3>
+              <p className="mt-1 text-ink-soft">{text}</p>
+            </div>
           </Reveal>
         ))}
       </ul>

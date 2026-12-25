@@ -20,7 +20,7 @@ const pages = [
 ];
 
 const linkClass = ({ isActive }) =>
-  `inline-flex items-center px-3 font-semibold transition-colors ${isActive ? 'text-ink' : 'text-ink-soft hover:text-ink'}`;
+  `inline-flex items-center px-3 font-semibold transition-colors ${isActive ? 'text-ink' : 'nav-link is-low text-ink-soft hover:text-ink'}`;
 
 function Unread({ count, className }) {
   if (count === 0) return null;

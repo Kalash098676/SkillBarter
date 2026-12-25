@@ -6,6 +6,7 @@ import { useAction } from '../hooks/useAction.js';
 import { toPeople } from '../utils/people.js';
 import { formatDayTime } from '../utils/time.js';
 import BookingForm from './BookingForm.jsx';
+import Burst from './Burst.jsx';
 import ReportMember from './ReportMember.jsx';
 import SwapCircle from './SwapCircle.jsx';
 
@@ -36,10 +37,12 @@ function Status({ status, isJustActive }) {
   }
   const [oldText, oldColor] = STATUS.pending;
   return (
-    <span className="grid justify-items-end *:col-start-1 *:row-start-1">
-      <span className={`tag status-before ${oldColor}`} aria-hidden="true">{oldText}</span>
-      <span className={`tag status-after ${color}`}>{text}</span>
-    </span>
+    <Burst>
+      <span className="grid justify-items-end *:col-start-1 *:row-start-1">
+        <span className={`tag status-before ${oldColor}`} aria-hidden="true">{oldText}</span>
+        <span className={`tag status-after ${color}`}>{text}</span>
+      </span>
+    </Burst>
   );
 }
 

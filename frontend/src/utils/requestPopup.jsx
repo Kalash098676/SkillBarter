@@ -1,3 +1,6 @@
+import { CheckIcon } from '@phosphor-icons/react';
+import Burst from '../components/Burst.jsx';
+
 const andList = new Intl.ListFormat('en');
 
 // The pop-up after sending a request. Demo members accept at once, so the swap
@@ -7,6 +10,11 @@ export function requestPopup(status, names) {
   if (status === 'active') {
     return {
       title: 'Your swap is active',
+      content: (
+        <Burst className="mx-auto my-6 flex w-fit">
+          <span className="grid size-14 place-items-center rounded-full bg-brand text-white"><CheckIcon weight="bold" className="size-7" aria-hidden="true" /></span>
+        </Burst>
+      ),
       text: `${who} accepted. Where a free hour fits, the class is already booked.`,
       actions: [{ label: 'See your classes', value: '/classes', kind: 'primary', focus: true }, { label: 'Keep looking' }],
     };

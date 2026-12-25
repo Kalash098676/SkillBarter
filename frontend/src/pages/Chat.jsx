@@ -66,7 +66,7 @@ function Conversation({ id }) {
         <ol ref={listRef} role="log" aria-label="Messages" tabIndex={0} className="flex flex-1 flex-col gap-3 overflow-y-auto p-4 -outline-offset-2 sm:p-6">
           {data.messages.length === 0 && <li className="m-auto max-w-xs text-center text-ink-soft">No messages yet. Agree on a time, or share what you want to learn.</li>}
           {data.messages.map((message) => (
-            <li key={message.id} className={`max-w-[85%] sm:max-w-[70%] ${message.mine ? 'self-end' : 'self-start'} ${oldIds.current.has(message.id) ? '' : 'rise'}`}>
+            <li key={message.id} className={`max-w-[85%] sm:max-w-[70%] ${message.mine ? 'self-end' : 'self-start'} ${oldIds.current.has(message.id) ? '' : message.mine ? 'from-right' : 'from-left'}`}>
               <p className={`rounded-xl px-3.5 py-2 break-words whitespace-pre-line ${message.mine ? 'rounded-br-sm bg-brand text-white' : 'rounded-bl-sm bg-mist'}`}>
                 <span className="sr-only">{message.mine ? 'You: ' : `${data.person.name}: `}</span>
                 <MessageText text={message.text} />

@@ -5,7 +5,7 @@ import { usePopup } from '../context/PopupContext.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useAction } from '../hooks/useAction.js';
 import { useCountUp } from '../hooks/useCountUp.js';
-import { requestPopup } from '../utils/requestPopup.js';
+import { requestPopup } from '../utils/requestPopup.jsx';
 import Reviews from './Reviews.jsx';
 import SwapCircle from './SwapCircle.jsx';
 

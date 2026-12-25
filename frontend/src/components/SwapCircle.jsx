@@ -1,9 +1,13 @@
+import { useState } from 'react';
+
 // Draws who teaches whom, as a ring of 2 or 3 people.
 // people[i] teaches people[i].teaches to people[i + 1], and the last one
 // teaches the first.
 // With `drawing` the lines are drawn once, one after another. `leg` is the
 // time for one line and `delay` the time before the first, both in seconds.
 // With `hasTraveller` a dot then keeps going around a circle of three.
+// Pointing at a person, or tapping them, highlights the skill they teach and its
+// arrow. Everything is also written next to the circle.
 
 const NODE = 24;
 const COLORS = [
@@ -50,6 +54,7 @@ function describe(people) {
 
 export default function SwapCircle({ people, drawing = false, hasTraveller = false, leg = 0.45, delay = 0, className = '' }) {
   const { viewBox, nodes, lines, loop } = SHAPES[people.length];
+  const [active, setActive] = useState(null); // the person pointed at
   return (
     <svg viewBox={viewBox} role="img" aria-label={describe(people) || 'Three people in a circle'} className={className}>
       {lines.map(({ path, end, turn }, i) => (
@@ -58,7 +63,7 @@ export default function SwapCircle({ people, drawing = false, hasTraveller = fal
           fill="none"
           strokeWidth="2.25"
           strokeLinejoin="round"
-          className={COLORS[i].line}
+          className={`circle-part ${COLORS[i].line} ${active !== null && active !== i ? 'opacity-25' : ''}`}
           style={{ '--leg': `${leg}s`, '--delay': `${delay + i * leg}s` }}
         >
           <path d={path} pathLength="1" className={drawing ? 'draw-line' : ''} />
@@ -71,11 +76,17 @@ export default function SwapCircle({ people, drawing = false, hasTraveller = fal
       {people.map((person, i) => {
         const [x, y] = nodes[i];
         return (
-          <g key={i} textAnchor="middle">
-            <circle cx={x} cy={y} r={NODE} strokeWidth="1.5" className={COLORS[i].node} />
+          <g
+            key={i}
+            textAnchor="middle"
+            onPointerEnter={(event) => event.pointerType === 'mouse' && setActive(i)}
+            onPointerLeave={(event) => event.pointerType === 'mouse' && setActive(null)}
+            onPointerUp={(event) => event.pointerType !== 'mouse' && setActive(active === i ? null : i)}
+          >
+            <circle cx={x} cy={y} r={NODE} strokeWidth={active === i ? 3 : 1.5} className={COLORS[i].node} />
             <text x={x} y={y + 6} className={`text-[17px] font-semibold ${COLORS[i].letter}`}>{person.name[0].toUpperCase()}</text>
             <text x={x} y={y + NODE + 18} className="fill-ink text-[15px] font-semibold">{shorten(person.name, 14)}</text>
-            {person.teaches && <text x={x} y={y + NODE + 34} className="fill-ink-soft text-[13px]">{shorten(person.teaches, 17)}</text>}
+            {person.teaches && <text x={x} y={y + NODE + 34} className={`text-[13px] ${active === i ? `font-semibold ${COLORS[i].letter}` : 'fill-ink-soft'}`}>{shorten(person.teaches, 17)}</text>}
           </g>
         );
       })}
