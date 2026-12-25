@@ -14,6 +14,13 @@ jobs:
         run: |
           mkdir t && cd t && npm init -y >/dev/null && npm pkg set type=module && npm i --no-audit --no-fund selenium-webdriver playwright >/dev/null
           (sudo safaridriver --enable || true) & (npx playwright install webkit >/dev/null) & wait
+      - name: Turn off reduced motion on this Mac
+        run: |
+          echo "before: $(defaults read com.apple.universalaccess reduceMotion 2>&1 | tail -1)"
+          defaults write com.apple.universalaccess reduceMotion -bool false || sudo defaults write "$HOME/Library/Preferences/com.apple.universalaccess" reduceMotion -bool false || true
+          sudo chown "$USER" "$HOME/Library/Preferences/com.apple.universalaccess.plist" || true
+          killall cfprefsd || true
+          echo "after: $(defaults read com.apple.universalaccess reduceMotion 2>&1 | tail -1)"
       - name: Write the tests
         working-directory: t
         run: |
@@ -52,6 +59,27 @@ jobs:
               step = `landing ${w}`; await d.get(U); await d.wait(until.elementLocated(By.css('h1')), 15000);
               await js(`window.__e = []; addEventListener('error', (e) => __e.push(String(e.message)))`);
               await wait(4000);
+              r.info(`${w} reduced motion: ${await js(`return matchMedia('(prefers-reduced-motion: reduce)').matches`)}`);
+              if (w === 1280) {
+                // Plays the site's own video files, whatever the settings of this Mac are.
+                await d.manage().setTimeouts({ script: 25000 });
+                const files = await d.executeAsyncScript(`
+                  const done = arguments[arguments.length - 1];
+                  (async () => {
+                    const code = await Promise.all([...document.querySelectorAll('script[src]')].map((s) => fetch(s.src).then((x) => x.text())));
+                    const names = [...new Set(code.join(' ').match(/assets\\/[\\w-]+\\.mp4/g) || [])];
+                    const out = [];
+                    for (const n of names) {
+                      const v = Object.assign(document.createElement('video'), { muted: true, playsInline: true, src: '/' + n });
+                      v.style.cssText = 'position:fixed;top:0;left:0;width:200px;z-index:99'; document.body.append(v);
+                      const play = await Promise.race([v.play().then(() => 'plays', (e) => e.name), new Promise((x) => setTimeout(x, 6000, 'no answer'))]);
+                      await new Promise((x) => setTimeout(x, 1200));
+                      out.push([n.slice(7), play, +v.currentTime.toFixed(1), v.videoWidth, v.error ? v.error.code + ' ' + v.error.message : 'no error'].join(' ')); v.remove();
+                    }
+                    return out;
+                  })().then(done, (e) => done(['script failed ' + e]));`);
+                r.ok(files.length > 0 && files.every((f) => / plays /.test(f) && /no error$/.test(f)), `video files on their own: ${files.join('; ') || 'none found'}`);
+              }
               const hero = await js(`return ${VIDEO}(document.querySelector('video'))`);
               r.ok(hero && !hero.paused && hero.t > 0, `${w} hero video plays ${JSON.stringify(hero)}`);
               await js(TO_TOUR); await wait(4500);
