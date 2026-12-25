@@ -3,6 +3,7 @@ import { env } from '../config/env.js';
 import { Session } from '../models/index.js';
 import { formatInIndia } from '../utils/time.js';
 import { sendMail, sendsRealMail } from './mailer.js';
+import { joinHelp } from './videoLinks.js';
 
 const HOUR = 60 * 60 * 1000;
 
@@ -17,6 +18,7 @@ function buildMail(session, person, other, isTeacher) {
       isTeacher ? `You teach ${skill} to ${other.name}.` : `You learn ${skill} from ${other.name}.`,
       `Time: ${formatInIndia(session.startTime)} IST`,
       `Video link: ${session.meetLink}`,
+      ...joinHelp(session.meetLink, isTeacher, other.name),
       '',
       `See your classes: ${env.APP_URL}/classes`,
       '',

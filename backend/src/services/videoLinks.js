@@ -11,6 +11,18 @@ export const usesGoogleMeet = Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_
 
 const jitsiLink = () => `https://meet.jit.si/SkillCircle-${randomBytes(16).toString('hex')}`;
 
+// Lines for an email, below the link. Jitsi starts a call only after one person
+// has logged in there, so the teacher does that. Google Meet needs no help.
+export function joinHelp(link, isTeacher, teacherName) {
+  if (!link.startsWith('https://meet.jit.si/')) return [];
+  return [
+    isTeacher
+      ? 'You start the call: press "Join meeting", then "Log-in", and sign in with Google or GitHub.'
+      : `${teacherName} starts the call. If Jitsi asks you to wait, stay on that page.`,
+    'On a phone, choose "Join in browser".',
+  ];
+}
+
 async function ask(url, options) {
   const res = await fetch(url, { method: 'POST', signal: AbortSignal.timeout(TIMEOUT), ...options });
   const data = await res.json().catch(() => ({}));

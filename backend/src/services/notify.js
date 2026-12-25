@@ -2,6 +2,7 @@ import { env } from '../config/env.js';
 import { Session, Swap } from '../models/index.js';
 import { formatInIndia } from '../utils/time.js';
 import { sendMail } from './mailer.js';
+import { joinHelp } from './videoLinks.js';
 
 const PEOPLE = { path: 'members', select: 'name email isDemo isBlocked' };
 const SKILLS = { path: 'links.skill', select: 'name' };
@@ -21,8 +22,9 @@ async function mailTo(person, subject, lines) {
   }
 }
 
+const nameIn = (swap, id) => swap.members.find((member) => member._id.equals(id)).name;
 const teaching = (swap, link, me) => {
-  const name = (id) => (id.equals(me._id) ? 'you' : swap.members.find((member) => member._id.equals(id)).name);
+  const name = (id) => (id.equals(me._id) ? 'you' : nameIn(swap, id));
   const teacher = name(link.teacher);
   return `- ${teacher === 'you' ? 'You teach' : `${teacher} teaches`} ${skillOf(link)} to ${name(link.student)}`;
 };
@@ -54,7 +56,11 @@ export const notifyActive = (swapId) => inBackground(async () => {
       ...mine.flatMap((link) => {
         const found = classes.find((item) => item.teacher.equals(link.teacher));
         const time = found
-          ? [`  Time: ${formatInIndia(found.startTime)} IST`, `  Video link: ${found.meetLink}`]
+          ? [
+            `  Time: ${formatInIndia(found.startTime)} IST`,
+            `  Video link: ${found.meetLink}`,
+            ...joinHelp(found.meetLink, link.teacher.equals(person._id), nameIn(swap, link.teacher)).map((line) => `  ${line}`),
+          ]
           : [link.student.equals(person._id) ? '  No shared free hour was found. Choose a time on the Swaps page.' : '  The student still has to choose a time.'];
         return ['', teaching(swap, link, person), ...time];
       }),
@@ -74,6 +80,7 @@ export const notifyMoved = (sessionId) => inBackground(async () => {
     `${session.student.name} moved your ${skillOf(session)} class.`,
     `New time: ${formatInIndia(session.startTime)} IST`,
     `Video link (unchanged): ${session.meetLink}`,
+    ...joinHelp(session.meetLink, true),
     '',
     `See your classes: ${env.APP_URL}/classes`,
   ]);

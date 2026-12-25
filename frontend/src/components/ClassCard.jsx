@@ -75,7 +75,14 @@ export default function ClassCard({ session, phase, onChange }) {
         </div>
       )}
       {isJitsi && ['upcoming', 'live'].includes(phase) && !isMoving && (
-        <p className="mt-3 text-sm text-ink-soft">The call runs on Jitsi Meet. If it waits for a host, one of you has to log in there.</p>
+        <div className="mt-4 rounded-lg bg-mist p-3 text-sm">
+          <p>
+            {isStudent
+              ? `${session.with.name} starts the call. If Jitsi asks you to wait, stay on that page.`
+              : <>You start the call: press <strong>Join meeting</strong>, then <strong>Log-in</strong>, and sign in with Google or GitHub.</>}
+          </p>
+          <p className="mt-1 text-ink-soft">On a phone, choose “Join in browser”.</p>
+        </div>
       )}
       {isMoving && phase === 'upcoming' && (
         <div className="rise mt-5 border-t border-line pt-5">

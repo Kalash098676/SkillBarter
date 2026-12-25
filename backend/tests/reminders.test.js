@@ -57,3 +57,17 @@ test('a failed email is tried again without repeating the other one', async (t) 
   assert.equal(await sendDueReminders({ send }), 1);
   assert.deepEqual(mails.map((mail) => mail.to), ['asha@example.com', 'bina@example.com']);
 });
+
+test('on Jitsi the teacher is told to start the call, on Google Meet nobody is', async () => {
+  const meet = await lesson(50);
+  const first = inbox();
+  await sendDueReminders({ send: first.send });
+  assert.ok(first.mails.every((mail) => !/Jitsi|Log-in/.test(mail.text)));
+
+  await ctx.models.Session.updateOne({ _id: meet._id }, { meetLink: `https://meet.jit.si/SkillCircle-${'a'.repeat(32)}`, remindedUsers: [] });
+  const { mails, send } = inbox();
+  await sendDueReminders({ send });
+  const textTo = (email) => mails.find((mail) => mail.to === email).text;
+  assert.match(textTo('asha@example.com'), /You start the call: .*"Log-in"/);
+  assert.match(textTo('bina@example.com'), /Asha Test starts the call/);
+});

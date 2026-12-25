@@ -110,7 +110,7 @@ From then on, new members must confirm their email address.
 ### Optional: Google Meet links
 
 Without these settings every class gets a Jitsi room, which needs no setup. But the
-first person in a Jitsi room has to log in there with Google, GitHub or Facebook. For Google Meet:
+first person in a Jitsi room has to log in there with Google or GitHub. For Google Meet:
 
 1. On console.cloud.google.com create a project and enable the **Google Meet REST API**.
 2. Set up the OAuth consent screen (External) and set it to **In production**. While it is
