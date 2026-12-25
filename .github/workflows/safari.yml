@@ -1,0 +1,111 @@
+# Opens the live public pages in real Safari, and in Safari's engine at iPhone size.
+# Runs only on this branch. It creates no accounts and sends no forms.
+name: Safari test
+on:
+  push:
+    branches: [safari-test]
+permissions: {}
+jobs:
+  safari:
+    runs-on: macos-latest
+    timeout-minutes: 12
+    steps:
+      - name: Set up
+        run: |
+          mkdir t && cd t && npm init -y >/dev/null && npm pkg set type=module && npm i --no-audit --no-fund selenium-webdriver playwright >/dev/null
+          (sudo safaridriver --enable || true) & (npx playwright install webkit >/dev/null) & wait
+      - name: Write the tests
+        working-directory: t
+        run: |
+          cat > common.js <<'E'
+          export const U = 'https://skill-barter-amber.vercel.app/';
+          export const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+          export function report(title) {
+            const lines = []; let bad = 0;
+            return {
+              ok(x, name) { if (!x) bad += 1; lines.push(`${x ? 'OK' : 'FAIL'} ${name}`); },
+              info(text) { lines.push(`INFO ${text}`); },
+              end() {
+                console.log(lines.join('\n'));
+                console.log(`::${bad ? 'error' : 'notice'} title=${title}::${lines.join('\n').replaceAll('%', '%25').replaceAll('\n', '%0A').slice(0, 3800)}`);
+                process.exitCode = bad ? 1 : 0;
+              },
+            };
+          }
+          // These run inside the page.
+          export const VIDEO = `(v => v ? { paused: v.paused, t: +v.currentTime.toFixed(1), error: v.error ? v.error.code : 0 } : null)`;
+          export const TO_TOUR = `document.querySelector('#how-it-works img').scrollIntoView({ block: 'center' })`;
+          export const WIDE = `document.documentElement.scrollWidth - document.documentElement.clientWidth`;
+          E
+          cat > safari.js <<'E'
+          import { Builder, By, until } from 'selenium-webdriver';
+          import { Select } from 'selenium-webdriver/lib/select.js';
+          import { U, VIDEO, TO_TOUR, WIDE, report, wait } from './common.js';
+          const r = report('Real Safari');
+          let d; let step = 'start';
+          try {
+            d = await new Builder().forBrowser('safari').build();
+            const c = await d.getCapabilities(); r.info(`Safari ${c.getBrowserVersion()}`);
+            const js = (s) => d.executeScript(s);
+            for (const [w, h] of [[1280, 860], [600, 860]]) {
+              await d.manage().window().setRect({ width: w, height: h, x: 0, y: 0 });
+              step = `landing ${w}`; await d.get(U); await d.wait(until.elementLocated(By.css('h1')), 15000);
+              await js(`window.__e = []; addEventListener('error', (e) => __e.push(String(e.message)))`);
+              await wait(4000);
+              const hero = await js(`return ${VIDEO}(document.querySelector('video'))`);
+              r.ok(hero && !hero.paused && hero.t > 0, `${w} hero video plays ${JSON.stringify(hero)}`);
+              await js(TO_TOUR); await wait(4500);
+              const app = await js(`return ${VIDEO}(document.querySelector('#how-it-works video'))`);
+              r.ok(app && !app.paused && app.t > 0, `${w} app video plays ${JSON.stringify(app)}`);
+              await (await d.findElements(By.css('.tour-step')))[3].click(); await wait(1800);
+              const jump = await js(`return ${VIDEO}(document.querySelector('#how-it-works video'))`);
+              r.ok(jump && jump.t >= 14.5 && jump.t < 19, `${w} step 4 jumps in the video ${JSON.stringify(jump)}`);
+              r.ok(await js(`return ${WIDE}`) <= 0, `${w} no sideways scroll`);
+              step = `search ${w}`; const s = await d.findElement(By.css('#speak'));
+              await js(`document.querySelector('#speak').scrollIntoView()`); await wait(800);
+              const [teach, want] = await s.findElements(By.css('select'));
+              await new Select(teach).selectByVisibleText('Dance'); await new Select(want).selectByVisibleText('French');
+              await s.findElement(By.xpath(`.//button[normalize-space()='Find matches']`)).click();
+              await d.wait(async () => /teach(es)? French/.test(await s.getText()), 20000); r.ok(true, `${w} skill search answers`);
+              r.info(`${w} microphone button: ${(await s.findElements(By.xpath(`.//button[contains(., 'Speak your skills')]`))).length}`);
+              r.ok((await js('return window.__e')).length === 0, `${w} no page errors ${JSON.stringify(await js('return window.__e'))}`);
+              for (const p of ['login', 'register', 'about', 'privacy', 'contact']) {
+                step = `${p} ${w}`; await d.get(U + p); await d.wait(until.elementLocated(By.css('h1')), 15000);
+                r.ok(await js(`return ${WIDE}`) <= 0, `${w} /${p} opens`);
+              }
+            }
+          } catch (e) { r.ok(false, `${step}: ${String(e.message).slice(0, 300)}`); }
+          await d?.quit().catch(() => {}); r.end();
+          E
+          cat > iphone.js <<'E'
+          import { webkit, devices } from 'playwright';
+          import { U, VIDEO, TO_TOUR, WIDE, report } from './common.js';
+          const r = report('Safari engine at iPhone size');
+          const b = await webkit.launch(); r.info(`WebKit ${b.version()}`);
+          for (const name of ['iPhone SE', 'iPhone 15']) {
+            let step = 'landing';
+            try {
+              const p = await (await b.newContext({ ...devices[name] })).newPage(); p.setDefaultTimeout(15000);
+              const errs = []; p.on('pageerror', (e) => errs.push(String(e))); p.on('console', (m) => m.type() === 'error' && errs.push(m.text().slice(0, 150)));
+              await p.goto(U); await p.locator('h1').waitFor(); await p.waitForTimeout(4000);
+              const hero = await p.evaluate(`${VIDEO}(document.querySelector('video'))`); r.ok(hero && !hero.paused && hero.t > 0, `${name} hero video ${JSON.stringify(hero)}`);
+              await p.evaluate(TO_TOUR); await p.waitForTimeout(4500);
+              const app = await p.evaluate(`${VIDEO}(document.querySelector('#how-it-works video'))`); r.ok(app && !app.paused && app.t > 0, `${name} app video ${JSON.stringify(app)}`);
+              step = 'step 4'; await p.locator('.tour-step').nth(3).tap(); await p.waitForTimeout(1800);
+              const jump = await p.evaluate(`${VIDEO}(document.querySelector('#how-it-works video'))`); r.ok(jump && jump.t >= 14.5 && jump.t < 19, `${name} step 4 ${JSON.stringify(jump)}`);
+              r.ok(await p.evaluate(WIDE) <= 0, `${name} no sideways scroll`);
+              step = 'search'; const s = p.locator('#speak'); await s.getByLabel('I can teach').selectOption('Dance'); await s.getByLabel('I want to learn').selectOption('French');
+              await s.getByRole('button', { name: 'Find matches' }).tap(); await s.getByText(/teach(es)? French/).first().waitFor(); r.ok(true, `${name} skill search answers`);
+              for (const u of ['login', 'register', 'about', 'privacy', 'contact']) { step = u; await p.goto(U + u); await p.locator('h1').first().waitFor(); r.ok(await p.evaluate(WIDE) <= 0, `${name} /${u} opens`); }
+              r.ok(errs.length === 0, `${name} no errors ${[...new Set(errs)].slice(0, 3).join(' | ')}`);
+            } catch (e) { r.ok(false, `${name} ${step}: ${String(e.message).slice(0, 300)}`); }
+          }
+          await b.close(); r.end();
+          E
+      - name: Real Safari
+        working-directory: t
+        run: node safari.js
+      - name: Safari engine at iPhone size
+        if: always()
+        working-directory: t
+        run: node iphone.js
