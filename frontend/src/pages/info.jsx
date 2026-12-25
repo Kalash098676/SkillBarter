@@ -9,7 +9,9 @@ const ISSUES = 'https://github.com/Kalash098676/SkillBarter/issues';
 
 function InfoPage({ title, children }) {
   usePageTitle(title);
-  useEffect(() => window.scrollTo(0, 0), []);
+  // The braces matter: scrollTo returns a promise in new browsers, and an effect
+  // may only return a function.
+  useEffect(() => { window.scrollTo(0, 0); }, []);
   return (
     <div className="flex min-h-dvh flex-col">
       <SiteHeader />

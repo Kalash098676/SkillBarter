@@ -33,7 +33,7 @@ function useNewPeople(skillId, people) {
   const { user } = useAuth();
   const key = `skillcircle:ripple:${user.id}:${skillId}`;
   const [before] = useState(() => readStored(key));
-  useEffect(() => store(key, people.map(({ id }) => id)), [key, people]);
+  useEffect(() => { store(key, people.map(({ id }) => id)); }, [key, people]);
   return Array.isArray(before) ? people.filter(({ id }) => !before.includes(id)) : [];
 }
 
