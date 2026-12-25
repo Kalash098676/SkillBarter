@@ -1,4 +1,6 @@
+import { SwapIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
+import PageHeader from '../components/PageHeader.jsx';
 import { ErrorState, Loading } from '../components/States.jsx';
 import SwapCard from '../components/SwapCard.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -25,7 +27,7 @@ export default function Swaps() {
 
   return (
     <>
-      <h1 className="text-3xl sm:text-4xl">My swaps</h1>
+      <PageHeader title="My swaps" tone="sun" icon={SwapIcon} />
       {groups.length === 0 && (
         <section className="mt-6 grid justify-items-center gap-4 rounded-3xl border border-line bg-white px-6 py-14 text-center">
           <h2 className="text-2xl">No swaps yet</h2>

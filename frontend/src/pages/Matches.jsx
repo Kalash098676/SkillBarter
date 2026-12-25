@@ -1,11 +1,15 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
+import { CardsIcon, CirclesThreeIcon } from '@phosphor-icons/react';
 import { Link, useLocation } from 'react-router';
+import PageHeader from '../components/PageHeader.jsx';
 import CreditClass from '../components/CreditClass.jsx';
 import MatchCard from '../components/MatchCard.jsx';
 import OneSkillAway from '../components/OneSkillAway.jsx';
+import Reveal from '../components/Reveal.jsx';
 import { ErrorState, Loading } from '../components/States.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useApi } from '../hooks/useApi.js';
+import { readStored, store } from '../utils/storage.js';
 
 function NoMatches() {
   const { user } = useAuth();
@@ -29,8 +33,29 @@ function NoMatches() {
   );
 }
 
+// Which matches this user has already seen on this device. Only new ones flip.
+function useSeenMatches() {
+  const { user } = useAuth();
+  const key = `skillcircle:seen-matches:${user.id}`;
+  const [seen, setSeen] = useState(() => readStored(key) ?? []);
+  const [round, setRound] = useState(0);
+  const markSeen = useCallback((id) => {
+    store(key, [...new Set([...(readStored(key) ?? []), id])].slice(-300));
+  }, [key]);
+  return {
+    round,
+    isNew: (id) => !seen.includes(id),
+    markSeen,
+    dealAgain: () => {
+      setSeen([]);
+      setRound((old) => old + 1);
+    },
+  };
+}
+
 export default function Matches() {
   const { data, error, reload } = useApi('/matches');
+  const { round, isNew, markSeen, dealAgain } = useSeenMatches();
   const [creditSkill, setCreditSkill] = useState('');
   const notice = useLocation().state?.notice;
 
@@ -44,14 +69,27 @@ export default function Matches() {
 
   return (
     <>
+      <PageHeader title="Your matches" tone="coral" icon={CirclesThreeIcon}>
+        {data.matches.length > 0 && (
+          <>
+            <p>Best fit first. Arrows point from teacher to student.</p>
+            <button type="button" className="btn btn-quiet mt-5" onClick={dealAgain}>
+              <CardsIcon weight="duotone" className="size-6" aria-hidden="true" />
+              Deal the cards again
+            </button>
+          </>
+        )}
+      </PageHeader>
       {notice && <p role="status" className="mb-6 rounded-2xl bg-teal-soft px-4 py-3">{notice}</p>}
-      <h1 className="text-3xl sm:text-4xl">Your matches</h1>
-      {data.matches.length > 0 && <p className="mt-2 text-ink-soft">Best fit first. Arrows point from teacher to student.</p>}
       <div className="mt-6 grid gap-5">
         {data.matches.length === 0 ? (
           <NoMatches />
         ) : (
-          data.matches.map((match) => <MatchCard key={match.id} match={match} maxPoints={data.maxPoints} />)
+          data.matches.map((match, i) => (
+            <Reveal key={`${round}-${match.id}`} index={i} isNew={isNew(match.id)} onShown={() => markSeen(match.id)}>
+              <MatchCard match={match} maxPoints={data.maxPoints} />
+            </Reveal>
+          ))
         )}
         <OneSkillAway onFindTeacher={findTeacher} />
         <CreditClass skill={creditSkill} onSkillChange={setCreditSkill} />

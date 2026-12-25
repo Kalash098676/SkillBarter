@@ -1,15 +1,15 @@
 const SELECTED = {
-  coral: 'border-coral bg-coral-soft',
-  teal: 'border-teal bg-teal-soft',
-  sun: 'border-sun bg-sun-soft',
+  coral: 'border-coral bg-coral',
+  teal: 'border-teal bg-teal',
+  sun: 'border-sun bg-sun',
 };
 
 // A set of on/off buttons.
-// options: [{ value, label, disabledReason }], selected: array of values.
+// options: [{ value, label, icon, disabledReason }], selected: array of values.
 export default function ChipPicker({ label, options, selected, onToggle, color }) {
   return (
     <div role="group" aria-label={label} className="flex flex-wrap gap-2">
-      {options.map(({ value, label: text, disabledReason }) => {
+      {options.map(({ value, label: text, icon, disabledReason }) => {
         const isOn = selected.includes(value);
         const disabled = !isOn && Boolean(disabledReason);
         return (
@@ -29,6 +29,7 @@ export default function ChipPicker({ label, options, selected, onToggle, color }
                 <path d="M1.5 6.5 4.5 9.5 10.5 2.5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             )}
+            {icon}
             {text}
           </button>
         );

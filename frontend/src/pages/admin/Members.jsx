@@ -2,16 +2,18 @@ import { useState } from 'react';
 import { api } from '../../api/client.js';
 import FormField from '../../components/FormField.jsx';
 import { EmptyState, ErrorState, Loading } from '../../components/States.jsx';
+import { usePopup } from '../../context/PopupContext.jsx';
 import { useAction } from '../../hooks/useAction.js';
 import { useApi } from '../../hooks/useApi.js';
 
 function Member({ user, onChange }) {
   const { busy, error, run } = useAction();
-  function toggle() {
+  const { ask } = usePopup();
+  async function toggle() {
     const question = user.isBlocked
-      ? `Unblock ${user.name}?`
-      : `Block ${user.name}? Their open swaps end and held credits are returned.`;
-    if (!window.confirm(question)) return;
+      ? { title: `Unblock ${user.name}?`, text: 'They can log in and swap again.', yes: 'Unblock', isRisky: false }
+      : { title: `Block ${user.name}?`, text: 'Their open swaps end and held credits are returned.', yes: 'Block' };
+    if (!(await ask(question))) return;
     run(async () => {
       await api.post(`/admin/users/${user.id}/${user.isBlocked ? 'unblock' : 'block'}`);
       await onChange();

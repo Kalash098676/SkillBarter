@@ -2,17 +2,19 @@ import { useState } from 'react';
 import { api } from '../../api/client.js';
 import ChipPicker from '../../components/ChipPicker.jsx';
 import { EmptyState, ErrorState, Loading } from '../../components/States.jsx';
+import { usePopup } from '../../context/PopupContext.jsx';
 import { useAction } from '../../hooks/useAction.js';
 import { useApi } from '../../hooks/useApi.js';
 import { formatDayTime } from '../../utils/time.js';
 
 function Report({ report, onChange }) {
   const { busy, error, run } = useAction();
+  const { ask } = usePopup();
   const { session, reportedUser } = report;
   const isOpen = report.status === 'open';
 
-  const act = (question, path, body) => {
-    if (!window.confirm(question)) return;
+  const act = async (question, path, body) => {
+    if (!(await ask(question))) return;
     run(async () => {
       await api.post(path, body);
       await onChange();
@@ -35,13 +37,13 @@ function Report({ report, onChange }) {
         <div className="mt-5 flex flex-wrap gap-3">
           {session ? (
             <>
-              <button type="button" className="btn btn-primary" disabled={busy} onClick={() => close(`Give the credit to ${session.teacher}?`, 'pay')}>Pay {session.teacher}</button>
-              <button type="button" className="btn btn-primary" disabled={busy} onClick={() => close(`Return the credit to ${session.student}?`, 'refund')}>Refund {session.student}</button>
+              <button type="button" className="btn btn-primary" disabled={busy} onClick={() => close({ title: `Give the credit to ${session.teacher}?`, text: 'This cannot be changed later.', yes: 'Give credit' }, 'pay')}>Pay {session.teacher}</button>
+              <button type="button" className="btn btn-primary" disabled={busy} onClick={() => close({ title: `Return the credit to ${session.student}?`, text: 'This cannot be changed later.', yes: 'Return credit' }, 'refund')}>Refund {session.student}</button>
             </>
           ) : (
             <>
-              <button type="button" className="btn btn-primary" disabled={busy} onClick={() => close('Mark this report as resolved?', 'resolve')}>Resolve</button>
-              <button type="button" className="btn btn-quiet" disabled={busy} onClick={() => close('Dismiss this report?', 'dismiss')}>Dismiss</button>
+              <button type="button" className="btn btn-primary" disabled={busy} onClick={() => close({ title: 'Mark this report as resolved?', yes: 'Mark resolved', isRisky: false }, 'resolve')}>Resolve</button>
+              <button type="button" className="btn btn-quiet" disabled={busy} onClick={() => close({ title: 'Dismiss this report?', yes: 'Dismiss report', isRisky: false }, 'dismiss')}>Dismiss</button>
             </>
           )}
           {!reportedUser.isBlocked && reportedUser.role !== 'admin' && (
@@ -49,7 +51,7 @@ function Report({ report, onChange }) {
               type="button"
               className="btn btn-quiet text-danger"
               disabled={busy}
-              onClick={() => act(`Block ${reportedUser.name}? Their open swaps end and held credits are returned.`, `/admin/users/${reportedUser.id}/block`)}
+              onClick={() => act({ title: `Block ${reportedUser.name}?`, text: 'Their open swaps end and held credits are returned.', yes: 'Block' }, `/admin/users/${reportedUser.id}/block`)}
             >
               Block {reportedUser.name}
             </button>

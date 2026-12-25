@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { ApiError, api } from '../../api/client.js';
 import FormField from '../../components/FormField.jsx';
+import SkillIcon from '../../components/SkillIcon.jsx';
 import { EmptyState, ErrorState, Loading } from '../../components/States.jsx';
+import { usePopup } from '../../context/PopupContext.jsx';
 import { useApi } from '../../hooks/useApi.js';
 
 // Adds a skill, or edits one when `skill` is given.
@@ -42,6 +44,7 @@ function SkillForm({ skill, onSave, onCancel }) {
 
 export default function Skills() {
   const { data, error, reload, refresh } = useApi('/admin/skills');
+  const { ask } = usePopup();
   const [editing, setEditing] = useState('');
   const [problem, setProblem] = useState({ id: '', message: '' });
 
@@ -49,7 +52,8 @@ export default function Skills() {
   if (!data) return <Loading label="Loading skills" />;
 
   async function remove(skill) {
-    if (!window.confirm(`Remove ${skill.name}? It also disappears from ${skill.teachers + skill.learners} profile entries.`)) return;
+    const isSure = await ask({ title: `Remove ${skill.name}?`, text: `It also disappears from ${skill.teachers + skill.learners} profile entries.`, yes: 'Remove skill', no: 'Keep skill' });
+    if (!isSure) return;
     setProblem({ id: '', message: '' });
     try {
       await api.del(`/admin/skills/${skill.id}`);
@@ -76,7 +80,8 @@ export default function Skills() {
                 <SkillForm skill={skill} onCancel={() => setEditing('')} onSave={async () => { await refresh(); setEditing(''); }} />
               ) : (
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="min-w-0">
+                  <SkillIcon name={skill.name} className="size-9 shrink-0" />
+                  <div className="min-w-0 flex-1 basis-32">
                     <p className="font-semibold break-words">{skill.name}</p>
                     <p className="text-sm text-ink-soft">{skill.category}, {skill.teachers} can teach, {skill.learners} want to learn</p>
                   </div>

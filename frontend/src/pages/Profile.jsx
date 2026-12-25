@@ -1,13 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
+import { UserCircleIcon } from '@phosphor-icons/react';
 import { useBlocker, useNavigate } from 'react-router';
 import AvailabilityPicker from '../components/AvailabilityPicker.jsx';
 import ChipPicker from '../components/ChipPicker.jsx';
 import FormField from '../components/FormField.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 import Reviews from '../components/Reviews.jsx';
 import SkillPicker from '../components/SkillPicker.jsx';
 import { EmptyState, ErrorState, Loading } from '../components/States.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
+import { usePopup } from '../context/PopupContext.jsx';
 import { useApi } from '../hooks/useApi.js';
+import { forgetMyCircle, readMyCircle } from '../utils/myCircle.js';
 
 // The form works with skill ids; the server sends full skill objects.
 const toForm = (user) => ({
@@ -18,6 +22,14 @@ const toForm = (user) => ({
   languages: user.languages,
   availability: user.availability,
 });
+
+// A new member finds the two skills from the landing page already chosen.
+function withMyCircle(form, skills) {
+  const circle = readMyCircle();
+  if (!circle || form.teaches.length > 0 || form.wants.length > 0) return form;
+  const idsOf = (name) => skills.filter((skill) => skill.name === name).map((skill) => skill._id);
+  return { ...form, teaches: idsOf(circle.teach), wants: idsOf(circle.want) };
+}
 
 // Same text for the same choices, whatever order they were clicked in.
 const fingerprint = (form) =>
@@ -34,7 +46,7 @@ const toggled = (list, value) => (list.includes(value) ? list.filter((item) => i
 function Section({ title, hint, error, children }) {
   return (
     <section className="rounded-3xl border border-line bg-white p-5 sm:p-8">
-      <h2 className="text-2xl">{title}</h2>
+      <h2 className="text-3xl">{title}</h2>
       {hint && <p className="mt-1 text-ink-soft">{hint}</p>}
       {error && <p className="mt-2 text-danger">{error}</p>}
       <div className="mt-5">{children}</div>
@@ -45,28 +57,38 @@ function Section({ title, hint, error, children }) {
 function ProfileForm({ options }) {
   const { user, saveProfile } = useAuth();
   const navigate = useNavigate();
+  const { ask } = usePopup();
   const justSaved = useRef(false);
-  const [form, setForm] = useState(() => toForm(user));
+  const [form, setForm] = useState(() => withMyCircle(toForm(user), options.skills));
+  const [start, setStart] = useState(form); // the form before anything was changed by hand
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState({ type: 'idle', message: '' }); // idle | saving | saved | error
 
   const isDirty = fingerprint(form) !== fingerprint(toForm(user));
+  const isPrefilled = fingerprint(start) !== fingerprint(toForm(user));
+  // Skills that were filled in for the member can be left without a warning.
+  const hasEdits = isDirty && fingerprint(form) !== fingerprint(start);
   const isSaving = status.type === 'saving';
 
   // Warn before losing changes: useBlocker covers links inside the app,
   // beforeunload covers closing or reloading the tab.
-  const blocker = useBlocker(({ nextLocation }) => isDirty && !justSaved.current && nextLocation.pathname !== '/login');
+  const blocker = useBlocker(({ nextLocation }) => hasEdits && !justSaved.current && nextLocation.pathname !== '/login');
   useEffect(() => {
     if (blocker.state !== 'blocked') return;
-    if (window.confirm('Leave without saving your changes?')) blocker.proceed();
-    else blocker.reset();
-  }, [blocker]);
+    // The timer is cancelled if this effect runs again, so only one question opens.
+    const timer = setTimeout(async () => {
+      const isSure = await ask({ title: 'Leave without saving?', text: 'Your changes on this page will be lost.', yes: 'Leave page', no: 'Stay here' });
+      if (isSure) blocker.proceed();
+      else blocker.reset();
+    });
+    return () => clearTimeout(timer);
+  }, [blocker, ask]);
   useEffect(() => {
-    if (!isDirty) return;
+    if (!hasEdits) return;
     const warn = (event) => event.preventDefault();
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [isDirty]);
+  }, [hasEdits]);
 
   function change(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -82,12 +104,14 @@ function ProfileForm({ options }) {
     setErrors({});
     try {
       const saved = await saveProfile(form);
+      forgetMyCircle();
       if (saved.teaches.length > 0 && saved.wants.length > 0) {
         justSaved.current = true; // nothing left to lose, so do not ask before leaving
         navigate('/matches', { state: { notice: 'Profile saved. Here are your matches.' } });
         return;
       }
       setForm(toForm(saved));
+      setStart(toForm(saved));
       const missing = saved.teaches.length === 0 ? 'teach' : 'want to learn';
       setStatus({ type: 'saved', message: `Profile saved. Add a skill you ${missing} to get matches.` });
     } catch (err) {
@@ -102,6 +126,11 @@ function ProfileForm({ options }) {
     <form onSubmit={handleSubmit} noValidate>
       {/* Disabled while saving, so no click is lost when the saved copy comes back. */}
       <fieldset disabled={isSaving} className="grid min-w-0 gap-5">
+        {isPrefilled && (
+          <p className="rounded-3xl bg-teal-soft p-5 text-lg">
+            Your two skills from the front page are already chosen below. Add when you are free, then save.
+          </p>
+        )}
         <Section title="About you">
           <div className="grid gap-5 sm:grid-cols-2">
             <FormField label="Name" autoComplete="name" value={form.name} error={errors.name} onChange={(e) => change('name', e.target.value)} />
@@ -153,8 +182,8 @@ export default function Profile() {
   if (!options) return <Loading label="Loading your profile" />;
   return (
     <>
-      <h1 className="text-3xl sm:text-4xl">Your profile</h1>
-      <div className="mt-1 mb-6">
+      <PageHeader title="Your profile" tone="sun" icon={UserCircleIcon} />
+      <div className="mb-6">
         <Reviews userId={user.id} avgRating={user.avgRating} />
       </div>
       <ProfileForm options={options} />

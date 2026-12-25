@@ -1,23 +1,25 @@
 import { useCallback, useEffect, useState } from 'react';
+import { CalendarCheckIcon, ChatCircleDotsIcon, CirclesThreeIcon, HouseIcon, SwapIcon, TreeStructureIcon } from '@phosphor-icons/react';
 import { Link, NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { useCelebrate } from '../hooks/useCelebrate.jsx';
 import { usePolling } from '../hooks/usePolling.js';
 import Logo from './Logo.jsx';
 import VerifyBanner from './VerifyBanner.jsx';
 
-// `icon` is drawn in a 24x24 box for the phone tab bar. `short` fits its narrow tabs.
+// `icon` is for the phone tab bar. `short` fits its narrow tabs.
 const pages = [
-  { to: '/dashboard', label: 'Dashboard', icon: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z' },
-  { to: '/matches', label: 'Matches', icon: 'M9 5a5 5 0 1 0 0 14 5 5 0 0 0 0-14zm6 0a5 5 0 1 1 0 14 5 5 0 0 1 0-14z' },
-  { to: '/swaps', label: 'Swaps', icon: 'M4 9h15l-4-4M20 15H5l4 4' },
-  { to: '/classes', label: 'Classes', icon: 'M5 6h14v14H5zM5 10h14M9 3v4M15 3v4' },
-  { to: '/chats', label: 'Chats', icon: 'M4 5h16v11H11l-5 4v-4H4z' },
-  { to: '/ripple', label: 'Ripple Tree', short: 'Ripple', icon: 'M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm0-4a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-4a9 9 0 1 0 0 18 9 9 0 0 0 0-18z' },
+  { to: '/dashboard', label: 'Dashboard', icon: HouseIcon },
+  { to: '/matches', label: 'Matches', icon: CirclesThreeIcon },
+  { to: '/swaps', label: 'Swaps', icon: SwapIcon },
+  { to: '/classes', label: 'Classes', icon: CalendarCheckIcon },
+  { to: '/chats', label: 'Chats', icon: ChatCircleDotsIcon },
+  { to: '/ripple', label: 'Ripple Tree', short: 'Ripple', icon: TreeStructureIcon },
 ];
 
 const linkClass = ({ isActive }) =>
-  `inline-flex min-h-11 items-center rounded-full px-3 font-semibold ${isActive ? 'bg-sun-soft' : 'text-ink-soft hover:bg-mist'}`;
+  `inline-flex min-h-11 items-center rounded-full px-3 font-semibold ${isActive ? 'bg-ink text-white' : 'text-ink-soft hover:bg-mist'}`;
 
 function Unread({ count, className }) {
   if (count === 0) return null;
@@ -46,6 +48,12 @@ export default function AppLayout() {
   useEffect(() => {
     loadUnread().catch(() => {}); // only a badge, so never an error on screen
   }, [pathname, loadUnread]);
+
+  // Someone else may have finished the last class of a circle while I was away.
+  const celebrate = useCelebrate();
+  useEffect(() => {
+    api.get('/swaps').then((data) => celebrate(data.swaps)).catch(() => {});
+  }, [celebrate]);
 
   async function handleLogout() {
     setBusy(true);
@@ -88,7 +96,7 @@ export default function AppLayout() {
       </header>
 
       {/* Extra space at the bottom, so the phone tab bar never covers content. */}
-      <main className="mx-auto max-w-5xl px-4 pt-8 pb-28 sm:pt-12 lg:pb-12">
+      <main className="mx-auto max-w-5xl px-4 pb-28 lg:pb-16">
         <VerifyBanner />
         <Outlet />
       </main>
@@ -103,9 +111,7 @@ export default function AppLayout() {
             {({ isActive }) => (
               <>
                 <span className={`relative rounded-full px-3 py-1 ${isActive ? 'bg-sun' : ''}`}>
-                  <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <path d={page.icon} />
-                  </svg>
+                  <page.icon weight={isActive ? 'fill' : 'duotone'} className="size-6" aria-hidden="true" />
                   {page.to === '/chats' && <Unread count={unread} className="absolute -top-1 -right-1" />}
                 </span>
                 {page.short ?? page.label}

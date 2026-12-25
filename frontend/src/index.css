@@ -19,11 +19,20 @@
 }
 
 @layer base {
+  /* The page behind an open pop-up does not scroll. The space of the hidden
+     scrollbar is kept, so nothing jumps sideways. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+  }
   body {
     @apply bg-white font-sans text-ink antialiased;
   }
   h1, h2, h3 {
     @apply font-display font-semibold tracking-tight text-balance;
+  }
+  h1 {
+    @apply leading-[0.95] tracking-[-0.035em];
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-teal;
@@ -34,18 +43,272 @@
   .btn {
     @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
   }
+  /* Buttons stand on a solid edge and sink into it when pressed. */
+  .btn-primary,
+  .btn-danger,
+  .btn-quiet {
+    box-shadow: 0 4px 0 var(--edge);
+    transition: transform 120ms, box-shadow 120ms, background-color 150ms;
+    &:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 0 0 var(--edge);
+    }
+  }
   .btn-primary {
+    --edge: #0b0f2b;
     @apply bg-ink text-white hover:bg-[#2c3473];
   }
+  .btn-danger {
+    --edge: #7a1610;
+    @apply bg-danger text-white hover:bg-[#c93a31];
+  }
   .btn-quiet {
+    --edge: var(--color-line);
     @apply border border-line bg-white text-ink hover:bg-mist;
   }
+  /* Paints to both screen edges without making the page wider. */
+  .band {
+    border-image: conic-gradient(var(--band) 0 0) fill 0 / 0 / 0 100vw;
+  }
+  .band-coral { --band: var(--color-coral); }
+  .band-sun { --band: var(--color-sun); }
+  .band-teal { --band: var(--color-teal); }
+  .band-ink { --band: var(--color-ink); }
   .link {
     @apply font-semibold underline decoration-coral decoration-2 underline-offset-4;
   }
 }
 
+/* The pop-up swings down like a sign on a hinge, and swings away again. */
+.popup {
+  width: min(92vw, 32rem);
+  max-height: none;
+  margin: auto;
+  overflow: hidden;
+  border-radius: 2rem;
+  background: white;
+  color: var(--color-ink);
+  opacity: 0;
+  transform: perspective(1100px) rotateX(55deg) scale(0.94);
+  transform-origin: 50% 0;
+  transition: transform 240ms ease-in, opacity 200ms ease-in, display 240ms allow-discrete, overlay 240ms allow-discrete;
+
+  &::backdrop {
+    background: rgb(29 35 80 / 0);
+    transition: background-color 240ms, display 240ms allow-discrete, overlay 240ms allow-discrete;
+  }
+  &[open] {
+    opacity: 1;
+    transform: perspective(1100px) rotateX(0deg);
+    transition: transform 620ms cubic-bezier(0.2, 1.5, 0.4, 1), opacity 160ms, display 620ms allow-discrete, overlay 620ms allow-discrete;
+  }
+  &[open]::backdrop {
+    background: rgb(29 35 80 / 0.72);
+  }
+}
+@starting-style {
+  .popup[open] {
+    opacity: 0;
+    transform: perspective(1100px) rotateX(-80deg);
+  }
+  .popup[open]::backdrop {
+    background: rgb(29 35 80 / 0);
+  }
+}
+
+/* A card that leans towards the mouse, see Tilt.jsx. */
+.tilt {
+  perspective: 1200px;
+}
+.tilt-card {
+  transform: rotateX(var(--lean-x, 0deg)) rotateY(var(--lean-y, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 260ms ease-out;
+}
+.lift {
+  transform: translateZ(calc(var(--raised, 0) * var(--lift, 40px)));
+  transition: transform 260ms ease-out;
+}
+
+/* A match arrives face down and flips, see Reveal.jsx. */
+.reveal-waiting,
+.reveal-flipping {
+  perspective: 2200px;
+  .reveal-card {
+    position: relative;
+    transform-style: preserve-3d;
+  }
+  .reveal-front,
+  .reveal-back {
+    backface-visibility: hidden;
+  }
+  .reveal-back {
+    position: absolute;
+    inset: 0;
+    transform: rotateY(180deg);
+  }
+}
+/* Opacity stays on the outer box: on the card it would flatten the 3D, and
+   the front would show through mirrored. */
+.reveal-waiting {
+  opacity: 0;
+}
+.reveal-flipping {
+  animation: appear 220ms var(--delay, 0s) both;
+  .reveal-card {
+    animation: deal 1500ms var(--delay, 0s) both;
+  }
+  .score-arc {
+    animation: score-arc 900ms 1000ms ease-out both;
+  }
+}
+@keyframes appear {
+  from { opacity: 0; }
+}
+@keyframes deal {
+  0% {
+    transform: translateY(9rem) rotateZ(-5deg) rotateY(180deg);
+    animation-timing-function: cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  45% {
+    transform: translateY(0) rotateZ(0deg) rotateY(180deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+  }
+  100% { transform: translateY(0) rotateZ(0deg) rotateY(0deg); }
+}
+@keyframes score-arc {
+  from { stroke-dasharray: 0 300; }
+}
+
+/* The skill passport, see Passport.jsx. --level stacks the sheets: it is in
+   the transform, so a turning sheet passes over the others correctly. */
+.passport {
+  width: min(100%, 21rem);
+  aspect-ratio: 5 / 7;
+  perspective: 1800px;
+  &[data-wide] {
+    width: min(100%, 44rem);
+    aspect-ratio: 10 / 7;
+  }
+}
+.passport-book {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 800ms cubic-bezier(0.4, 0, 0.2, 1);
+  .passport[data-wide][data-closed] & { transform: translateX(-25%); }
+  .passport[data-wide][data-ended] & { transform: translateX(25%); }
+}
+.passport-sheet {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--level) * 1px)) rotateY(0deg);
+  transition: transform 800ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s;
+  .passport[data-wide] & { left: 50%; }
+  &[data-turned] {
+    transform: translateZ(calc(var(--level) * 1px)) rotateY(-180deg);
+    /* On a phone a turned sheet would lie outside the booklet. */
+    .passport:not([data-wide]) & {
+      visibility: hidden;
+      transition: transform 800ms cubic-bezier(0.4, 0, 0.2, 1), visibility 0s 700ms;
+    }
+  }
+}
+.passport-face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0 1.5rem 1.5rem 0;
+  background: #fffdf8;
+  box-shadow: inset 1.2rem 0 1.4rem -1.2rem rgb(29 35 80 / 0.35), 0 0 0 1px rgb(29 35 80 / 0.12);
+  backface-visibility: hidden;
+}
+.passport-back {
+  border-radius: 1.5rem 0 0 1.5rem;
+  box-shadow: inset -1.2rem 0 1.4rem -1.2rem rgb(29 35 80 / 0.35), 0 0 0 1px rgb(29 35 80 / 0.12);
+  transform: rotateY(180deg);
+}
+.stamp {
+  transform: rotate(var(--stamp-lean));
+}
+.stamp-landing {
+  animation: stamp 420ms cubic-bezier(0.5, 0, 0.9, 0.6) both;
+}
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: rotate(calc(var(--stamp-lean) + 25deg)) scale(2.6);
+  }
+  60% { transform: rotate(var(--stamp-lean)) scale(0.92); }
+  100% { transform: rotate(var(--stamp-lean)) scale(1); }
+}
+
+/* Rings leave the microphone while it listens. */
+.mic-live {
+  animation: mic-live 1.4s ease-out infinite;
+}
+@keyframes mic-live {
+  from { box-shadow: 0 0 0 0 var(--color-sun), 0 0 0 0 var(--color-coral); }
+  to { box-shadow: 0 0 0 14px transparent, 0 0 0 28px transparent; }
+}
+/* Each sentence appears when its arrow arrives. */
+.spoken-line {
+  animation: spoken-line 1ms both;
+}
+@keyframes spoken-line {
+  from { opacity: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .popup,
+  .popup[open],
+  .btn {
+    transform: none;
+    transition: opacity 120ms;
+  }
+  @starting-style {
+    .popup[open] {
+      transform: none;
+    }
+  }
+  .btn:active:not(:disabled) {
+    transform: none;
+  }
+  .tilt-card,
+  .lift {
+    transform: none;
+  }
+  .passport-book,
+  .passport-sheet,
+  .passport:not([data-wide]) .passport-sheet[data-turned] {
+    transition: none;
+  }
+  .stamp-landing {
+    animation: none;
+  }
+  .reveal-waiting {
+    opacity: 1;
+  }
+  .reveal-flipping,
+  .reveal-flipping .reveal-card {
+    animation-duration: 1ms;
+    animation-delay: 0s;
+  }
+  .reveal-back {
+    display: none;
+  }
+  .reveal-flipping .score-arc {
+    animation: none;
+  }
+  .mic-live {
+    animation: none;
+    box-shadow: 0 0 0 6px var(--color-coral);
+  }
+  .spoken-line {
+    animation: none;
+  }
   .motion-dot {
     display: none;
   }

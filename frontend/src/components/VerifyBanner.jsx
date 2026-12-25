@@ -15,7 +15,7 @@ export default function VerifyBanner() {
   }
 
   return (
-    <section aria-label="Confirm your email" className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-coral-soft p-5">
+    <section aria-label="Confirm your email" className="my-6 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-sun p-5">
       <div className="min-w-0 flex-1 basis-64">
         <p className="font-semibold">Confirm your email to start swapping</p>
         <p className="break-words">We sent a link to {user.email}. Until then, other members cannot find you.</p>

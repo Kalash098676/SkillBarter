@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { PaperPlaneTiltIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import { api } from '../api/client.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { usePopup } from '../context/PopupContext.jsx';
 import { useAction } from '../hooks/useAction.js';
 import { useApi } from '../hooks/useApi.js';
 import Reviews from './Reviews.jsx';
@@ -10,9 +12,19 @@ import { EmptyState, ErrorState, Loading } from './States.jsx';
 function Teacher({ teacher, skill, canPay }) {
   const [sent, setSent] = useState(false);
   const { busy, error, run } = useAction();
+  const { show } = usePopup();
 
   async function send() {
-    if (await run(() => api.post('/swaps/credit', { teacher: teacher.id, skill }))) setSent(true);
+    if (await run(() => api.post('/swaps/credit', { teacher: teacher.id, skill }))) {
+      setSent(true);
+      show({
+        tone: 'sun',
+        icon: PaperPlaneTiltIcon,
+        title: 'Request sent',
+        text: `Once ${teacher.name} accepts, you can book your class for 1 credit.`,
+        actions: [{ label: 'Keep looking', kind: 'primary', focus: true }, { label: 'See it in Swaps', value: '/swaps' }],
+      });
+    }
   }
 
   return (
@@ -58,7 +70,7 @@ export default function CreditClass({ skill, onSkillChange }) {
 
   return (
     <section id="credit-class" className="scroll-mt-4 rounded-3xl border border-line bg-white p-5 sm:p-8">
-      <h2 className="text-2xl">Learn with a credit</h2>
+      <h2 className="text-3xl">Learn with a credit</h2>
       <p className="mt-1 text-ink-soft">
         {canPay
           ? `Ask any teacher for a one-hour class. You have ${user.credits} free ${user.credits === 1 ? 'credit' : 'credits'}.`

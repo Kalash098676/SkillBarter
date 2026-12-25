@@ -1,6 +1,8 @@
 // Draws who teaches whom, as a ring of 2 or 3 people.
 // people[i] teaches people[i].teaches to people[i + 1], and the last one
-// teaches the first. Phase 3 uses this same diagram for real matches.
+// teaches the first.
+
+import SkillIcon from './SkillIcon.jsx';
 
 const SIZE = 400;
 const CENTER = SIZE / 2;
@@ -77,11 +79,12 @@ export default function SwapCircle({ people, animated = false, className = '' })
         return (
           <g key={i} textAnchor="middle" className="fill-ink">
             <circle cx={x} cy={y} r={NODE} className={COLORS[i].fill} />
-            <text x={x} y={y - 9} className="font-display text-[19px] font-semibold">
+            <SkillIcon name={person.teaches} x={x - 14} y={y - 43} width="28" height="28" />
+            <text x={x} y={y + 3} className="font-display text-[19px] font-semibold">
               {shorten(person.name, 9)}
             </text>
             {skillLines(person.teaches).map((line, n) => (
-              <text key={n} x={x} y={y + 10 + n * 15} className="text-[14px] font-medium">
+              <text key={n} x={x} y={y + 20 + n * 14} className="text-[14px] font-medium">
                 {line}
               </text>
             ))}

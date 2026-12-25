@@ -1,19 +1,23 @@
+import { HandWavingIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
-import { EmptyState } from '../components/States.jsx';
+import CreditOrbit from '../components/CreditOrbit.jsx';
+import PageHeader from '../components/PageHeader.jsx';
+import SkillIcon from '../components/SkillIcon.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { formatDayTime } from '../utils/time.js';
 
-function SkillList({ title, skills, chipColor, emptyText }) {
+function SkillList({ title, skills, color, emptyText }) {
   return (
-    <section className="rounded-3xl border border-line bg-white p-6">
-      <h2 className="mb-4 text-xl">{title}</h2>
+    <section className={`rounded-[2rem] p-6 ${color}`}>
+      <h2 className="mb-4 text-3xl">{title}</h2>
       {skills.length === 0 ? (
-        <EmptyState>{emptyText}</EmptyState>
+        <p>{emptyText}</p>
       ) : (
         <ul className="flex flex-wrap gap-2">
           {skills.map((skill) => (
-            <li key={skill._id} className={`rounded-full px-4 py-2 font-medium ${chipColor}`}>
+            <li key={skill._id} className="flex items-center gap-2 rounded-full bg-white py-1.5 pr-4 pl-2 font-medium">
+              <SkillIcon name={skill.name} className="size-7" />
               {skill.name}
             </li>
           ))}
@@ -81,17 +85,18 @@ export default function Dashboard() {
 
   return (
     <>
-      <h1 className="text-3xl break-words sm:text-4xl">Hi, {user.name.split(' ')[0]}</h1>
-      <p className="mt-1 text-ink-soft">{user.city}</p>
-      {user.role === 'admin' && <Link to="/admin" className="btn btn-quiet mt-4 lg:hidden">Open admin panel</Link>}
+      <PageHeader title={`Hi, ${user.name.split(' ')[0]}`} tone="coral" icon={HandWavingIcon}>
+        <p>{user.city}</p>
+        <div className="mt-6 flex flex-wrap gap-3 empty:hidden">
+          {missing.length === 0 && <Link to="/matches" className="btn btn-primary">Find matches</Link>}
+          {user.role === 'admin' && <Link to="/admin" className="btn btn-quiet lg:hidden">Open admin panel</Link>}
+        </div>
+      </PageHeader>
 
-      {missing.length === 0 && (
-        <Link to="/matches" className="btn btn-primary mt-6">Find matches</Link>
-      )}
       {missing.length > 0 && (
-        <section className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-sun-soft p-6">
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-[2rem] bg-sun p-6">
           <div>
-            <h2 className="text-xl">Finish your profile</h2>
+            <h2 className="text-3xl">Finish your profile</h2>
             <p className="mt-1">Add {new Intl.ListFormat('en').format(missing)}.</p>
           </div>
           <Link to="/profile" className="btn btn-primary">Finish profile</Link>
@@ -100,20 +105,23 @@ export default function Dashboard() {
 
       <NextUp userId={user.id} />
 
-      <div className="mt-8 grid gap-4 md:grid-cols-3">
-        <section className="flex items-center gap-5 rounded-3xl bg-ink p-6 text-white">
-          <span className="grid size-20 shrink-0 place-items-center rounded-full border-4 border-sun font-display text-4xl font-semibold">
-            {user.credits}
-          </span>
-          <div>
-            <h2 className="text-xl">{user.credits === 1 ? 'Credit' : 'Credits'}</h2>
-            <p className="text-white/80">
-              {user.heldCredits > 0 ? `${user.heldCredits} more held for booked classes` : '1 credit = 1 hour of learning'}
-            </p>
-          </div>
-        </section>
-        <SkillList title="You teach" skills={user.teaches} chipColor="bg-coral-soft" emptyText="No teaching skills added yet." />
-        <SkillList title="You want to learn" skills={user.wants} chipColor="bg-teal-soft" emptyText="No learning goals added yet." />
+      <section className="mt-8 grid items-center gap-x-8 rounded-[2rem] bg-ink p-6 text-white md:grid-cols-[1fr_1.5fr] md:py-4 md:pl-10">
+        <div>
+          <h2 className="text-6xl sm:text-7xl">{user.credits} {user.credits === 1 ? 'credit' : 'credits'}</h2>
+          <p className="mt-4 text-lg text-white/80">1 credit is 1 hour of learning. Teach an hour to earn one back.</p>
+          {user.heldCredits > 0 && <p className="mt-2 text-lg font-semibold text-sun">{user.heldCredits} more held for booked classes</p>}
+        </div>
+        <CreditOrbit
+          key={[...user.teaches, 0, ...user.wants].map((skill) => skill._id).join()}
+          credits={user.credits}
+          teaches={user.teaches}
+          wants={user.wants}
+        />
+      </section>
+
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <SkillList title="You teach" skills={user.teaches} color="bg-coral" emptyText="No teaching skills added yet." />
+        <SkillList title="You want to learn" skills={user.wants} color="bg-teal" emptyText="No learning goals added yet." />
       </div>
     </>
   );

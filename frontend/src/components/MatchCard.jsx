@@ -1,9 +1,12 @@
 import { useState } from 'react';
+import { PaperPlaneTiltIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import { api } from '../api/client.js';
+import { usePopup } from '../context/PopupContext.jsx';
 import { useAction } from '../hooks/useAction.js';
 import Reviews from './Reviews.jsx';
 import SwapCircle from './SwapCircle.jsx';
+import Tilt from './Tilt.jsx';
 
 const DOTS = ['bg-coral', 'bg-sun', 'bg-teal'];
 const RADIUS = 34;
@@ -25,7 +28,7 @@ function ScoreRing({ score }) {
         cy="40"
         r={RADIUS}
         fill="none"
-        className="stroke-ink"
+        className="score-arc stroke-ink"
         strokeWidth="7"
         strokeDasharray={`${(score / 100) * LENGTH} ${LENGTH}`}
         transform="rotate(-90 40 40)"
@@ -63,6 +66,7 @@ function RequestSwap({ match }) {
   const [skills, setSkills] = useState(() => links.map((link) => link.skills[0].id));
   const [sent, setSent] = useState(match.isOpen);
   const { busy, error, run } = useAction();
+  const { show } = usePopup();
 
   if (sent) {
     return (
@@ -74,7 +78,16 @@ function RequestSwap({ match }) {
 
   async function send() {
     const body = { members: members.slice(1).map((member) => member.id), skills };
-    if (await run(() => api.post('/swaps', body))) setSent(true);
+    if (await run(() => api.post('/swaps', body))) {
+      setSent(true);
+      show({
+        tone: 'sun',
+        icon: PaperPlaneTiltIcon,
+        title: 'Request sent',
+        text: `Now it is up to ${andList.format(members.slice(1).map((member) => member.name))}. The swap starts when everyone accepts.`,
+        actions: [{ label: 'Keep looking', kind: 'primary', focus: true }, { label: 'See it in Swaps', value: '/swaps' }],
+      });
+    }
   }
 
   return (
@@ -114,62 +127,67 @@ export default function MatchCard({ match, maxPoints }) {
   }));
 
   return (
-    <article className="grid items-center gap-4 rounded-3xl border border-line bg-white p-5 sm:p-8 md:grid-cols-[minmax(0,20rem)_1fr] md:gap-10">
-      <SwapCircle people={people} className="mx-auto w-full max-w-xs" />
-
-      <div className="min-w-0">
-        <div className="flex items-center justify-between gap-4">
-          <div className="min-w-0">
-            <h2 className="text-2xl break-words">{andList.format(others.map((member) => member.name))}</h2>
-            <p className="mt-1 text-ink-soft">
-              {match.type === 'direct' ? 'Two-way swap' : 'Three-person circle'}, {others.map((member) => member.city).join(' and ')}
-            </p>
-          </div>
-          <ScoreRing score={match.score} />
+    <article>
+      <Tilt max={4} className="grid rounded-[2rem] border border-line bg-white md:grid-cols-[minmax(0,21rem)_1fr]">
+        {/* No overflow-hidden on the card: it would flatten the depth. */}
+        <div className="transform-3d grid place-items-center rounded-t-[calc(2rem-1px)] bg-ink p-5 md:rounded-l-[calc(2rem-1px)] md:rounded-tr-none">
+          <SwapCircle people={people} className="lift w-full max-w-xs [--lift:60px]" />
         </div>
 
-        <ol className="mt-5 grid gap-3">
-          {links.map((link, i) => (
-            <li key={link.teacher} className="flex gap-3">
-              <span className={`mt-1.5 size-3.5 shrink-0 rounded-full ${DOTS[i]}`} aria-hidden="true" />
-              <LinkText
-                link={link}
-                teacher={members[i]}
-                student={members[(i + 1) % members.length]}
-                isMine={i === 0}
-                isToMe={i === members.length - 1}
-              />
-            </li>
-          ))}
-        </ol>
+        <div className="min-w-0 p-5 transform-3d sm:p-8">
+          <div className="flex items-center justify-between gap-4 transform-3d">
+            <div className="min-w-0">
+              <h2 className="text-3xl break-words">{andList.format(others.map((member) => member.name))}</h2>
+              <p className="mt-1 text-ink-soft">
+                {match.type === 'direct' ? 'Two-way swap' : 'Three-person circle'}, {others.map((member) => member.city).join(' and ')}
+              </p>
+            </div>
+            <div className="lift [--lift:45px]"><ScoreRing score={match.score} /></div>
+          </div>
 
-        <ul className="mt-5 grid gap-2">
-          {others.map((member) => (
-            <li key={member.id}>
-              <span className="font-semibold">{member.name}</span>
-              <Reviews userId={member.id} avgRating={member.avgRating} />
-            </li>
-          ))}
-        </ul>
-
-        <RequestSwap match={match} />
-
-        <details className="mt-3">
-          <summary className="flex min-h-11 w-fit cursor-pointer items-center font-semibold underline decoration-line decoration-2 underline-offset-4">
-            Why {match.score}?
-          </summary>
-          <dl className="mt-2 grid max-w-sm gap-2">
-            {PARTS.map(({ key, label }) => (
-              <div key={key} className="flex justify-between gap-4">
-                <dt className="text-ink-soft">{label}</dt>
-                <dd className="tabular-nums">
-                  {match.breakdown[key]} of {maxPoints[key]}
-                </dd>
-              </div>
+          <ol className="mt-5 grid gap-3">
+            {links.map((link, i) => (
+              <li key={link.teacher} className="flex gap-3">
+                <span className={`mt-1.5 size-3.5 shrink-0 rounded-full ${DOTS[i]}`} aria-hidden="true" />
+                <LinkText
+                  link={link}
+                  teacher={members[i]}
+                  student={members[(i + 1) % members.length]}
+                  isMine={i === 0}
+                  isToMe={i === members.length - 1}
+                />
+              </li>
             ))}
-          </dl>
-        </details>
-      </div>
+          </ol>
+
+          <ul className="mt-5 grid gap-2">
+            {others.map((member) => (
+              <li key={member.id}>
+                <span className="font-semibold">{member.name}</span>
+                <Reviews userId={member.id} avgRating={member.avgRating} />
+              </li>
+            ))}
+          </ul>
+
+          <RequestSwap match={match} />
+
+          <details className="mt-3">
+            <summary className="flex min-h-11 w-fit cursor-pointer items-center font-semibold underline decoration-line decoration-2 underline-offset-4">
+              Why {match.score}?
+            </summary>
+            <dl className="mt-2 grid max-w-sm gap-2">
+              {PARTS.map(({ key, label }) => (
+                <div key={key} className="flex justify-between gap-4">
+                  <dt className="text-ink-soft">{label}</dt>
+                  <dd className="tabular-nums">
+                    {match.breakdown[key]} of {maxPoints[key]}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </details>
+        </div>
+      </Tilt>
     </article>
   );
 }

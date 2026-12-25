@@ -1,59 +1,53 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Route, RouterProvider, createBrowserRouter, createRoutesFromElements } from 'react-router';
+import { Outlet, Route, RouterProvider, createBrowserRouter, createRoutesFromElements } from 'react-router';
 import '@fontsource-variable/figtree';
 import '@fontsource-variable/outfit';
 import './index.css';
-import AppLayout from './components/AppLayout.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
+import { Loading } from './components/States.jsx';
 import { AdminOnly, GuestOnly, RequireLogin } from './components/RouteGuards.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
-import Admin from './pages/admin/Admin.jsx';
-import Chat from './pages/Chat.jsx';
-import Chats from './pages/Chats.jsx';
-import Classes from './pages/Classes.jsx';
-import Dashboard from './pages/Dashboard.jsx';
-import ForgotPassword from './pages/ForgotPassword.jsx';
+import { PopupProvider } from './context/PopupContext.jsx';
 import Landing from './pages/Landing.jsx';
-import Login from './pages/Login.jsx';
-import Matches from './pages/Matches.jsx';
-import NotFound from './pages/NotFound.jsx';
-import Profile from './pages/Profile.jsx';
-import Register from './pages/Register.jsx';
-import ResetPassword from './pages/ResetPassword.jsx';
-import Ripple from './pages/Ripple.jsx';
-import Swaps from './pages/Swaps.jsx';
-import VerifyEmail from './pages/VerifyEmail.jsx';
+import { lazyPage } from './utils/lazyPage.js';
+
+// The landing page comes along at once, because first-time visitors start
+// there. The others are downloaded when they are opened.
+const account = () => import('./pages/account.js');
+const member = () => import('./pages/member.js');
+const admin = () => import('./pages/admin/Admin.jsx');
+const notFound = () => import('./pages/NotFound.jsx');
 
 // createBrowserRouter is needed for useBlocker (the "unsaved changes" warning).
 const router = createBrowserRouter(
   createRoutesFromElements(
-    <Route errorElement={<ErrorBoundary />}>
+    <Route element={<PopupProvider><Outlet /></PopupProvider>} errorElement={<ErrorBoundary />} hydrateFallbackElement={<Loading />}>
       <Route path="/" element={<Landing />} />
       <Route element={<GuestOnly />}>
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/login" lazy={lazyPage(account, 'Login')} />
+        <Route path="/register" lazy={lazyPage(account, 'Register')} />
+        <Route path="/forgot-password" lazy={lazyPage(account, 'ForgotPassword')} />
       </Route>
       {/* Opened from emails, so they work logged in or logged out. */}
-      <Route path="/reset-password" element={<ResetPassword />} />
-      <Route path="/verify-email" element={<VerifyEmail />} />
+      <Route path="/reset-password" lazy={lazyPage(account, 'ResetPassword')} />
+      <Route path="/verify-email" lazy={lazyPage(account, 'VerifyEmail')} />
       <Route element={<RequireLogin />}>
-        <Route element={<AppLayout />}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/matches" element={<Matches />} />
-          <Route path="/swaps" element={<Swaps />} />
-          <Route path="/classes" element={<Classes />} />
-          <Route path="/chats" element={<Chats />} />
-          <Route path="/chats/:id" element={<Chat />} />
-          <Route path="/ripple" element={<Ripple />} />
-          <Route path="/profile" element={<Profile />} />
+        <Route lazy={lazyPage(member, 'AppLayout')}>
+          <Route path="/dashboard" lazy={lazyPage(member, 'Dashboard')} />
+          <Route path="/matches" lazy={lazyPage(member, 'Matches')} />
+          <Route path="/swaps" lazy={lazyPage(member, 'Swaps')} />
+          <Route path="/classes" lazy={lazyPage(member, 'Classes')} />
+          <Route path="/chats" lazy={lazyPage(member, 'Chats')} />
+          <Route path="/chats/:id" lazy={lazyPage(member, 'Chat')} />
+          <Route path="/ripple" lazy={lazyPage(member, 'Ripple')} />
+          <Route path="/profile" lazy={lazyPage(member, 'Profile')} />
           <Route element={<AdminOnly />}>
-            <Route path="/admin" element={<Admin />} />
+            <Route path="/admin" lazy={lazyPage(admin)} />
           </Route>
         </Route>
       </Route>
-      <Route path="*" element={<NotFound />} />
+      <Route path="*" lazy={lazyPage(notFound)} />
     </Route>,
   ),
 );

@@ -1,5 +1,6 @@
 import { useAuth } from '../context/AuthContext.jsx';
 import { useApi } from '../hooks/useApi.js';
+import SkillIcon from './SkillIcon.jsx';
 import { EmptyState, ErrorState, Loading } from './States.jsx';
 
 export default function OneSkillAway({ onFindTeacher }) {
@@ -24,11 +25,11 @@ export default function OneSkillAway({ onFindTeacher }) {
       <ul className="mt-5">
         {data.suggestions.map((skill) => (
           <li key={skill.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line py-4">
-            <span className="grid size-14 shrink-0 place-items-center rounded-full bg-teal-soft font-display text-xl font-semibold" aria-hidden="true">
-              +{skill.newMatches}
+            <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-teal">
+              <SkillIcon name={skill.name} className="size-10" />
             </span>
             <div className="min-w-0 flex-1 basis-40">
-              <p className="font-semibold">{skill.name}</p>
+              <p className="font-display text-xl font-semibold">{skill.name}</p>
               <p className="text-sm text-ink-soft">
                 {skill.newMatches} new {skill.newMatches === 1 ? 'match' : 'matches'} if you could teach it
               </p>
@@ -46,7 +47,7 @@ export default function OneSkillAway({ onFindTeacher }) {
 
   return (
     <section className="rounded-3xl border border-line bg-white p-5 sm:p-8">
-      <h2 className="text-2xl">One skill away</h2>
+      <h2 className="text-3xl">One skill away</h2>
       <p className="mt-1 text-ink-soft">Learn one of these, teach it, and more circles open up.</p>
       {content}
     </section>

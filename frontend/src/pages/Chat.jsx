@@ -42,7 +42,7 @@ function Conversation({ id }) {
 
   return (
     <>
-      <section className="flex h-[calc(100dvh-13.5rem)] min-h-96 flex-col overflow-hidden rounded-3xl border border-line bg-white lg:h-[calc(100dvh-12rem)]">
+      <section className="mt-6 flex h-[calc(100dvh-13.5rem)] min-h-96 flex-col overflow-hidden rounded-3xl border border-line bg-white lg:h-[calc(100dvh-11rem)]">
         <header className="flex items-center gap-3 border-b border-line px-4 py-3 sm:px-6">
           <Link to="/chats" aria-label="All chats" className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-mist">
             <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
@@ -54,7 +54,7 @@ function Conversation({ id }) {
           {data.messages.length === 0 && <li className="m-auto max-w-xs text-center text-ink-soft">No messages yet. Agree on a time, or share what you want to learn.</li>}
           {data.messages.map((message) => (
             <li key={message.id} className={`max-w-[85%] sm:max-w-[70%] ${message.mine ? 'self-end' : 'self-start'}`}>
-              <p className={`rounded-3xl px-4 py-2.5 break-words whitespace-pre-line ${message.mine ? 'rounded-br-md bg-ink text-white' : 'rounded-bl-md bg-teal-soft'}`}>
+              <p className={`rounded-3xl px-4 py-2.5 break-words whitespace-pre-line ${message.mine ? 'rounded-br-md bg-ink text-white' : 'rounded-bl-md bg-sun'}`}>
                 <span className="sr-only">{message.mine ? 'You: ' : `${data.person.name}: `}</span>
                 <MessageText text={message.text} />
               </p>

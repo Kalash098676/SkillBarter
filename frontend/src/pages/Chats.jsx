@@ -1,4 +1,6 @@
+import { ChatCircleDotsIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
+import PageHeader from '../components/PageHeader.jsx';
 import { ErrorState, Loading } from '../components/States.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { usePolling } from '../hooks/usePolling.js';
@@ -13,7 +15,7 @@ export default function Chats() {
 
   return (
     <>
-      <h1 className="text-3xl sm:text-4xl">Chats</h1>
+      <PageHeader title="Chats" tone="coral" icon={ChatCircleDotsIcon} />
       {data.chats.length === 0 ? (
         <section className="mt-6 grid justify-items-center gap-4 rounded-3xl border border-line bg-white px-6 py-14 text-center">
           <h2 className="text-2xl">No chats yet</h2>
