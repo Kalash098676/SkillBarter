@@ -9,13 +9,13 @@ import Clip from './Clip.jsx';
 
 // "How it works", shown with a recording of the app itself. start: the second
 // at which a step begins in process.mp4. Change these with a new recording.
-const LENGTH = 23.3;
+const LENGTH = 23;
 const steps = [
   { start: 0, icon: ListChecksIcon, tone: 'tone-coral', picture: step1, title: 'List your skills', text: 'Choose what you can teach, what you want to learn and when you are free.' },
   { start: 5.8, icon: CirclesThreeIcon, tone: 'tone-sun', picture: step2, title: 'Find your circle', text: 'We look for two-way swaps and three-person circles, and rank the best fits.' },
   { start: 9.9, icon: PaperPlaneTiltIcon, tone: 'tone-teal', picture: step3, title: 'Send a request', text: 'One tap asks everyone. The swap starts when all of them accept.' },
-  { start: 14.5, icon: CalendarCheckIcon, tone: 'tone-fitness', picture: step4, title: 'Classes are booked', text: 'Each class gets a time that fits both people. You can change yours later.' },
-  { start: 18.5, icon: VideoCameraIcon, tone: 'tone-career', picture: step5, title: 'Meet by video call', text: 'Join from your classes page. You teach an hour, and you learn an hour.' },
+  { start: 14.6, icon: CalendarCheckIcon, tone: 'tone-fitness', picture: step4, title: 'Classes are booked', text: 'Each class gets a time that fits both people. You can change yours later.' },
+  { start: 18.9, icon: VideoCameraIcon, tone: 'tone-career', picture: step5, title: 'Meet by video call', text: 'Join from your classes page. You teach an hour, and you learn an hour.' },
 ];
 
 export default function AppTour() {
