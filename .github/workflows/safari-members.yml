@@ -1,10 +1,10 @@
 # Goes through the app as a member in real Safari, and in Safari's engine at
 # iPhone size. The app runs on GitHub's Mac with a temporary database and example
 # members, so the live site and its data are not touched.
+# Start it by hand: GitHub, Actions, Safari member test, Run workflow.
 name: Safari member test
 on:
-  push:
-    branches: [safari-members]
+  workflow_dispatch:
 permissions: {}
 jobs:
   safari:
