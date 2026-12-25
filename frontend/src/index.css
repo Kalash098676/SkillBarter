@@ -21,6 +21,31 @@
   --color-sun-soft: #f8f0dc;
   --color-teal: #2b6596;
   --color-teal-soft: #e6eff7;
+  /* Skill categories: a strong colour for text and icons, a soft one behind. */
+  --color-music: var(--color-coral);
+  --color-music-soft: var(--color-coral-soft);
+  --color-tech: var(--color-teal);
+  --color-tech-soft: var(--color-teal-soft);
+  --color-creative: var(--color-sun);
+  --color-creative-soft: var(--color-sun-soft);
+  --color-languages: #1f6b57;
+  --color-languages-soft: #e0f0ea;
+  --color-fitness: #a5432a;
+  --color-fitness-soft: #fbeae4;
+  --color-lifestyle: #55691a;
+  --color-lifestyle-soft: #eef2dc;
+  --color-career: #5b4b96;
+  --color-career-soft: #edeaf7;
+
+  /* Sections. night is the one dark colour, the others are for text on it. */
+  --color-tint-green: #eaf3ef;
+  --color-tint-sand: #faf5ea;
+  --color-night: #0e2f28;
+  --color-night-line: #2c5247;
+  --color-night-soft: #b9d0c8;
+  --color-night-coral: #f0a8ca;
+  --color-night-sun: #efc870;
+  --color-night-teal: #9ac8f0;
   --color-danger: #b42318;
   --color-danger-soft: #fcefed;
 
@@ -81,6 +106,40 @@
         @apply border-field;
         transform: translateY(-2px);
       }
+    }
+  }
+  /* The colours of one skill category. */
+  .cat-music { --cat: var(--color-music); --cat-soft: var(--color-music-soft); }
+  .cat-tech { --cat: var(--color-tech); --cat-soft: var(--color-tech-soft); }
+  .cat-creative { --cat: var(--color-creative); --cat-soft: var(--color-creative-soft); }
+  .cat-languages { --cat: var(--color-languages); --cat-soft: var(--color-languages-soft); }
+  .cat-fitness { --cat: var(--color-fitness); --cat-soft: var(--color-fitness-soft); }
+  .cat-lifestyle { --cat: var(--color-lifestyle); --cat-soft: var(--color-lifestyle-soft); }
+  .cat-career { --cat: var(--color-career); --cat-soft: var(--color-career-soft); }
+  .cat-other { --cat: var(--color-brand); --cat-soft: var(--color-brand-soft); }
+  .skill-tag {
+    @apply inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-semibold;
+    background: var(--cat-soft);
+    color: var(--cat);
+  }
+  .skill-tile {
+    @apply grid size-11 shrink-0 place-items-center rounded-lg;
+    background: var(--cat-soft);
+    color: var(--cat);
+  }
+  /* A line along the top of a card, in one colour or in those of a circle. */
+  .accent-line {
+    @apply relative;
+    &::before {
+      @apply pointer-events-none absolute inset-x-0 -top-px h-1 rounded-t-xl;
+      content: '';
+      background: var(--accent, var(--cat, var(--color-brand)));
+    }
+    &.is-circle::before {
+      background: linear-gradient(to right, var(--color-coral) 0 33.33%, var(--color-sun) 33.33% 66.66%, var(--color-teal) 66.66%);
+    }
+    &.is-pair::before {
+      background: linear-gradient(to right, var(--color-coral) 0 50%, var(--color-sun) 50%);
     }
   }
   .input {

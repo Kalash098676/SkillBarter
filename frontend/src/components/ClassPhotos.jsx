@@ -14,7 +14,7 @@ const photos = [
 
 export default function ClassPhotos() {
   return (
-    <section className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
+    <section className="bg-tint-sand"><div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
       <h2 className="text-2xl sm:text-3xl">Every class is one to one, by video call</h2>
       <ul className="mt-8 grid gap-8 md:grid-cols-3 md:gap-6">
         {photos.map(({ small, large, title, text, alt }, i) => (
@@ -35,6 +35,6 @@ export default function ClassPhotos() {
           </Reveal>
         ))}
       </ul>
-    </section>
+    </div></section>
   );
 }

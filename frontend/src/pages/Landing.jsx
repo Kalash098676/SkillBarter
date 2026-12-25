@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { CirclesThreeIcon, ListChecksIcon, VideoCameraIcon } from '@phosphor-icons/react';
 import { Link, useLocation } from 'react-router';
 import ClassPhotos from '../components/ClassPhotos.jsx';
 import ExampleCircle from '../components/ExampleCircle.jsx';
@@ -11,14 +12,14 @@ import { usePageTitle } from '../hooks/usePageTitle.js';
 import { useSeen } from '../hooks/useSeen.js';
 
 const steps = [
-  { title: 'List your skills', text: 'Choose what you can teach, what you want to learn and when you are free.' },
-  { title: 'Find your circle', text: 'We look for two-way swaps and three-person circles, then rank the best fits.' },
-  { title: 'Meet and learn', text: 'Once everyone accepts, your one-hour video classes are booked at times that fit.' },
+  { icon: ListChecksIcon, color: 'border-coral bg-coral-soft text-coral', title: 'List your skills', text: 'Choose what you can teach, what you want to learn and when you are free.' },
+  { icon: CirclesThreeIcon, color: 'border-sun bg-sun-soft text-sun', title: 'Find your circle', text: 'We look for two-way swaps and three-person circles, then rank the best fits.' },
+  { icon: VideoCameraIcon, color: 'border-teal bg-teal-soft text-teal', title: 'Meet and learn', text: 'Once everyone accepts, your one-hour video classes are booked at times that fit.' },
 ];
 const credits = [
-  ['2 credits', 'when you join'],
-  ['1 credit', 'for one hour with any teacher'],
-  ['+1 credit', 'for every hour you teach'],
+  ['2 credits', 'when you join', 'text-night-coral'],
+  ['1 credit', 'for one hour with any teacher', 'text-night-sun'],
+  ['+1 credit', 'for every hour you teach', 'text-night-teal'],
 ];
 
 function HowItWorks() {
@@ -27,10 +28,10 @@ function HowItWorks() {
     <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-14 sm:py-20">
       <h2 className="text-2xl sm:text-3xl">How it works</h2>
       <ol ref={list} data-seen={isSeen || undefined} className="steps mt-8 grid md:grid-cols-3">
-        {steps.map(({ title, text }, i) => (
+        {steps.map(({ icon: Icon, color, title, text }, i) => (
           <li key={title} style={{ '--step': i }} className="grid grid-cols-[auto_1fr] gap-x-4 md:block">
             <div className="flex flex-col items-center md:flex-row">
-              <span className="grid size-10 shrink-0 place-items-center rounded-full border border-brand bg-white font-semibold text-brand">{i + 1}</span>
+              <span className={`grid size-12 shrink-0 place-items-center rounded-xl border ${color}`}><Icon className="size-6" aria-hidden="true" /></span>
               {i < steps.length - 1 && (
                 <>
                   <span className="step-line is-down w-px flex-1 origin-top bg-brand md:hidden" aria-hidden="true" />
@@ -39,7 +40,7 @@ function HowItWorks() {
               )}
             </div>
             <div className="pb-8 md:pt-4 md:pr-8 md:pb-0">
-              <h3 className="pt-1.5 text-lg md:pt-0">{title}</h3>
+              <h3 className="pt-2.5 text-lg md:pt-0">{i + 1}. {title}</h3>
               <p className="mt-1 text-ink-soft">{text}</p>
             </div>
           </li>
@@ -79,28 +80,27 @@ export default function Landing() {
           </div>
         </section>
 
-        <div className="border-t border-line"><Reveal><HowItWorks /></Reveal></div>
+        <div className="bg-tint-green"><Reveal><HowItWorks /></Reveal></div>
         <Reveal><FindByVoice user={user} /></Reveal>
-        <ClassPhotos />
-
-        <section className="border-t border-line">
+        <section className="bg-night text-white">
           <Reveal className="mx-auto grid max-w-6xl gap-x-16 gap-y-8 px-4 py-14 sm:py-20 lg:grid-cols-2">
             <div>
               <h2 className="text-2xl sm:text-3xl">No match yet? Use a credit.</h2>
-              <p className="mt-2 max-w-lg text-ink-soft">
+              <p className="mt-2 max-w-lg text-night-soft">
                 Credits let you learn without swapping directly. They cannot be bought or sold: the only way to earn one is to teach.
               </p>
             </div>
             <dl>
-              {credits.map(([amount, text]) => (
-                <div key={amount} className="flex items-baseline gap-6 border-t border-line py-3 first:border-0 lg:first:pt-0">
-                  <dt className="w-28 shrink-0 text-xl font-semibold tabular-nums">{amount}</dt>
-                  <dd className="text-ink-soft">{text}</dd>
+              {credits.map(([amount, text, color]) => (
+                <div key={amount} className="flex items-baseline gap-6 border-t border-night-line py-3 first:border-0 lg:first:pt-0">
+                  <dt className={`w-28 shrink-0 text-xl font-semibold tabular-nums ${color}`}>{amount}</dt>
+                  <dd className="text-night-soft">{text}</dd>
                 </div>
               ))}
             </dl>
           </Reveal>
         </section>
+        <ClassPhotos />
       </main>
       <SiteFooter />
     </>

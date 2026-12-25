@@ -1,14 +1,14 @@
-import { CaretRightIcon } from '@phosphor-icons/react';
+import { BellRingingIcon, CalendarCheckIcon, CaretRightIcon, CheckCircleIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import CountUp from '../components/CountUp.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import { EmptyState, Loading } from '../components/States.jsx';
-import SkillIcon from '../components/SkillIcon.jsx';
+import SkillTag from '../components/SkillTag.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { formatDayTime } from '../utils/time.js';
 
-function SkillList({ title, skills, color, emptyText }) {
+function SkillList({ title, skills, emptyText }) {
   return (
     <section>
       <h3 className="mb-2 text-sm text-ink-soft">{title}</h3>
@@ -17,10 +17,7 @@ function SkillList({ title, skills, color, emptyText }) {
       ) : (
         <ul className="flex flex-wrap gap-2">
           {skills.map((skill) => (
-            <li key={skill._id} className={`tag ${color}`}>
-              <SkillIcon name={skill.name} className="size-4" />
-              {skill.name}
-            </li>
+            <li key={skill._id}><SkillTag name={skill.name} category={skill.category} /></li>
           ))}
         </ul>
       )}
@@ -48,9 +45,9 @@ function NextUp({ userId }) {
   const next = booked.filter((session) => new Date(session.endTime) > new Date()).at(-1); // newest first, so last is soonest
 
   const items = [
-    waiting > 0 && { to: '/swaps', text: `${waiting} swap ${waiting === 1 ? 'request needs' : 'requests need'} your answer` },
-    toFinish > 0 && { to: '/classes', text: `${toFinish} finished ${toFinish === 1 ? 'class' : 'classes'} to mark complete` },
-    next && { to: '/classes', text: `Next class: ${next.skill} with ${next.with.name}, ${formatDayTime(next.startTime)}` },
+    waiting > 0 && { to: '/swaps', icon: BellRingingIcon, color: 'bg-sun-soft text-sun', text: `${waiting} swap ${waiting === 1 ? 'request needs' : 'requests need'} your answer` },
+    toFinish > 0 && { to: '/classes', icon: CheckCircleIcon, color: 'bg-coral-soft text-coral', text: `${toFinish} finished ${toFinish === 1 ? 'class' : 'classes'} to mark complete` },
+    next && { to: '/classes', icon: CalendarCheckIcon, color: 'bg-teal-soft text-teal', text: `Next class: ${next.skill} with ${next.with.name}, ${formatDayTime(next.startTime)}` },
   ].filter(Boolean);
   if (items.length === 0) return <EmptyState>Nothing is waiting for you right now.</EmptyState>;
 
@@ -59,7 +56,8 @@ function NextUp({ userId }) {
       {items.map((item) => (
         <li key={item.text} className="border-t border-line first:border-0">
           <Link to={item.to} className="-mx-2 flex min-h-12 items-center justify-between gap-3 rounded-lg px-2 py-3 font-semibold transition-colors hover:bg-mist">
-            <span className="min-w-0 break-words">{item.text}</span>
+            <span className={`grid size-11 shrink-0 place-items-center rounded-lg ${item.color}`}><item.icon className="size-6" aria-hidden="true" /></span>
+            <span className="min-w-0 flex-1 break-words">{item.text}</span>
             <CaretRightIcon className="size-5 shrink-0 text-ink-soft" aria-hidden="true" />
           </Link>
         </li>
@@ -108,10 +106,10 @@ export default function Dashboard() {
           <h2 className="mb-3 text-xl">Next up</h2>
           <NextUp userId={user.id} />
         </section>
-        <section className="card rise p-5 sm:p-6 lg:row-span-2" style={{ '--delay': '70ms' }}>
+        <section className="rise rounded-xl bg-night p-5 text-white sm:p-6 lg:row-span-2" style={{ '--delay': '70ms' }}>
           <h2 className="text-3xl tabular-nums"><CountUp value={user.credits} /> {user.credits === 1 ? 'credit' : 'credits'}</h2>
           {user.heldCredits > 0 && <p className="mt-1 font-semibold">{user.heldCredits} more held for booked classes</p>}
-          <p className="mt-2 text-ink-soft">1 credit is 1 hour of learning. Teach an hour to earn one back.</p>
+          <p className="mt-2 text-night-soft">1 credit is 1 hour of learning. Teach an hour to earn one back.</p>
         </section>
         <section className="card rise min-w-0 p-5 sm:p-6" style={{ '--delay': '140ms' }}>
           <div className="mb-4 flex items-center justify-between gap-4">
@@ -119,8 +117,8 @@ export default function Dashboard() {
             <Link to="/profile" className="link -my-2 inline-flex min-h-11 items-center">Edit</Link>
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
-            <SkillList title="You teach" skills={user.teaches} color="bg-coral-soft text-coral" emptyText="No teaching skills added yet." />
-            <SkillList title="You want to learn" skills={user.wants} color="bg-teal-soft text-teal" emptyText="No learning goals added yet." />
+            <SkillList title="You teach" skills={user.teaches} emptyText="No teaching skills added yet." />
+            <SkillList title="You want to learn" skills={user.wants} emptyText="No learning goals added yet." />
           </div>
         </section>
       </div>

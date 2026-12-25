@@ -3,7 +3,7 @@ import { MagnifyingGlassIcon, MicrophoneIcon, XIcon } from '@phosphor-icons/reac
 import { useApi } from '../hooks/useApi.js';
 import { useSpeech } from '../hooks/useSpeech.js';
 import { findSkills } from '../utils/findSkills.js';
-import SkillIcon from './SkillIcon.jsx';
+import SkillIcon, { categoryClass } from './SkillIcon.jsx';
 import VoiceInput from './VoiceInput.jsx';
 
 const EXAMPLES = ['Find someone who teaches Python', 'कोई गिटार सिखाने वाला'];
@@ -77,8 +77,8 @@ export default function SkillSearch({ skill, onChange }) {
       {!skill && found.length > 1 && (
         <div className="mt-2 flex flex-wrap gap-2">
           {found.slice(0, 8).map((item) => (
-            <button key={item._id} type="button" className="btn btn-quiet" onClick={() => search(item.name)}>
-              <SkillIcon name={item.name} className="size-5" />
+            <button key={item._id} type="button" className={`btn btn-quiet ${categoryClass(item.name, item.category)}`} onClick={() => search(item.name)}>
+              <SkillIcon name={item.name} className="size-5 text-(--cat)" />
               {item.name}
             </button>
           ))}

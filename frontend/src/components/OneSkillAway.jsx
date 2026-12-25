@@ -25,7 +25,7 @@ export default function OneSkillAway({ onFindTeacher }) {
       <ul className="mt-4">
         {data.suggestions.map((skill) => (
           <li key={skill.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 border-t border-line py-3">
-            <SkillIcon name={skill.name} className="size-6 shrink-0 text-ink-soft" />
+            <SkillIcon name={skill.name} hasTile />
             <div className="min-w-0 flex-1 basis-40">
               <p className="font-semibold">{skill.name}</p>
               <p className="text-sm text-ink-soft">

@@ -124,7 +124,7 @@ export default function MatchCard({ match, maxPoints }) {
   }));
 
   return (
-    <article className="card card-lift grid overflow-hidden md:grid-cols-[18rem_1fr]">
+    <article className={`card card-lift accent-line ${match.type === 'direct' ? 'is-pair' : 'is-circle'} grid md:grid-cols-[18rem_1fr]`}>
       <div className="border-b border-line p-4 md:border-r md:border-b-0">
         <SwapCircle people={people} className="mx-auto w-full max-w-72" />
       </div>

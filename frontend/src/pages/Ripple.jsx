@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import PageHeader from '../components/PageHeader.jsx';
 import ChipPicker from '../components/ChipPicker.jsx';
 import RippleTree from '../components/RippleTree.jsx';
-import SkillIcon from '../components/SkillIcon.jsx';
+import SkillIcon, { categoryClass } from '../components/SkillIcon.jsx';
 import { EmptyPage, ErrorState, Loading } from '../components/States.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePopup } from '../context/PopupContext.jsx';
@@ -134,7 +134,7 @@ export default function Ripple() {
         <div className="mb-4">
           <ChipPicker
             label="Skill"
-            options={data.skills.map((item) => ({ value: item.id, icon: <SkillIcon name={item.name} className="size-5 text-ink-soft" />, label: `${item.name} (${item.people})` }))}
+            options={data.skills.map((item) => ({ value: item.id, icon: <SkillIcon name={item.name} className={`size-5 text-(--cat) ${categoryClass(item.name)}`} />, label: `${item.name} (${item.people})` }))}
             selected={[skill.id]}
             onToggle={setChosen}
           />

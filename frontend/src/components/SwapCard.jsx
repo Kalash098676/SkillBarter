@@ -18,6 +18,13 @@ const STATUS = {
   rejected: ['Declined', 'bg-mist text-ink-soft'],
   cancelled: ['Cancelled', 'bg-mist text-ink-soft'],
 };
+// The line on top: the people while it is active, otherwise the status.
+const ACCENT = {
+  pending: '[--accent:var(--color-sun)]',
+  completed: '[--accent:var(--color-brand)]',
+  rejected: '[--accent:var(--color-line)]',
+  cancelled: '[--accent:var(--color-line)]',
+};
 const CLASS_STATUS = { completed: 'Class completed', disputed: 'Problem reported, waiting for an admin' };
 
 const andList = new Intl.ListFormat('en');
@@ -73,7 +80,7 @@ export default function SwapCard({ swap, myId, isJustActive, onChange }) {
   const canBook = swap.status === 'active' && myClass && !myClass.session;
 
   return (
-    <article ref={card} className="card card-lift scroll-mt-20 scroll-mb-24 p-5 sm:p-6">
+    <article ref={card} className={`card card-lift accent-line scroll-mt-20 scroll-mb-24 p-5 sm:p-6 ${ACCENT[swap.status] ?? (swap.type === 'circle' ? 'is-circle' : 'is-pair')}`}>
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="text-xl break-words">{andList.format(others.map((member) => member.name))}</h3>

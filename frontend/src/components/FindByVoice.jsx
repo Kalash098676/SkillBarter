@@ -156,7 +156,7 @@ export default function FindByVoice({ user }) {
   }
 
   return (
-    <section id="speak" className="scroll-mt-16 border-y border-line bg-white">
+    <section id="speak" className="scroll-mt-16 bg-white">
       <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-10 px-4 py-14 sm:py-20 lg:grid-cols-2">
         <div className="min-w-0">
           <h2 className="text-2xl sm:text-3xl">{speech.isSupported ? 'Find a match by voice' : 'Find a match'}</h2>

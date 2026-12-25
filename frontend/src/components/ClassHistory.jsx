@@ -21,7 +21,7 @@ function PastClass({ session, startsOpen, onChange }) {
   return (
     <li className="border-t border-line px-5 py-4 first:border-0">
       <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
-        <SkillIcon name={session.skill} className="mt-0.5 size-6 shrink-0 text-ink-soft" />
+        <SkillIcon name={session.skill} hasTile />
         <div className="min-w-0 flex-1 basis-48">
           <h3 className="text-base break-words">{session.skill}</h3>
           <p className="text-sm break-words text-ink-soft">

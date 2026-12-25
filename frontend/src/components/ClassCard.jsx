@@ -7,7 +7,7 @@ import { useCelebrate } from '../hooks/useCelebrate.jsx';
 import { formatDayTime, formatTime } from '../utils/time.js';
 import BookingForm from './BookingForm.jsx';
 import ReasonForm from './ReasonForm.jsx';
-import SkillIcon from './SkillIcon.jsx';
+import SkillIcon, { categoryClass } from './SkillIcon.jsx';
 
 // A class that is not closed yet. phase: upcoming | live | ended
 export default function ClassCard({ session, phase, onChange }) {
@@ -36,9 +36,9 @@ export default function ClassCard({ session, phase, onChange }) {
   }
 
   return (
-    <article className="card card-lift p-5">
+    <article className={`card card-lift accent-line p-5 ${categoryClass(session.skill)}`}>
       <div className="flex gap-3">
-        <SkillIcon name={session.skill} className="mt-0.5 size-6 shrink-0 text-ink-soft" />
+        <SkillIcon name={session.skill} hasTile />
         <div className="min-w-0 flex-1">
           <h3 className="text-lg break-words">{session.skill}</h3>
           <p>{isStudent ? `You learn from ${session.with.name}` : `You teach ${session.with.name}`}</p>
