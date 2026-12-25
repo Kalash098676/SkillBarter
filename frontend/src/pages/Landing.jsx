@@ -1,7 +1,14 @@
 import { useEffect } from 'react';
 import { ArrowRightIcon, CirclesThreeIcon, ListChecksIcon, MicrophoneIcon, VideoCameraIcon } from '@phosphor-icons/react';
 import { Link, useLocation } from 'react-router';
+import notesSmall from '../assets/class-notes-480.webp';
+import notesLarge from '../assets/class-notes-960.webp';
+import notesWide from '../assets/class-notes-1400.webp';
+import talkSmall from '../assets/class-talk-480.webp';
+import talkLarge from '../assets/class-talk-960.webp';
+import talkWide from '../assets/class-talk-1400.webp';
 import ClassPhotos from '../components/ClassPhotos.jsx';
+import Clip from '../components/Clip.jsx';
 import ExampleCircle from '../components/ExampleCircle.jsx';
 import Reveal from '../components/Reveal.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
@@ -11,6 +18,9 @@ import FindByVoice from '../components/FindByVoice.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 import { useSeen } from '../hooks/useSeen.js';
+
+// Under a dark layer a phone does not need a sharp picture, so it gets the small one.
+const BEHIND_TEXT = '(max-width: 640px) 50vw, 100vw';
 
 const steps = [
   { icon: ListChecksIcon, color: 'border-coral bg-coral-soft text-coral', title: 'List your skills', text: 'Choose what you can teach, what you want to learn and when you are free.' },
@@ -51,6 +61,25 @@ function HowItWorks() {
   );
 }
 
+function LastCall({ user }) {
+  return (
+    <section className="relative isolate bg-night text-white">
+      <div className="absolute inset-0 -z-10">
+        <Clip name="circle" photo={{ src: notesWide, srcSet: `${notesSmall} 480w, ${notesLarge} 960w, ${notesWide} 1400w` }} sizes={BEHIND_TEXT}>
+          <div className="absolute inset-0 bg-night/75" />
+        </Clip>
+      </div>
+      <Reveal className="pointer-events-none mx-auto grid max-w-6xl justify-items-center gap-6 px-4 py-24 text-center *:pointer-events-auto sm:py-32">
+        <h2 className="max-w-2xl text-2xl sm:text-3xl">Somebody wants to learn what you already know.</h2>
+        <Link to={user ? '/matches' : '/register'} className="btn btn-light min-h-12 px-5">
+          {user ? 'Find your next match' : 'Create account'}
+          <ArrowRightIcon className="size-5" aria-hidden="true" />
+        </Link>
+      </Reveal>
+    </section>
+  );
+}
+
 export default function Landing() {
   const { user } = useAuth();
   const { hash, key } = useLocation();
@@ -65,22 +94,29 @@ export default function Landing() {
     <>
       <SiteHeader />
       <main>
-        <section className="mx-auto grid max-w-6xl items-center gap-x-16 gap-y-10 px-4 py-10 sm:py-14 lg:grid-cols-[1fr_27rem] lg:py-16">
-          <div>
-            <h1 className="text-hero max-w-xl">
-              <span className="rise block">Teach what you know. </span>
-              <span className="rise block" style={{ '--delay': '180ms' }}>Learn what you don’t.</span>
-            </h1>
-            <p className="mt-4 max-w-lg text-lg text-ink-soft">
-              SkillCircle finds the people who make a fair swap possible, even when it takes three. No money changes hands.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link to={user ? '/dashboard' : '/register'} className="btn btn-primary min-h-12 px-5">{user ? 'Go to your dashboard' : 'Create account'}<ArrowRightIcon className="size-5" aria-hidden="true" /></Link>
-              <a href="#speak" className="btn btn-quiet min-h-12 px-5"><MicrophoneIcon className="size-5" aria-hidden="true" />Find a match by voice</a>
-            </div>
+        <section className="relative isolate bg-night">
+          <div className="absolute inset-0 -z-10">
+            <Clip name="hero" photo={{ src: talkWide, srcSet: `${talkSmall} 480w, ${talkLarge} 960w, ${talkWide} 1400w` }} sizes={BEHIND_TEXT} isFirst>
+              <div className="absolute inset-0 bg-night/75 lg:bg-transparent lg:bg-linear-to-r lg:from-night/75 lg:from-50% lg:to-night/20" />
+            </Clip>
           </div>
-          <div className="mx-auto w-full max-w-md min-w-0">
-            <ExampleCircle />
+          <div className="pointer-events-none mx-auto grid max-w-6xl items-center gap-x-16 gap-y-10 px-4 pt-10 pb-18 *:pointer-events-auto sm:pt-14 lg:grid-cols-[1fr_27rem] lg:pt-16">
+            <div className="text-white">
+              <h1 className="text-hero max-w-xl">
+                <span className="rise block">Teach what you know. </span>
+                <span className="rise block" style={{ '--delay': '180ms' }}>Learn what you don’t.</span>
+              </h1>
+              <p className="mt-4 max-w-lg text-lg">
+                SkillCircle finds the people who make a fair swap possible, even when it takes three. No money changes hands.
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Link to={user ? '/dashboard' : '/register'} className="btn btn-light min-h-12 px-5">{user ? 'Go to your dashboard' : 'Create account'}<ArrowRightIcon className="size-5" aria-hidden="true" /></Link>
+                <a href="#speak" className="btn btn-outline min-h-12 px-5"><MicrophoneIcon className="size-5" aria-hidden="true" />Find a match by voice</a>
+              </div>
+            </div>
+            <div className="mx-auto w-full max-w-md min-w-0">
+              <ExampleCircle />
+            </div>
           </div>
         </section>
 
@@ -106,6 +142,7 @@ export default function Landing() {
           </Reveal>
         </section>
         <ClassPhotos />
+        <LastCall user={user} />
       </main>
       <SiteFooter />
     </>

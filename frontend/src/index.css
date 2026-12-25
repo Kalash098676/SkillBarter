@@ -118,6 +118,15 @@
   .btn-quiet {
     @apply border-field bg-white text-ink enabled:hover:border-ink [a&]:hover:border-ink;
   }
+  /* Two buttons for dark sections and videos. */
+  .btn-light {
+    --glow: black;
+    @apply bg-white text-brand outline-white enabled:hover:bg-brand-soft [a&]:hover:bg-brand-soft;
+  }
+  .btn-outline {
+    --glow: black;
+    @apply border-white/70 bg-night/40 text-white outline-white enabled:hover:border-white [a&]:hover:border-white;
+  }
   .btn-danger {
     --glow: var(--color-danger);
     @apply bg-danger text-white enabled:hover:bg-[color-mix(in_srgb,var(--color-danger),black_15%)];
