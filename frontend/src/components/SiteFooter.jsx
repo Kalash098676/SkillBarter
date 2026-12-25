@@ -16,7 +16,7 @@ export default function SiteFooter() {
           </ul>
         </nav>
         <p className="text-sm text-ink-soft">
-          Photos from <a href="https://www.pexels.com" target="_blank" rel="noreferrer" className="link">Pexels</a>.{hasClips && ' Videos made with AI.'} The people in them are not SkillCircle members.
+          {hasClips ? 'Photos and videos' : 'Photos'} from <a href="https://www.pexels.com" target="_blank" rel="noreferrer" className="link">Pexels</a>. The people in them are not SkillCircle members.
         </p>
       </div>
     </footer>

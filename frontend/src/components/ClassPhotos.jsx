@@ -18,7 +18,7 @@ const photos = [
 // Without its video, the first photo is the large one and not shown twice.
 const row = clips.learn.video ? photos : photos.slice(1);
 const feature = clips.learn.video
-  ? { title: 'Learn by doing', text: 'One hour, one skill, and somebody who is there just for you.', alt: '' }
+  ? { title: 'Learn by doing', text: 'One hour, one skill, and somebody who is there just for you.', alt: 'A person at a desk with books and plants explains something in a video call' }
   : photos[0];
 
 export default function ClassPhotos() {
