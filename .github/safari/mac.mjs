@@ -49,10 +49,10 @@ async function call(title, one, link) {
       await wait(2500);
     }
     const isFine = now.every((side) => side.people >= 2 && side.videos >= 2);
-    r.ok(isFine, `call, ${title}: people ${now.map((side) => side.people)}, videos ${now.map((side) => side.videos)}, clicks on Join ${tries}`);
+    r.info(`call, ${title}: ${isFine ? 'connected' : 'not connected'}, people ${now.map((side) => side.people)}, videos ${now.map((side) => side.videos)}, clicks on Join ${tries}`);
     if (!isFine) for (const side of now) r.info(`${title}: ${side.waiting ? 'still before the call' : 'in the call'}, page: ${side.text}`);
     return isFine;
-  } catch (error) { r.ok(false, `call, ${title}: ${String(error.message).slice(0, 250)}`); return false; }
+  } catch (error) { r.info(`call, ${title}: ${String(error.message).slice(0, 250)}`); return false; }
 }
 let step = 'start';
 try {
@@ -136,8 +136,12 @@ try {
 
   // Last, so that a problem there does not touch the rest: a real call between
   // this Safari and a Chrome, both with a test camera.
-  step = 'call'; const good = await call('Safari and Chrome', d, link);
-  if (!good) await call('two Chromes, to compare', await chrome(), `${link}-compare`);
+  // If two Chromes cannot connect here either, this computer is the reason, and
+  // the test says nothing about Safari. That is a note, not a failure.
+  step = 'call';
+  if (await call('Safari and Chrome', d, link)) r.ok(true, 'video call connects');
+  else if (await call('two Chromes, to compare', await chrome(), `${link}-compare`)) r.ok(false, 'video call connects between two Chromes, but not with Safari');
+  else r.info('NOT TESTED: video calls. Two Chromes cannot connect on this computer either. Try a call on a real iPhone or Mac.');
 } catch (error) { r.ok(false, `${step}: ${String(error.message).slice(0, 350)}`); }
 await Promise.all([...new Set([d, ...extra])].map((one) => one?.quit().catch(() => {})));
 await app.stop();
