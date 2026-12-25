@@ -57,7 +57,6 @@ export function About() {
 
 // Describes what the code does and is not legal advice. Change the date below
 // whenever the text changes.
-// TODO(owner): decide how long data is kept, and add it here.
 export function Privacy() {
   return (
     <InfoPage title="Privacy">
@@ -70,6 +69,8 @@ export function Privacy() {
         <li>Your name, email address, city, languages, skills and free hours. Your password is stored only in scrambled form.</li>
         <li>Your swaps, classes, Google Meet links, credits, chat messages, reviews and reports.</li>
       </ul>
+      <h2>How long it is kept</h2>
+      <p>Your data is kept for as long as you have an account. What happens after that is described under “Deleting your account” below.</p>
       <h2>What other members see</h2>
       <ul>
         <li>They can see your name, city, languages, skills, rating and reviews, and how many free hours you share with them. Your email address is never shown to them.</li>
