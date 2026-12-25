@@ -1,10 +1,14 @@
 # Goes through the app as a member in real Safari, and in Safari's engine at
 # iPhone size. The app runs on GitHub's Mac with a temporary database and example
 # members, so the live site and its data are not touched.
-# Start it by hand: GitHub, Actions, Safari member test, Run workflow.
+# It runs when these test files change, or by hand: GitHub, Actions, Safari
+# member test, Run workflow.
 name: Safari member test
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/safari/**', .github/workflows/safari-members.yml]
 permissions: {}
 jobs:
   safari:
@@ -13,10 +17,10 @@ jobs:
     env:
       TOOLS: ${{ github.workspace }}/tools
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Set up

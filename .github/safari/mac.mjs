@@ -3,15 +3,60 @@
 import { createRequire } from 'node:module';
 import { PAGES, PASSWORD, U, WIDE, mailTo, report, startApp, wait } from './app.mjs';
 
-const { Builder, By, until } = createRequire(`${process.env.TOOLS ?? process.cwd()}/`)('selenium-webdriver');
+const need = createRequire(`${process.env.TOOLS ?? process.cwd()}/`);
+const { Builder, By, until } = need('selenium-webdriver');
 const r = report('Member pages in real Safari');
 const app = await startApp();
 const ME = 'sahil@example.com';
 let d;
-let friend;
+const extra = [];
+const chrome = async () => {
+  const { Options } = need('selenium-webdriver/chrome.js');
+  const one = await new Builder().forBrowser('chrome').setChromeOptions(new Options().addArguments('--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--window-size=1000,700')).build();
+  extra.push(one);
+  return one;
+};
+// Runs in the call page. Before the call starts, Jitsi has no conference to ask.
+const STATE = `
+  const text = document.body.innerText.replace(/\\s*\\n+\\s*/g, ' | ').slice(0, 160);
+  const videos = [...document.querySelectorAll('video')].filter((v) => v.videoWidth > 0 && v.currentTime > 0).length;
+  const button = document.querySelector('[data-testid="prejoin.joinMeeting"]');
+  const base = { videos, waiting: Boolean(button), text };
+  try { return { ...base, people: APP.conference.membersCount }; } catch { return { ...base, people: 0 }; }`;
+async function enter(who, name) {
+  const at = By.css('[data-testid="prejoin.joinMeeting"]');
+  await who.wait(until.elementLocated(at), 30000);
+  await wait(4000); // the page is drawn again when the camera is ready
+  const box = await who.findElement(By.css('input[type=text]'));
+  await box.click(); await box.sendKeys(name); await wait(500);
+  for (let i = 1; i <= 4; i += 1) {
+    const [go] = await who.findElements(at);
+    if (!go) return i - 1;
+    if (await go.isEnabled()) await go.click().catch(() => {});
+    await wait(4000);
+  }
+  return 4;
+}
+async function call(title, one, link) {
+  try {
+    const two = await chrome();
+    await Promise.all([one.get(link), two.get(link)]);
+    const tries = await Promise.all([enter(one, 'Example student'), enter(two, 'Example teacher')]);
+    let now;
+    for (let i = 0; i < 10; i += 1) {
+      now = await Promise.all([one, two].map((who) => who.executeScript(STATE)));
+      if (now.every((side) => side.people >= 2 && side.videos >= 2)) break;
+      await wait(2500);
+    }
+    const isFine = now.every((side) => side.people >= 2 && side.videos >= 2);
+    r.ok(isFine, `call, ${title}: people ${now.map((side) => side.people)}, videos ${now.map((side) => side.videos)}, clicks on Join ${tries}`);
+    if (!isFine) for (const side of now) r.info(`${title}: ${side.waiting ? 'still before the call' : 'in the call'}, page: ${side.text}`);
+    return isFine;
+  } catch (error) { r.ok(false, `call, ${title}: ${String(error.message).slice(0, 250)}`); return false; }
+}
 let step = 'start';
 try {
-  d = await new Builder().forBrowser(process.env.BROWSER ?? 'safari').build();
+  d = process.env.BROWSER === 'chrome' ? await chrome() : await new Builder().forBrowser('safari').build(); // Chrome: to try this script elsewhere
   const js = (code) => d.executeScript(code);
   const find = (path) => d.wait(until.elementLocated(By.xpath(path)), 15000);
   // Visible text, wherever it stands in the page.
@@ -61,36 +106,39 @@ try {
     r.ok(bad.length === 0, `${width}: ${PAGES.length} member pages ${bad.join('; ')}`);
   }
 
-  // A real call: this Safari and a Chrome, both with a test camera.
-  step = 'call'; await d.manage().window().setRect({ width: 1280, height: 860, x: 0, y: 0 });
-  try {
-    await open('classes'); const home = await d.getWindowHandle(); await press(join);
-    await d.wait(async () => (await d.getAllWindowHandles()).length === 2, 10000); r.ok(true, 'Join video call opens a new tab');
-    await d.switchTo().window((await d.getAllWindowHandles()).find((one) => one !== home));
-    const chrome = createRequire(`${process.env.TOOLS ?? process.cwd()}/`)('selenium-webdriver/chrome.js');
-    friend = await new Builder().forBrowser('chrome').setChromeOptions(new chrome.Options().addArguments('--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--window-size=1000,700')).build();
-    await friend.get(link);
-    const enter = async (who, name) => {
-      const go = await who.wait(until.elementLocated(By.css('[data-testid="prejoin.joinMeeting"]')), 30000);
-      await (await who.findElement(By.css('input[type=text]'))).sendKeys(name); await wait(3000); await go.click();
-    };
-    await Promise.all([enter(d, 'Example student'), enter(friend, 'Example teacher')]);
-    const state = `return { joined: !!window.APP?.conference?._room && window.APP.conference.isJoined(), people: window.APP?.conference?._room ? window.APP.conference.membersCount : 0, videos: [...document.querySelectorAll('video')].filter((v) => v.videoWidth > 0 && v.currentTime > 0).length }`;
-    let now;
-    for (let i = 0; i < 12; i += 1) { await wait(2500); now = await Promise.all([d, friend].map((one) => one.executeScript(state))); if (now.every((one) => one.people >= 2 && one.videos >= 2)) break; }
-    const isFine = now.every((one) => one.people >= 2 && one.videos >= 2);
-    r.ok(isFine, `call between Safari and Chrome ${JSON.stringify(now)}`);
-    if (!isFine) r.info(`Safari shows: ${(await js('return document.body.innerText')).replace(/\s*\n+\s*/g, ' | ').slice(0, 300)}`);
-    await d.close(); await d.switchTo().window(home);
-  } catch (error) { r.ok(false, `call: ${String(error.message).slice(0, 250)}`); const [first] = await d.getAllWindowHandles(); await d.switchTo().window(first); }
+  await d.manage().window().setRect({ width: 1280, height: 860, x: 0, y: 0 });
+  step = 'call tab'; await open('classes'); const home = await d.getWindowHandle(); await press(join);
+  await d.wait(async () => (await d.getAllWindowHandles()).length === 2, 10000); r.ok(true, 'Join video call opens a new tab');
+  await d.switchTo().window((await d.getAllWindowHandles()).find((one) => one !== home)); await d.close(); await d.switchTo().window(home);
 
-  step = 'finish class'; await app.endClasses(); await open('classes'); await press(button('Mark complete'));
-  step = 'review'; await press(`//label[.//input[@type='radio' and @value='5']]`); await press(button('Send review')); await wait(1500);
-  r.ok(await app.models.Review.countDocuments() === 1, 'class completed and review sent');
+  step = 'finish class'; await app.endClasses(); await open('classes'); await wait(1000);
+  const form = `//label[.//input[@type='radio' and @value='5']]`;
+  const shows = async () => (await js('return document.querySelector("main").innerText')).replace(/\s*\n+\s*/g, ' | ').slice(0, 260);
+  const hasForm = () => d.wait(until.elementLocated(By.xpath(form)), 6000).then(() => true, () => false);
+  await js(`window.__log = []; for (const type of ['pointerdown', 'click']) document.addEventListener(type, (e) => __log.push(type + ' ' + e.target.tagName + ' ' + e.target.innerText?.slice(0, 20)), true)`);
+  await press(button('Mark complete')); let isOpen = await hasForm();
+  if (!isOpen) {
+    const status = async () => (await app.models.Session.find().select('status')).map((one) => one.status).join();
+    r.info(`after Mark complete: classes ${await status()}; events ${JSON.stringify(await js('return window.__log'))}; page: ${await shows()}`);
+    const again = await d.findElements(By.xpath(button('Mark complete')));
+    if (again.length) { await d.executeScript('arguments[0].click()', again[0]); isOpen = await hasForm(); r.info(`second click from inside the page: form ${isOpen}, classes ${await status()}`); }
+    else { await open('classes'); isOpen = await hasForm(); r.info(`after a reload: form ${isOpen}`); }
+    r.ok(false, 'review form opens after the first click on Mark complete');
+  }
+  if (isOpen) {
+    step = 'review'; await press(form); await press(button('Send review')); await wait(1500);
+    r.ok(await app.models.Review.countDocuments() === 1, 'class completed and review sent');
+  }
+
   step = 'log out'; await press(button('Log out')); await wait(1500); await d.get(`${U}dashboard`); await at('/login'); r.ok(true, 'log out, member pages are closed');
   step = 'log in'; await (await find(field('Email'))).sendKeys(ME); await (await find(field('Password'))).sendKeys(PASSWORD); await press("//button[@type='submit']"); await at('/dashboard');
   await d.navigate().refresh(); await see('Hi, Sahil'); r.ok(true, 'log in again and stay logged in after a reload');
+
+  // Last, so that a problem there does not touch the rest: a real call between
+  // this Safari and a Chrome, both with a test camera.
+  step = 'call'; const good = await call('Safari and Chrome', d, link);
+  if (!good) await call('two Chromes, to compare', await chrome(), `${link}-compare`);
 } catch (error) { r.ok(false, `${step}: ${String(error.message).slice(0, 350)}`); }
-await Promise.all([d, friend].map((one) => one?.quit().catch(() => {})));
+await Promise.all([...new Set([d, ...extra])].map((one) => one?.quit().catch(() => {})));
 await app.stop();
 process.exit(r.end());
