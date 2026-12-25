@@ -1,9 +1,9 @@
 # Opens the live public pages in real Safari, and in Safari's engine at iPhone size.
-# Runs only on this branch. It creates no accounts and sends no forms.
+# Start it by hand: GitHub, Actions, Safari test, Run workflow. It creates no
+# accounts and sends no login or sign-up forms.
 name: Safari test
 on:
-  push:
-    branches: [safari-test]
+  workflow_dispatch:
 permissions: {}
 jobs:
   safari:
