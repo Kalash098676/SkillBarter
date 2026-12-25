@@ -6,6 +6,10 @@ import SiteHeader from '../components/SiteHeader.jsx';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 
 const ISSUES = 'https://github.com/Kalash098676/SkillBarter/issues';
+const OWNER = 'Kalash';
+const EMAIL = 'kalashtyagi23339@gmail.com';
+
+const EmailLink = () => <a href={`mailto:${EMAIL}`} className="link break-words">{EMAIL}</a>;
 
 function InfoPage({ title, children }) {
   usePageTitle(title);
@@ -26,7 +30,6 @@ function InfoPage({ title, children }) {
   );
 }
 
-// TODO(owner): add two or three sentences about who runs SkillCircle and why.
 export function About() {
   return (
     <InfoPage title="About SkillCircle">
@@ -45,19 +48,23 @@ export function About() {
         <li>If nobody fits, a credit pays for one hour with any teacher. Teaching an hour earns one back.</li>
         <li>After a class the student can leave a review. Problems go to an admin, who decides about the credit.</li>
       </ul>
+      <h2>Who runs SkillCircle</h2>
+      <p>SkillCircle is run by {OWNER}. You can write to <EmailLink />.</p>
       <p><Link to="/register" className="btn btn-primary mt-2">Create account</Link></p>
     </InfoPage>
   );
 }
 
-// TODO(owner): check this text before launch, and add the name of the person or
-// company responsible, an address for privacy requests, how long data is kept
-// and the date of the last change. It describes what the code does and is not
-// legal advice.
+// Describes what the code does and is not legal advice. Change the date below
+// whenever the text changes.
+// TODO(owner): decide how long data is kept, and add it here.
 export function Privacy() {
   return (
     <InfoPage title="Privacy">
       <p>This page explains what SkillCircle stores about you, who can see it, and which other services are involved.</p>
+      <p className="text-sm text-ink-soft">Last changed on 25 December 2026</p>
+      <h2>Who is responsible</h2>
+      <p>{OWNER} runs SkillCircle and is responsible for your data. Write to <EmailLink /> with any question about it.</p>
       <h2>What is stored</h2>
       <ul>
         <li>Your name, email address, city, languages, skills and free hours. Your password is stored only in scrambled form.</li>
@@ -81,25 +88,25 @@ export function Privacy() {
       </ul>
       <h2>Your choices</h2>
       <p>
-        You can change your profile at any time. To ask for your data or to have your account deleted,
-        use the <Link to="/contact" className="link">contact page</Link>.
+        You can change your profile at any time. To ask for your data or to have your account deleted, write
+        to <EmailLink /> from the email address of your account.
       </p>
     </InfoPage>
   );
 }
 
-// TODO(owner): add a contact email address. Until then GitHub is the only way,
-// and it is public, so private requests such as account deletion need the email.
 export function Contact() {
   return (
     <InfoPage title="Contact">
+      <h2>Write to us</h2>
+      <p>For any question, or to have your account deleted, write to {OWNER} at <EmailLink />.</p>
       <h2>A problem with a member or a class</h2>
       <p>
         Log in and use the report button in Swaps, Classes or Chats. It goes straight to an admin.
       </p>
-      <h2>A question, an idea or a bug</h2>
+      <h2>An idea or a bug</h2>
       <p>
-        Open an issue <a href={ISSUES} target="_blank" rel="noreferrer" className="link">on GitHub</a>. Issues are public, so please leave out
+        Write an email, or open an issue <a href={ISSUES} target="_blank" rel="noreferrer" className="link">on GitHub</a>. Issues are public, so please leave out
         personal details such as your email address.
       </p>
     </InfoPage>
