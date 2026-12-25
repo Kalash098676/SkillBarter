@@ -15,6 +15,7 @@
     "seed:history": "node seed/addHistory.js",
     "finish-classes": "node scripts/moveClasses.js past",
     "soon-classes": "node scripts/moveClasses.js soon",
+    "google-login": "node scripts/googleLogin.js",
     "make-admin": "node scripts/makeAdmin.js",
     "dummy:add": "node scripts/dummyMembers.js add",
     "dummy:remove": "node scripts/dummyMembers.js remove",

@@ -115,12 +115,10 @@ first person in a Jitsi room has to log in there with Google, GitHub or Facebook
 1. On console.cloud.google.com create a project and enable the **Google Meet REST API**.
 2. Set up the OAuth consent screen (External) and set it to **In production**. While it is
    in "Testing", Google ends the refresh token after 7 days.
-3. Create an OAuth client of the type **Web application**, with the redirect address
-   `https://developers.google.com/oauthplayground`.
-4. Open that address. In its settings choose "Use your own OAuth credentials" and enter the
-   client ID and secret. Authorize the scope
-   `https://www.googleapis.com/auth/meetings.space.created` with the Google account that
-   should own the meetings, then exchange the code for tokens.
+3. Create an OAuth client of the type **Desktop app** and download its JSON file.
+4. In `backend` run `npm run google-login`. Allow access in the browser with the Google
+   account that should own the meetings. It creates a test meeting and saves the three
+   settings in `backend/.env`.
 5. On Render set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REFRESH_TOKEN`.
    `/api/health` must then show `"video":"google"`.
 
