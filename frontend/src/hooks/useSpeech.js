@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition;
 
+const BREAK = 3000; // ms without a new word that end a long answer
+
 const PROBLEMS = {
   'not-allowed': 'The microphone is blocked. Allow it in your browser settings, or type or choose instead.',
   'service-not-allowed': 'Speech is turned off in this browser. Type or choose instead.',
@@ -14,7 +16,8 @@ const PROBLEMS = {
 // Turns one spoken sentence into text with the Web Speech API.
 // onHeard gets the possible sentences, the most likely one first, and returns
 // the one it used.
-export function useSpeech(onHeard) {
+// isLong: keep listening through short breaks, for people who say several things.
+export function useSpeech(onHeard, { isLong = false } = {}) {
   const [isListening, setListening] = useState(false);
   const [text, setText] = useState('');
   const [problem, setProblem] = useState('');
@@ -40,14 +43,21 @@ export function useSpeech(onHeard) {
     current.current = recognition;
     recognition.lang = language;
     recognition.interimResults = true;
+    recognition.continuous = isLong;
     recognition.maxAlternatives = 4;
     const isCurrent = () => current.current === recognition;
 
     let sentences = [];
     let failed = false;
+    let timer;
     recognition.onresult = (event) => {
       if (!isCurrent()) return;
-      const parts = [...event.results];
+      if (isLong) {
+        clearTimeout(timer);
+        timer = setTimeout(() => recognition.stop(), BREAK);
+      }
+      // Some phones send the whole sentence again with each new word.
+      const parts = [...event.results].filter((part, i, all) => !all[i + 1]?.[0].transcript.trim().startsWith(part[0].transcript.trim()));
       const best = parts.map((part) => part[0].transcript).join(' ');
       setText(best);
       sentences = parts.length === 1 ? [...parts[0]].map((option) => option.transcript) : [best];
@@ -59,6 +69,7 @@ export function useSpeech(onHeard) {
       setProblem(PROBLEMS[error] ?? 'That did not work. Try again, or type or choose instead.');
     };
     recognition.onend = () => {
+      clearTimeout(timer);
       if (!isCurrent()) return;
       current.current = null;
       setListening(false);

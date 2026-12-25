@@ -43,7 +43,7 @@ export default function VoiceProfile({ onHeard, onUndo, canUndo }) {
     setAnswer({ lines, questions });
     setResult(amount(heard) > 0 ? 'understood' : 'unclear');
     return heard.sentence;
-  });
+  }, { isLong: true });
   if (!speech.isSupported) return null;
 
   return (
