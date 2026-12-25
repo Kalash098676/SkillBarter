@@ -6,5 +6,8 @@ const format = (options) => {
 
 export const formatDay = format({ weekday: 'short', day: 'numeric', month: 'short' });
 export const formatDate = format({ day: 'numeric', month: 'short', year: 'numeric' });
+export const formatWeekday = format({ weekday: 'short' });
+export const formatDayNumber = format({ day: 'numeric' });
+export const dayKey = format({ year: 'numeric', month: '2-digit', day: '2-digit' }); // the same for two times on one day
 export const formatTime = format({ hour: 'numeric', minute: '2-digit' });
 export const formatDayTime = (value) => `${formatDay(value)}, ${formatTime(value)}`;

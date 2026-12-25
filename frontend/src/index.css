@@ -254,6 +254,8 @@
   .stat {
     --accent: var(--tone);
     @apply flex h-full flex-col gap-3 p-4 sm:p-5;
+    background: var(--tone-soft);
+    border-color: color-mix(in srgb, var(--tone) 22%, transparent);
   }
   .stat-icon,
   .skill-tile,
@@ -261,13 +263,21 @@
     transition: background-color 220ms, color 220ms, transform 220ms var(--ease-out);
   }
   .stat-icon {
-    @apply grid size-11 place-items-center rounded-lg;
-    background: var(--tone-soft);
-    color: var(--tone);
-  }
-  .stat:is(:focus-visible, :active) .stat-icon {
+    @apply grid size-11 place-items-center rounded-lg text-white;
     background: var(--tone);
-    color: white;
+  }
+  .stat-arrow {
+    color: var(--tone);
+    transition: transform 220ms var(--ease-out);
+  }
+  .stat:is(:focus-visible, :active) .stat-arrow { transform: translate(3px, -3px); }
+  /* One day of the week on the dashboard. */
+  .day {
+    @apply grid justify-items-center rounded-lg border border-line py-2 text-ink-soft;
+    transition: transform 220ms var(--ease-out);
+    &.is-today { @apply border-brand text-brand; }
+    &.is-booked { @apply border-teal bg-teal text-white; }
+    &.is-booked:active { transform: scale(0.96); }
   }
   /* One line of a list that is a link. */
   .row {
@@ -364,11 +374,9 @@
     }
   }
   @media (hover: hover) {
-    .stat:hover .stat-icon {
-      background: var(--tone);
-      color: white;
-      transform: scale(1.06);
-    }
+    .stat:hover .stat-icon { transform: scale(1.08); }
+    .stat:hover .stat-arrow { transform: translate(3px, -3px); }
+    .day.is-booked:hover { transform: translateY(-2px); }
     .card-lift:hover .skill-tile {
       background: var(--cat);
       color: white;
@@ -504,6 +512,10 @@
 }
 .draw-head {
   animation: fade 150ms calc(var(--delay) + var(--leg) - 100ms) backwards;
+}
+.hours-bar {
+  transform-origin: left;
+  animation: grow 700ms var(--ease-out) var(--delay) backwards;
 }
 .score-arc {
   animation: fill 700ms var(--ease-out) var(--delay, 0s) backwards;
@@ -643,6 +655,8 @@
   .btn > svg,
   .card-lift:hover,
   .stat:hover .stat-icon,
+  .stat-arrow,
+  .day,
   .card-lift:hover .skill-tile,
   .step:hover .step-icon,
   .wall-card:hover,

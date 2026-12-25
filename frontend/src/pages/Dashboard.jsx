@@ -1,9 +1,12 @@
-import { ArrowRightIcon, BellRingingIcon, CalendarCheckIcon, CaretRightIcon, CheckCircleIcon, CoinsIcon, SwapIcon } from '@phosphor-icons/react';
+import { ArrowRightIcon, ArrowUpRightIcon, BellRingingIcon, CalendarCheckIcon, CaretRightIcon, CheckCircleIcon, CoinsIcon, SwapIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import CountUp from '../components/CountUp.jsx';
+import DashboardCircle from '../components/DashboardCircle.jsx';
+import HoursChart from '../components/HoursChart.jsx';
 import Rings from '../components/Rings.jsx';
 import { EmptyState, Loading } from '../components/States.jsx';
 import SkillTag from '../components/SkillTag.jsx';
+import WeekStrip from '../components/WeekStrip.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
@@ -70,9 +73,12 @@ function Stat({ to, tone, icon: Icon, value, label, hint, delay }) {
   return (
     <li className="rise" style={{ '--delay': `${delay}ms` }}>
       <Link to={to} className={`stat card card-lift tone-${tone}`}>
-        <span className="stat-icon"><Icon weight="fill" className="size-6" aria-hidden="true" /></span>
+        <span className="flex items-start justify-between">
+          <span className="stat-icon"><Icon weight="fill" className="size-6" aria-hidden="true" /></span>
+          <ArrowUpRightIcon weight="bold" className="stat-arrow size-5" aria-hidden="true" />
+        </span>
         <span className="min-w-0">
-          <span className="block text-3xl leading-none font-semibold tabular-nums">{value === undefined ? <span aria-label="Loading">–</span> : <CountUp value={value} />}</span>
+          <span className="block text-3xl leading-none font-semibold text-(--tone) tabular-nums">{value === undefined ? <span aria-label="Loading">–</span> : <CountUp value={value} />}</span>
           <span className="mt-1.5 block font-semibold">{label}</span>
           <span className="block text-sm text-ink-soft">{hint}</span>
         </span>
@@ -107,7 +113,7 @@ export default function Dashboard() {
   return (
     <>
       <header className="relative isolate mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 overflow-hidden rounded-xl bg-night p-5 text-white sm:p-8">
-        <Rings className="night-rings absolute -top-16 -right-16 -z-10 size-44 sm:-top-10 sm:right-56 sm:size-56" />
+        <Rings className="night-rings absolute -top-16 -right-16 -z-10 size-44 max-[22rem]:hidden sm:-top-10 sm:right-56 sm:size-56" />
         <div className="min-w-0">
           <h1 className="text-2xl break-words sm:text-3xl">Hi, {user.name.split(' ')[0]}</h1>
           <p className="mt-1 text-night-soft">Teach an hour, learn an hour.</p>
@@ -132,12 +138,20 @@ export default function Dashboard() {
         <Stat to="/classes" tone="coral" icon={CheckCircleIcon} value={done} label={done === 1 ? 'class done' : 'classes done'} hint="Taught and taken" delay={180} />
       </ul>
 
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
         <section className="card rise min-w-0 p-5 sm:p-6" style={{ '--delay': '220ms' }}>
           <h2 className="mb-3 text-xl">Next up</h2>
+          {classes.data && <WeekStrip sessions={classes.data.sessions} />}
           <NextUp userId={user.id} swaps={swaps} classes={classes} />
         </section>
-        <section className="card rise min-w-0 p-5 sm:p-6" style={{ '--delay': '280ms' }}>
+        <section className="card card-lift accent-line is-circle rise flex min-w-0 flex-col p-5 sm:p-6 lg:row-span-2" style={{ '--delay': '260ms' }}>
+          <DashboardCircle userId={user.id} swaps={swaps} canMatch={missing.length === 0} />
+        </section>
+        <section className="card rise min-w-0 p-5 sm:p-6" style={{ '--delay': '300ms' }}>
+          <h2 className="mb-4 text-xl">Your hours</h2>
+          {classes.data ? <HoursChart sessions={classes.data.sessions} /> : classes.error ? <p className="text-ink-soft">Your hours did not load.</p> : <Loading label="Loading your hours" shape="list" />}
+        </section>
+        <section className="card rise min-w-0 p-5 sm:p-6 lg:col-span-2" style={{ '--delay': '340ms' }}>
           <div className="mb-4 flex items-center justify-between gap-4">
             <h2 className="text-xl">Your skills</h2>
             <Link to="/profile" className="link -my-2 inline-flex min-h-11 items-center">Edit</Link>
