@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRightIcon, CirclesThreeIcon, GiftIcon, GraduationCapIcon, HandCoinsIcon, ListChecksIcon, MicrophoneIcon, VideoCameraIcon } from '@phosphor-icons/react';
+import { ArrowRightIcon, GiftIcon, GraduationCapIcon, HandCoinsIcon, MicrophoneIcon } from '@phosphor-icons/react';
 import { Link, useLocation } from 'react-router';
 import notesSmall from '../assets/class-notes-480.webp';
 import notesLarge from '../assets/class-notes-960.webp';
@@ -7,6 +7,7 @@ import notesWide from '../assets/class-notes-1400.webp';
 import talkSmall from '../assets/class-talk-480.webp';
 import talkLarge from '../assets/class-talk-960.webp';
 import talkWide from '../assets/class-talk-1400.webp';
+import AppTour from '../components/AppTour.jsx';
 import ClassPhotos from '../components/ClassPhotos.jsx';
 import Clip from '../components/Clip.jsx';
 import ExampleCircle from '../components/ExampleCircle.jsx';
@@ -19,49 +20,15 @@ import SkillStrip from '../components/SkillStrip.jsx';
 import FindByVoice from '../components/FindByVoice.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePageTitle } from '../hooks/usePageTitle.js';
-import { useSeen } from '../hooks/useSeen.js';
 
 // Under a dark layer a phone does not need a sharp picture, so it gets the small one.
 const BEHIND_TEXT = '(max-width: 640px) 50vw, 100vw';
 
-const steps = [
-  { icon: ListChecksIcon, color: 'bg-coral', line: '[--accent:var(--color-coral)]', title: 'List your skills', text: 'Choose what you can teach, what you want to learn and when you are free.' },
-  { icon: CirclesThreeIcon, color: 'bg-sun', line: '[--accent:var(--color-sun)]', title: 'Find your circle', text: 'We look for two-way swaps and three-person circles, then rank the best fits.' },
-  { icon: VideoCameraIcon, color: 'bg-teal', line: '[--accent:var(--color-teal)]', title: 'Meet and learn', text: 'Once everyone accepts, your one-hour video classes are booked at times that fit.' },
-];
 const credits = [
   { icon: GiftIcon, amount: '2 credits', text: 'when you join', color: '[--glow:var(--color-night-coral)]' },
   { icon: GraduationCapIcon, amount: '1 credit', text: 'for one hour with any teacher', color: '[--glow:var(--color-night-sun)]' },
   { icon: HandCoinsIcon, amount: '+1 credit', text: 'for every hour you teach', color: '[--glow:var(--color-night-teal)]' },
 ];
-
-function HowItWorks() {
-  const [list, isSeen] = useSeen();
-  return (
-    <section id="how-it-works" className="mx-auto max-w-6xl scroll-mt-16 px-4 py-14 sm:py-20">
-      <h2 className="heading-line text-2xl sm:text-3xl">How it works</h2>
-      <ol ref={list} data-seen={isSeen || undefined} className="steps mt-8 grid md:grid-cols-3">
-        {steps.map(({ icon: Icon, color, line, title, text }, i) => (
-          <li key={title} style={{ '--step': i }} className="step grid grid-cols-[auto_1fr] gap-x-4 md:block">
-            <div className="flex flex-col items-center md:flex-row">
-              <span className={`step-icon grid size-12 shrink-0 place-items-center rounded-xl text-white ${color}`}><Icon className="size-6" aria-hidden="true" /></span>
-              {i < steps.length - 1 && (
-                <>
-                  <span className="step-line is-down w-px flex-1 origin-top bg-brand md:hidden" aria-hidden="true" />
-                  <span className="step-line hidden h-px flex-1 origin-left bg-brand md:block" aria-hidden="true" />
-                </>
-              )}
-            </div>
-            <div className={`card card-lift accent-line mb-6 p-5 md:mt-5 md:mb-0 md:min-h-40 ${i < steps.length - 1 ? 'md:mr-5' : ''} ${line}`}>
-              <h3 className="text-lg">{i + 1}. {title}</h3>
-              <p className="mt-1 text-ink-soft">{text}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
 
 function LastCall({ user }) {
   return (
@@ -124,7 +91,7 @@ export default function Landing() {
         </section>
 
         <SkillStrip />
-        <div className="bg-tint-green"><Reveal><HowItWorks /></Reveal></div>
+        <div className="bg-tint-green"><Reveal><AppTour /></Reveal></div>
         <SkillWall user={user} onPick={(want) => setPick({ want })} />
         <Reveal><FindByVoice user={user} pick={pick} /></Reveal>
         <section className="relative isolate overflow-hidden bg-night text-white">

@@ -258,8 +258,7 @@
     border-color: color-mix(in srgb, var(--tone) 22%, transparent);
   }
   .stat-icon,
-  .skill-tile,
-  .step-icon {
+  .skill-tile {
     transition: background-color 220ms, color 220ms, transform 220ms var(--ease-out);
   }
   .stat-icon {
@@ -329,6 +328,27 @@
       > svg { transform: translateX(3px); }
     }
   }
+  /* A step of AppTour.jsx. The line below it runs with the video. */
+  .tour-step {
+    @apply relative flex w-full items-start gap-4 overflow-hidden rounded-xl p-2 text-left lg:p-4;
+    transition: background-color 220ms;
+    &[aria-current] { background: var(--tone-soft); }
+    &[aria-current] .tour-icon,
+    &:is(:focus-visible, :active) .tour-icon { background: var(--tone); color: white; }
+  }
+  .tour-icon {
+    @apply mx-auto grid size-11 shrink-0 place-items-center rounded-lg bg-white lg:mx-0;
+    color: var(--tone);
+    transition: background-color 220ms, color 220ms;
+  }
+  .tour-line {
+    @apply absolute inset-x-0 bottom-0 h-1;
+    > span {
+      @apply block h-full origin-left;
+      background: var(--tone);
+      transition: transform 260ms linear;
+    }
+  }
   /* A tile on the dark section, lit from its edge. */
   .night-card {
     @apply relative rounded-xl border border-night-line p-5;
@@ -382,6 +402,7 @@
       color: white;
       transform: scale(1.06);
     }
+    .tour-step:not([aria-current]):hover { @apply bg-white/70; }
     .wall-card:hover,
     .night-card:hover { transform: translateY(-3px); }
     .wall-card:hover .wall-icon,
@@ -391,9 +412,6 @@
       background: var(--cat);
       color: white;
       > svg { transform: translateX(3px); }
-    }
-    .step:hover .step-icon {
-      transform: translateY(-3px) scale(1.06);
     }
     .row:hover {
       @apply bg-mist;
@@ -525,13 +543,6 @@
 .status-before { animation: fade-out 300ms 200ms ease-out both; }
 .status-after { animation: fade 300ms 200ms ease-out backwards; }
 
-/* "How it works": the lines between the steps grow once they are on screen. */
-.step-line {
-  transition: transform 300ms ease-out calc(var(--step) * 350ms + 150ms);
-  .steps:not([data-seen]) & { transform: scaleX(0); }
-  .steps:not([data-seen]) &.is-down { transform: scaleY(0); }
-}
-
 /* Reveal.jsx: waits below the screen, then fades in. */
 .reveal {
   transition: opacity 300ms ease-out var(--delay), transform 300ms var(--ease-out) var(--delay);
@@ -658,7 +669,6 @@
   .stat-arrow,
   .day,
   .card-lift:hover .skill-tile,
-  .step:hover .step-icon,
   .wall-card:hover,
   .night-card:hover,
   .wall-icon,

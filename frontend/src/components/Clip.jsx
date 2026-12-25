@@ -9,13 +9,17 @@ const wantsStill = () =>
 
 // A silent video that fills its parent, which sets the size. The picture below
 // it always stays, so nothing is missing before the video runs or if it fails.
-// name: "hero", "learn" or "circle". photo: { src, srcSet } if there is no video.
+// name: one of clips.js. photo: { src, srcSet } if there is no video, or with
+// isFixed: true always.
 // isFirst: load at once, but after the picture. Others wait until they are near.
+// player: a ref to the video element. onTime: gets the time in seconds while it
+// runs. what: names the video for the pause button.
 // children stand above the picture and below the pause button.
-export default function Clip({ name, photo, sizes = '100vw', alt = '', isFirst = false, children }) {
+export default function Clip({ name, photo, sizes = '100vw', alt = '', isFirst = false, player: givenPlayer, onTime, what = 'background video', children }) {
   const { video, poster } = clips[name];
   const box = useRef(null);
-  const player = useRef(null);
+  const ownPlayer = useRef(null);
+  const player = givenPlayer ?? ownPlayer;
   const [isStill] = useState(wantsStill);
   const [isPictureDone, setPictureDone] = useState(false);
   const [isNear, setNear] = useState(false);
@@ -33,7 +37,7 @@ export default function Clip({ name, photo, sizes = '100vw', alt = '', isFirst =
       if (!entry.isIntersecting) return;
       setNear(true);
       near.disconnect();
-    }, { rootMargin: '300px 0px' });
+    }, { rootMargin: '40px 0px' });
     const visible = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
     near.observe(box.current);
     visible.observe(box.current);
@@ -52,9 +56,9 @@ export default function Clip({ name, photo, sizes = '100vw', alt = '', isFirst =
     player.current.play().catch((err) => {
       if (err.name === 'NotAllowedError') setPaused(true); // the button then says "Play"
     });
-  }, [isLoaded, isPaused, isVisible]);
+  }, [isLoaded, isPaused, isVisible, player]);
 
-  const picture = video && poster ? { src: poster } : photo;
+  const picture = video && poster && !photo?.isFixed ? { src: poster } : { src: photo.src, srcSet: photo.srcSet };
   return (
     <div ref={box} className="absolute inset-0 overflow-hidden bg-night">
       <img
@@ -79,6 +83,7 @@ export default function Clip({ name, photo, sizes = '100vw', alt = '', isFirst =
           preload="auto"
           aria-hidden="true"
           tabIndex={-1}
+          onTimeUpdate={onTime && ((event) => onTime(event.currentTarget.currentTime))}
           onPlaying={() => setRunning(true)}
           onError={() => setFailed(true)}
           className={`absolute inset-0 size-full photo-image object-cover transition-[opacity,transform] duration-500 ${isRunning ? '' : 'opacity-0'}`}
@@ -87,7 +92,7 @@ export default function Clip({ name, photo, sizes = '100vw', alt = '', isFirst =
       {children}
       {canPlay && (
         <PauseButton
-          what="background video"
+          what={what}
           isPaused={isPaused}
           onToggle={() => setPaused(!isPaused)}
           className="absolute right-3 bottom-3 z-10 bg-night/80 text-white outline-white hover:bg-night"
