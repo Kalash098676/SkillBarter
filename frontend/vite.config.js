@@ -24,6 +24,10 @@ const usedIconWeights = {
   },
 };
 
+// The host may set NODE_ENV to development, so that npm installs the build tools.
+// Without this line, the site would then get the slow and large React for developers.
+if (process.argv.includes('build')) process.env.NODE_ENV = 'production';
+
 export default defineConfig({
   plugins: [usedIconWeights, react(), tailwindcss()],
   server: {
