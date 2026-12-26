@@ -878,6 +878,10 @@
     box-shadow: 0 0 0 3px white, 0 4px 10px color-mix(in srgb, var(--tone) 35%, transparent);
   }
 }
+@media (min-width: 64rem) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tilt { transition: transform 260ms var(--ease-out); }
+  .tilt-area:hover > .tilt { transform: perspective(900px) rotateX(var(--turn-x, 0deg)) rotateY(var(--turn-y, 0deg)); }
+}
 
 /* The dot in "Waiting" and "Live". */
 @keyframes pulse-soft {

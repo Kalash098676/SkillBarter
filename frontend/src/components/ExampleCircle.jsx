@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { GuitarIcon, TableIcon, TranslateIcon } from '@phosphor-icons/react';
 import { useSkillRound } from '../hooks/useSkillRound.js';
 import SwapCircle from './SwapCircle.jsx';
@@ -5,6 +6,7 @@ import SwapCircle from './SwapCircle.jsx';
 const LEG = 0.4; // seconds for one line
 const START = 0.6; // the people are there by then
 const DRAWN = (START + 3 * LEG + 0.15) * 1000;
+const TILT = 4; // degrees
 
 const people = [
   { name: 'Asha', teaches: 'Guitar' },
@@ -23,10 +25,22 @@ const classes = [
 // the start; the movement only points at it.
 export default function ExampleCircle() {
   const box = useSkillRound(DRAWN);
+  const card = useRef(null);
+
+  // The card turns a little towards the mouse. index.css does this on large
+  // screens with a mouse only.
+  function tilt(event) {
+    const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
+    const x = ((event.clientX - left) / width) * 2 - 1;
+    const y = ((event.clientY - top) / height) * 2 - 1;
+    const degrees = TILT / Math.max(1, Math.hypot(x, y)); // never more, also in the corners
+    card.current.style.setProperty('--turn-x', `${-y * degrees}deg`);
+    card.current.style.setProperty('--turn-y', `${x * degrees}deg`);
+  }
 
   return (
-    <div ref={box}>
-      <section aria-labelledby="example-circle" className="card p-5 sm:p-6">
+    <div ref={box} onPointerMove={tilt} className="tilt-area">
+      <section ref={card} aria-labelledby="example-circle" className="tilt card p-5 sm:p-6">
         <h2 id="example-circle" className="text-base">Example circle</h2>
         <div className="relative mx-auto mt-2 max-w-80">
           <SwapCircle people={people} drawing isLiving leg={LEG} delay={START} className="w-full overflow-visible" />
