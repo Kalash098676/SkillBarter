@@ -864,6 +864,21 @@
   animation: travel 9s linear var(--delay) infinite, appear 300ms var(--delay) forwards;
 }
 
+/* ExampleCircle.jsx, see useSkillRound.js for the journey of the icons. */
+@keyframes pop-node {
+  from { opacity: 0; transform: scale(0.3); }
+}
+.pop-node { animation: pop-node 520ms cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay) backwards; }
+/* As large as the drawing, so that a percentage moves the icon across it. */
+.traveller-icon {
+  @apply absolute inset-0 opacity-0;
+  > span {
+    @apply absolute -top-3.5 -left-3.5 grid size-7 place-items-center rounded-full text-white;
+    background: var(--tone);
+    box-shadow: 0 0 0 3px white, 0 4px 10px color-mix(in srgb, var(--tone) 35%, transparent);
+  }
+}
+
 /* The dot in "Waiting" and "Live". */
 @keyframes pulse-soft {
   50% { opacity: 0.35; transform: scale(0.8); }

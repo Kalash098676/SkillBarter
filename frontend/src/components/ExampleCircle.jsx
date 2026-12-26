@@ -1,40 +1,57 @@
+import { GuitarIcon, TableIcon, TranslateIcon } from '@phosphor-icons/react';
+import { useSkillRound } from '../hooks/useSkillRound.js';
 import SwapCircle from './SwapCircle.jsx';
 
-const LEG = 0.6; // seconds for one line
-const START = 0.2;
+const LEG = 0.4; // seconds for one line
+const START = 0.6; // the people are there by then
+const DRAWN = (START + 3 * LEG + 0.15) * 1000;
 
 const people = [
   { name: 'Asha', teaches: 'Guitar' },
   { name: 'Vikram', teaches: 'Excel' },
   { name: 'Leela', teaches: 'Hindi' },
 ];
+// Line i of the circle belongs to class i.
 const classes = [
-  { skill: 'Guitar', text: 'Asha teaches Vikram', time: 'Tue, 6:00 pm', dot: 'bg-coral' },
-  { skill: 'Excel', text: 'Vikram teaches Leela', time: 'Thu, 7:30 pm', dot: 'bg-sun' },
-  { skill: 'Hindi', text: 'Leela teaches Asha', time: 'Sat, 11:00 am', dot: 'bg-teal' },
+  { skill: 'Guitar', text: 'Asha teaches Vikram', time: 'Tue, 6:00 pm', icon: GuitarIcon, tone: 'tone-coral' },
+  { skill: 'Excel', text: 'Vikram teaches Leela', time: 'Thu, 7:30 pm', icon: TableIcon, tone: 'tone-sun' },
+  { skill: 'Hindi', text: 'Leela teaches Asha', time: 'Sat, 11:00 am', icon: TranslateIcon, tone: 'tone-teal' },
 ];
 
-// The picture of the landing page. The line goes from person to person, and
-// each class appears when the line reaches its student.
+// The picture of the landing page. The people appear, the lines join them, and
+// then the skills travel from teacher to student. Everything can be read from
+// the start; the movement only points at it.
 export default function ExampleCircle() {
+  const box = useSkillRound(DRAWN);
+
   return (
-    <section aria-labelledby="example-circle" className="card p-5 sm:p-6">
-      <h2 id="example-circle" className="text-base">Example circle</h2>
-      <SwapCircle people={people} drawing hasTraveller leg={LEG} delay={START} className="mx-auto mt-2 w-full max-w-80" />
-      <ul className="mt-3">
-        {classes.map(({ skill, text, time, dot }, i) => (
-          <li key={skill} className="border-t border-line">
-            <div className="rise flex items-center gap-3 py-2.5" style={{ '--delay': `${START + (i + 1) * LEG - 0.05}s` }}>
-              <span className={`size-2.5 shrink-0 rounded-full ${dot}`} aria-hidden="true" />
+    <div ref={box}>
+      <section aria-labelledby="example-circle" className="card p-5 sm:p-6">
+        <h2 id="example-circle" className="text-base">Example circle</h2>
+        <div className="relative mx-auto mt-2 max-w-80">
+          <SwapCircle people={people} drawing isLiving leg={LEG} delay={START} className="w-full overflow-visible" />
+          <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+            {classes.map(({ skill, icon: Icon, tone }) => (
+              <div key={skill} data-icon className={`traveller-icon ${tone}`}>
+                <span><Icon weight="fill" className="size-4" /></span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <ul className="mt-3">
+          {classes.map(({ skill, text, time, tone }) => (
+            <li key={skill} className={`relative isolate flex items-center gap-3 border-t border-line py-2.5 ${tone}`}>
+              <span data-row className="absolute -inset-x-2 inset-y-1 -z-10 rounded-lg bg-(--tone-soft) opacity-0" aria-hidden="true" />
+              <span className="size-2.5 shrink-0 rounded-full bg-(--tone)" aria-hidden="true" />
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{skill}</p>
                 <p className="text-sm text-ink-soft">{text}</p>
               </div>
               <p className="shrink-0 text-sm font-semibold tabular-nums">{time}</p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
   );
 }

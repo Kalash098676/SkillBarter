@@ -6,6 +6,7 @@ import { useState } from 'react';
 // With `drawing` the lines are drawn once, one after another. `leg` is the
 // time for one line and `delay` the time before the first, both in seconds.
 // With `hasTraveller` a dot then keeps going around a circle of three.
+// With `isLiving` the people pop in first, and useSkillRound.js can move them.
 // Pointing at a person, or tapping them, highlights the skill they teach and its
 // arrow. Everything is also written next to the circle.
 
@@ -52,7 +53,7 @@ function describe(people) {
     .join('. ');
 }
 
-export default function SwapCircle({ people, drawing = false, hasTraveller = false, leg = 0.45, delay = 0, active, onActive, className = '' }) {
+export default function SwapCircle({ people, drawing = false, hasTraveller = false, isLiving = false, leg = 0.45, delay = 0, active, onActive, className = '' }) {
   const { viewBox, nodes, lines, loop } = SHAPES[people.length];
   const [own, setOwn] = useState(null);
   // The person pointed at. A card can share it with the list next to the circle.
@@ -69,7 +70,7 @@ export default function SwapCircle({ people, drawing = false, hasTraveller = fal
           className={`circle-part ${COLORS[i].line} ${shown !== null && shown !== i ? 'opacity-25' : ''}`}
           style={{ '--leg': `${leg}s`, '--delay': `${delay + i * leg}s` }}
         >
-          <path d={path} pathLength="1" className={drawing ? 'draw-line' : ''} />
+          <path data-line d={path} pathLength="1" className={drawing ? 'draw-line' : ''} />
           <path d="M-7-5 0 0-7 5" strokeLinecap="round" transform={`translate(${end}) rotate(${turn})`} className={drawing ? 'draw-head' : ''} />
         </g>
       ))}
@@ -86,8 +87,12 @@ export default function SwapCircle({ people, drawing = false, hasTraveller = fal
             onPointerLeave={(event) => event.pointerType === 'mouse' && setShown(null)}
             onPointerUp={(event) => event.pointerType !== 'mouse' && setShown(shown === i ? null : i)}
           >
-            <circle cx={x} cy={y} r={NODE} strokeWidth={shown === i ? 3 : 1.5} className={COLORS[i].node} />
-            <text x={x} y={y + 6} className={`text-[17px] font-semibold ${COLORS[i].letter}`}>{person.name[0].toUpperCase()}</text>
+            {/* The skill of the person before arrives here, so the ring has that colour. */}
+            {isLiving && <circle data-ring cx={x} cy={y} r={NODE} fill="none" strokeWidth="3" opacity="0" className={COLORS[(i + people.length - 1) % people.length].line} style={{ transformOrigin: `${x}px ${y}px` }} />}
+            <g data-node className={isLiving ? 'pop-node' : undefined} style={{ transformOrigin: `${x}px ${y}px`, '--delay': `${i * 130}ms` }}>
+              <circle cx={x} cy={y} r={NODE} strokeWidth={shown === i ? 3 : 1.5} className={COLORS[i].node} />
+              <text x={x} y={y + 6} className={`text-[17px] font-semibold ${COLORS[i].letter}`}>{person.name[0].toUpperCase()}</text>
+            </g>
             <text x={x} y={y + NODE + 18} className="fill-ink text-[15px] font-semibold">{shorten(person.name, 14)}</text>
             {person.teaches && <text x={x} y={y + NODE + 34} className={`text-[13px] ${shown === i ? `font-semibold ${COLORS[i].letter}` : 'fill-ink-soft'}`}>{shorten(person.teaches, 17)}</text>}
           </g>
