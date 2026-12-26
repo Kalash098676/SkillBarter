@@ -2,6 +2,7 @@
 
 Exchange skills without money, through two-way swaps and three-person circles.
 
+What it is, what makes it different and how it is tested: [docs/PROJECT.md](docs/PROJECT.md).
 To put it online, see [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Run locally (Node 20.19+ or 22.12+)
