@@ -23,7 +23,7 @@ export default function Login() {
         <>
           New here? <Link to="/register" state={state} className="link">Create an account</Link>
           <br />
-          <Link to="/forgot-password" className="link mt-3 inline-block">Forgot your password?</Link>
+          <Link to="/forgot-password" className="link mt-1 inline-flex min-h-11 items-center">Forgot your password?</Link>
         </>
       }
     />

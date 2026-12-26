@@ -26,7 +26,7 @@ export default function RippleStart({ user }) {
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
-      <section className="card tone-glow min-w-0 p-5 sm:p-6" aria-label="Example">
+      <section className="card min-w-0 p-5 sm:p-6" aria-label="Example">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
           <span className="tag bg-(--tone) text-white">Example</span>
           <h2 className="text-xl">How {skill.name} could spread from you</h2>

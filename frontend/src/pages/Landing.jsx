@@ -32,7 +32,7 @@ const credits = [
 function LastCall({ user }) {
   return (
     <section className="relative isolate bg-night text-white">
-      <PageScene isDark />
+      <PageScene />
       <Reveal className="pointer-events-none mx-auto grid max-w-6xl justify-items-center gap-6 px-4 py-24 text-center *:pointer-events-auto sm:py-32">
         <h2 className="max-w-2xl text-2xl sm:text-3xl">Somebody wants to learn what you already know.</h2>
         <Link to={user ? '/matches' : '/register'} className="btn btn-light min-h-12 px-5">

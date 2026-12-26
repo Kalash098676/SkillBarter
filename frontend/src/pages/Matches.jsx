@@ -24,7 +24,7 @@ function NoMatches() {
     );
   }
   return (
-    <section className="card tone-glow accent-line is-circle grid items-center gap-6 p-5 sm:p-6 md:grid-cols-2">
+    <section className="card accent-line is-circle grid items-center gap-6 p-5 sm:p-6 md:grid-cols-2">
       <SwapCircle people={drawnCircle({ teach: user.teaches[0].name, want: user.wants[0].name })} drawing hasTraveller className="mx-auto w-full max-w-80" />
       <div>
         <h2 className="text-xl">We are looking for your circle</h2>

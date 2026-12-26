@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import Logo from './Logo.jsx';
 
-const linkClass = 'inline-flex min-h-11 items-center text-ink-soft underline-offset-4 hover:text-ink hover:underline';
+const linkClass = 'inline-flex min-h-11 min-w-11 items-center text-ink-soft underline-offset-4 hover:text-ink hover:underline';
 
 export default function SiteFooter() {
   return (

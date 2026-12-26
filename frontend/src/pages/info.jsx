@@ -2,7 +2,6 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router';
 import ExampleCircle from '../components/ExampleCircle.jsx';
-import PageScene from '../components/PageScene.jsx';
 import Rings from '../components/Rings.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
@@ -20,12 +19,11 @@ function InfoPage({ title, tone = 'brand', aside, children }) {
   // may only return a function.
   useEffect(() => { window.scrollTo(0, 0); }, []);
   return (
-    <div className={`tone-${tone} page-glow isolate flex min-h-dvh flex-col`}>
-      <PageScene />
+    <div className={`tone-${tone} flex min-h-dvh flex-col`}>
       <SiteHeader />
       <main className="page-steps mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:py-12">
         <header className="tone-band isolate mb-6 overflow-hidden rounded-xl px-5 py-8 sm:px-8 sm:py-10">
-          <Rings className="night-rings drift absolute -top-10 -right-8 -z-10 size-56" />
+          <Rings className="night-rings absolute -top-10 -right-8 -z-10 size-56" />
           <h1 className="text-2xl sm:text-3xl">{title}</h1>
         </header>
         <div className={aside ? 'grid items-start gap-6 lg:grid-cols-[1fr_22rem]' : ''}>

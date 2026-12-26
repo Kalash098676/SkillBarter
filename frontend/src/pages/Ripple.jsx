@@ -62,7 +62,7 @@ function SkillTree({ skill }) {
 
   return (
     <section className="card overflow-hidden">
-      <div className="tone-glow border-b border-line p-5 sm:p-6">
+      <div className="border-b border-line p-5 sm:p-6">
         <h2 className="text-xl">{skill.name}</h2>
         <p className="text-ink-soft">Each ring is one step further away from you.</p>
         {arrivals.length > 0 && <p className="mt-1 font-semibold">New since your last visit: {list.format(arrivals.map(({ name }) => name))}</p>}

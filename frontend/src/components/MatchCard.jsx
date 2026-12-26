@@ -131,7 +131,7 @@ export default function MatchCard({ match, maxPoints }) {
 
   return (
     <article className={`card card-lift accent-line ${match.type === 'direct' ? 'is-pair' : 'is-circle'} grid md:grid-cols-[18rem_1fr]`}>
-      <div className="rounded-t-xl border-b border-line tone-glow grid content-center p-4 md:rounded-tr-none md:rounded-l-xl md:border-r md:border-b-0">
+      <div className="rounded-t-xl border-b border-line bg-mist grid content-center p-4 md:rounded-tr-none md:rounded-l-xl md:border-r md:border-b-0">
         <SwapCircle people={people} active={active} onActive={setActive} className="mx-auto w-full max-w-72" />
       </div>
       <div className="min-w-0 p-5 sm:p-6">

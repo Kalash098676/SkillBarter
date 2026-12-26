@@ -7,8 +7,7 @@ export default function PageHeader({ title, action, icon: Icon, tone = 'brand', 
   usePageTitle(title);
   return (
     <header className={`tone-${tone} mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 ${Icon ? 'tone-band relative isolate overflow-hidden rounded-xl p-4 sm:p-6' : ''}`}>
-      {Icon && <Rings className="night-rings drift absolute -top-8 -right-6 -z-10 size-44" />}
-      {Icon && <Icon weight="fill" className="band-icon" aria-hidden="true" />}
+      {Icon && <Rings className="night-rings absolute -top-8 -right-6 -z-10 size-44" />}
       <div className="flex min-w-0 items-center gap-4">
         {Icon && (
           <span className="header-icon grid size-12 shrink-0 place-items-center rounded-xl bg-white text-(--tone)">

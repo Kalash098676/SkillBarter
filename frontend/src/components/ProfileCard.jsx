@@ -49,7 +49,7 @@ export default function ProfileCard({ user, onEdit }) {
   return (
     <div className="grid gap-4 md:grid-cols-2">
       <section className="card accent-line is-circle relative isolate flex flex-wrap items-center gap-4 overflow-hidden p-5 sm:p-6 md:col-span-2">
-        <Rings className="drift absolute -right-10 -bottom-16 -z-10 size-48 opacity-20" />
+        <Rings className="absolute -right-10 -bottom-16 -z-10 size-48 opacity-20" />
         <Avatar name={user.name} className="badge-in size-16 text-2xl" />
         <div className="min-w-0 flex-1 basis-40">
           <h2 className="text-2xl break-words">{user.name}</h2>

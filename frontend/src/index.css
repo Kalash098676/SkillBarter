@@ -250,15 +250,7 @@
     color: white;
     background: linear-gradient(110deg, var(--tone), color-mix(in srgb, var(--tone) 62%, var(--color-night)));
   }
-  /* A soft light that passes over the band now and then. */
-  .tone-band::after {
-    @apply pointer-events-none absolute inset-y-0 left-0 w-1/3;
-    content: '';
-    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.16), transparent);
-    transform: translateX(-110%);
-  }
-  .tone-band::after { animation: sheen 9s ease-in-out 1s infinite; }
-  /* The same on a button. It is a background, so it never leaves the button. */
+  /* A light that passes over the button. It is a background, so it never leaves it. */
   .btn-primary::before {
     @apply pointer-events-none absolute inset-0 rounded-[inherit];
     content: '';
@@ -271,24 +263,17 @@
     --color-line: rgb(255 255 255 / 0.4);
     --color-danger: #ffd9d3;
   }
-  .page-glow { background: color-mix(in srgb, var(--tone-soft) 65%, var(--color-mist)); }
-  /* Behind a whole page: colour in the corners, dots, and ripples like those of
-     the Ripple Tree. The glows are light versions of the page colours. */
+  /* PageScene.jsx: colour in the corners, dots, and ripples like those of the
+     Ripple Tree. */
   .scene {
-    --glow-1: #7fd6b8;
-    --glow-2: var(--color-night-teal);
-    @apply pointer-events-none fixed inset-0 -z-10 overflow-hidden;
+    @apply pointer-events-none absolute inset-0 -z-10 overflow-hidden;
     background:
-      radial-gradient(60rem 38rem at 0 0, color-mix(in srgb, var(--glow-1) 42%, transparent), transparent 70%),
-      radial-gradient(52rem 40rem at 100% 100%, color-mix(in srgb, var(--glow-2) 42%, transparent), transparent 70%),
-      radial-gradient(36rem 26rem at 100% 0, color-mix(in srgb, var(--color-night-sun) 30%, transparent), transparent 70%);
+      radial-gradient(46rem 34rem at 0 0, color-mix(in srgb, var(--color-teal) 75%, transparent), transparent 70%),
+      radial-gradient(46rem 34rem at 100% 100%, color-mix(in srgb, var(--color-coral) 70%, transparent), transparent 70%),
+      radial-gradient(34rem 26rem at 100% 0, color-mix(in srgb, var(--color-brand) 90%, transparent), transparent 70%),
+      var(--color-night);
     animation: fade 600ms ease-out;
   }
-  .tone-coral > .scene { --glow-1: var(--color-night-coral); --glow-2: #bdb0f2; }
-  .tone-sun > .scene { --glow-1: var(--color-night-sun); --glow-2: var(--color-night-coral); }
-  .tone-teal > .scene { --glow-1: var(--color-night-teal); --glow-2: #bdb0f2; }
-  .tone-fitness > .scene { --glow-1: #f7b09a; --glow-2: var(--color-night-sun); }
-  .tone-career > .scene { --glow-1: #bdb0f2; --glow-2: var(--color-night-teal); }
   .scene-dots,
   .dotted::before {
     @apply pointer-events-none absolute inset-0;
@@ -298,42 +283,17 @@
   }
   .dotted { @apply relative isolate; }
   .dotted::before { @apply -z-10; }
+  .scene-dots { --tone: white; }
   .scene-ripples {
-    @apply absolute size-[44rem];
-    stroke: var(--tone);
+    @apply absolute top-1/2 left-1/2 -mt-[35rem] -ml-[35rem] size-[70rem] max-w-none;
+    stroke: rgb(255 255 255 / 0.4);
     stroke-width: 2;
+    animation: breathe 9s ease-in-out infinite;
     circle {
       transform-origin: center;
       animation: ripple-in 900ms var(--ease-out) var(--delay) backwards;
     }
   }
-  .scene-ripples.is-main { @apply -bottom-72 -left-72; }
-  .scene-ripples.is-second { @apply -top-80 -right-80 max-lg:hidden; }
-  .scene.is-dark {
-    @apply absolute;
-    background:
-      radial-gradient(46rem 34rem at 0 0, color-mix(in srgb, var(--color-teal) 75%, transparent), transparent 70%),
-      radial-gradient(46rem 34rem at 100% 100%, color-mix(in srgb, var(--color-coral) 70%, transparent), transparent 70%),
-      radial-gradient(34rem 26rem at 100% 0, color-mix(in srgb, var(--color-brand) 90%, transparent), transparent 70%),
-      var(--color-night);
-    .scene-dots { --tone: white; }
-    .scene-ripples {
-      @apply inset-0 m-auto size-[70rem] max-w-none;
-      left: 50%;
-      margin-left: -35rem;
-      top: 50%;
-      margin-top: -35rem;
-      stroke: rgb(255 255 255 / 0.4);
-      animation: breathe 9s ease-in-out infinite;
-    }
-  }
-  /* The icon of the page once more, large and faint, on its band. */
-  .band-icon {
-    @apply absolute -bottom-8 left-1/2 -z-10 size-36 max-sm:hidden;
-    opacity: 0.13;
-    animation: bob 10s ease-in-out infinite;
-  }
-  .tone-glow { background: radial-gradient(circle at 50% 0, var(--tone-soft), white 70%); }
   .night-glow {
     background:
       radial-gradient(circle at 100% 0, color-mix(in srgb, var(--color-fitness) 60%, transparent), transparent 55%),
@@ -364,11 +324,7 @@
   .menu-item { @apply flex min-h-11 w-full items-center rounded-lg px-3 py-2 text-left font-semibold break-words transition-colors hover:bg-mist focus-visible:bg-mist focus-visible:-outline-offset-2; }
   /* The open menu lies over the cards that follow. */
   .card-lift:has([role='menu']) { @apply z-20; }
-  .chat-log {
-    background:
-      radial-gradient(circle, color-mix(in srgb, var(--tone) 16%, transparent) 1.2px, transparent 1.6px) 0 0 / 26px 26px,
-      color-mix(in srgb, var(--tone-soft) 55%, white);
-  }
+  .chat-log { @apply bg-mist; }
   .question {
     @apply border-b border-line;
     summary {
@@ -698,10 +654,6 @@
   0% { opacity: 0; transform: scale(0.4) rotate(-18deg); }
   65% { opacity: 1; transform: scale(1.12) rotate(4deg); }
 }
-@keyframes sheen {
-  0%, 60% { transform: translateX(-110%); }
-  100% { transform: translateX(320%); }
-}
 @keyframes breathe {
   50% { transform: scale(1.12); }
 }
@@ -933,11 +885,9 @@
    ones, so it stands still there. Everything that plays once stays. */
 @media (max-width: 63.99rem), (hover: none) {
   .float-icon,
-  .band-icon,
-  .scene.is-dark .scene-ripples,
+  .scene-ripples,
   .drift,
-  .wave:not(:first-child),
-  .tone-band::after {
+  .wave:not(:first-child) {
     animation: none;
   }
   .aurora::before,

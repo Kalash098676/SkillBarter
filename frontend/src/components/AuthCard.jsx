@@ -7,7 +7,7 @@ export default function AuthCard({ title, intro, children, footer }) {
   usePageTitle(title);
   return (
     <main className="page-in relative isolate grid overflow-hidden bg-night min-h-dvh content-center justify-items-center px-4 py-10">
-      <PageScene isDark />
+      <PageScene />
       <div className="on-dark text-white"><Logo /></div>
       <div className="card accent-line is-circle rise mt-6 w-full shadow-float max-w-md p-6 sm:p-8">
         <h1 className="text-2xl">{title}</h1>

@@ -7,7 +7,6 @@ import { useCelebrate } from '../hooks/useCelebrate.jsx';
 import { usePolling } from '../hooks/usePolling.js';
 import { useSlidingMarker } from '../hooks/useSlidingMarker.js';
 import Logo from './Logo.jsx';
-import PageScene from './PageScene.jsx';
 import VerifyBanner from './VerifyBanner.jsx';
 
 // `icon` is for the phone tab bar. `short` fits its narrow tabs.
@@ -73,9 +72,8 @@ export default function AppLayout() {
   }
 
   return (
-    <div className={`tone-${tone} page-glow isolate min-h-dvh`}>
+    <div className={`tone-${tone} min-h-dvh`}>
       <ScrollRestoration />
-      <PageScene key={tone} />
       <header className="sticky top-0 z-20 border-b border-line bg-white">
         <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4">
           <Logo to="/dashboard" />

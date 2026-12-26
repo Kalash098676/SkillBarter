@@ -69,8 +69,8 @@ export function ErrorState({ title = 'This page did not load', message, onRetry 
 // A page without content yet: what it is for, and the next step.
 export function EmptyPage({ title, children, action }) {
   return (
-    <section className="card tone-glow grid justify-items-center gap-2 px-6 py-12 text-center">
-      <Rings className="drift mb-3 size-24" />
+    <section className="card grid justify-items-center gap-2 px-6 py-12 text-center">
+      <Rings className="mb-3 size-24" />
       <h2 className="text-xl">{title}</h2>
       <p className="max-w-md text-ink-soft">{children}</p>
       <div className="mt-4">{action}</div>
