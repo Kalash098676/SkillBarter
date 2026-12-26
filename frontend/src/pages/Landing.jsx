@@ -7,8 +7,8 @@ import talkWide from '../assets/class-talk-1400.webp';
 import AppTour from '../components/AppTour.jsx';
 import ClassPhotos from '../components/ClassPhotos.jsx';
 import Clip from '../components/Clip.jsx';
-import FloatingSkills from '../components/FloatingSkills.jsx';
 import PageScene from '../components/PageScene.jsx';
+import Questions from '../components/Questions.jsx';
 import ExampleCircle from '../components/ExampleCircle.jsx';
 import Reveal from '../components/Reveal.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
@@ -81,7 +81,6 @@ export default function Landing() {
             </div>
             <div className="rise relative mx-auto w-full max-w-md min-w-0" style={{ '--delay': '120ms' }}>
               <ExampleCircle />
-              <FloatingSkills />
             </div>
           </div>
         </section>
@@ -111,6 +110,7 @@ export default function Landing() {
           </Reveal>
         </section>
         <ClassPhotos />
+        <Questions />
         <LastCall user={user} />
       </main>
       <SiteFooter />

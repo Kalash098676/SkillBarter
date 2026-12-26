@@ -299,7 +299,7 @@
   .dotted { @apply relative isolate; }
   .dotted::before { @apply -z-10; }
   .scene-ripples {
-    @apply absolute -bottom-72 -left-72 size-[44rem];
+    @apply absolute size-[44rem];
     stroke: var(--tone);
     stroke-width: 2;
     circle {
@@ -307,6 +307,8 @@
       animation: ripple-in 900ms var(--ease-out) var(--delay) backwards;
     }
   }
+  .scene-ripples.is-main { @apply -bottom-72 -left-72; }
+  .scene-ripples.is-second { @apply -top-80 -right-80 max-lg:hidden; }
   .scene.is-dark {
     @apply absolute;
     background:
@@ -325,7 +327,6 @@
       animation: breathe 9s ease-in-out infinite;
     }
   }
-  .scene-tile { @apply absolute hidden xl:block; }
   /* The icon of the page once more, large and faint, on its band. */
   .band-icon {
     @apply absolute -bottom-8 left-1/2 -z-10 size-36 max-sm:hidden;
@@ -345,10 +346,17 @@
     border-color: color-mix(in srgb, var(--tone) 22%, transparent);
   }
   .tone-panel .skill-tag { background: white; }
-  .float-tile {
-    @apply grid size-12 place-items-center rounded-xl bg-white shadow-float;
-    color: var(--cat);
-    animation: bob var(--time) ease-in-out var(--delay) infinite;
+  .photo-shade { background: linear-gradient(to top, rgb(14 47 40 / 0.94), rgb(14 47 40 / 0.72) 55%, transparent); }
+  .question {
+    @apply border-b border-line;
+    summary {
+      @apply flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-3 text-lg font-semibold transition-colors hover:text-brand;
+      &::-webkit-details-marker { display: none; }
+      > svg { transition: transform 250ms var(--ease-out); }
+    }
+    &[open] summary > svg { transform: rotate(45deg); }
+    > p { @apply max-w-prose pb-5 text-ink-soft; }
+    &[open] > p { animation: rise 300ms var(--ease-out); }
   }
   /* Two soft clouds of colour that move slowly behind a section. */
   .aurora {
@@ -885,7 +893,6 @@
 /* Phones and tablets: decoration that never stops makes scrolling heavy on slow
    ones, so it stands still there. Everything that plays once stays. */
 @media (max-width: 63.99rem), (hover: none) {
-  .float-tile,
   .float-icon,
   .band-icon,
   .scene.is-dark .scene-ripples,

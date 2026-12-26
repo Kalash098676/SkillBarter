@@ -196,7 +196,7 @@ export default function FindByVoice({ user, pick }) {
 
         <div ref={answer} className="card accent-line is-circle min-w-0 self-center p-6 text-center">
           <SwapCircle key={search?.id} people={drawnCircle(search?.skills)} drawing={Boolean(search)} leg={LEG} className="mx-auto w-full max-w-80" />
-          <div role="status" className="mx-auto mt-4 max-w-md sm:min-h-40">
+          <div role="status" className="mx-auto mt-4 max-w-md">
             {search
               ? <Result search={search} user={user} isNew={isNew} onRetry={() => find(search.skills)} />
               : <p className="text-ink-soft">You teach a third member, they teach your teacher, and your teacher teaches you.</p>}

@@ -8,4 +8,4 @@ const find = (name) => ({
   poster: files[`../assets/videos/${name}.webp`],
 });
 
-export const clips = { hero: find('hero'), process: find('process'), learn: find('learn') };
+export const clips = { hero: find('hero'), process: find('process'), };
