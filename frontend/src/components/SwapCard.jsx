@@ -8,7 +8,7 @@ import { formatDayTime } from '../utils/time.js';
 import { pointAt } from '../utils/pointAt.js';
 import ActionMenu from './ActionMenu.jsx';
 import BookingForm from './BookingForm.jsx';
-import Burst from './Burst.jsx';
+import Confetti from './Confetti.jsx';
 import ReportMember from './ReportMember.jsx';
 import SwapCircle from './SwapCircle.jsx';
 
@@ -39,12 +39,10 @@ function Status({ status, isJustActive }) {
   }
   const [oldText, oldColor] = STATUS.pending;
   return (
-    <Burst>
-      <span className="grid justify-items-end *:col-start-1 *:row-start-1">
-        <span className={`tag status-before ${oldColor}`} aria-hidden="true">{oldText}</span>
-        <span className={`tag status-after ${color}`}>{text}</span>
-      </span>
-    </Burst>
+    <span className="grid justify-items-end *:col-start-1 *:row-start-1">
+      <span className={`tag status-before ${oldColor}`} aria-hidden="true">{oldText}</span>
+      <span className={`tag status-after ${color}`}>{text}</span>
+    </span>
   );
 }
 
@@ -112,9 +110,13 @@ export default function SwapCard({ swap, myId, isJustActive, onChange }) {
 
       <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-4">
         {swap.type !== 'credit' && ['pending', 'active'].includes(swap.status) && (
-          <SwapCircle people={toPeople(swap, myId)} active={active} onActive={setActive} drawing={isJustActive} leg={0.35} delay={0.2} className="mx-auto w-64 shrink-0 sm:mx-0" />
+          <div className="relative mx-auto w-64 shrink-0 sm:mx-0">
+            {/* My answer was the last one, so my line closes the circle. */}
+            <SwapCircle people={toPeople(swap, myId)} active={active} onActive={setActive} closing={isJustActive ? swap.links.findIndex((link) => isMe(link.teacher)) : undefined} delay={0.3} className="w-full" />
+            {isJustActive && <Confetti delay={1.3} />}
+          </div>
         )}
-        <ol className={`-mx-3 grid min-w-0 flex-1 basis-60 gap-1 ${isJustActive ? 'rise' : ''}`} style={{ '--delay': '400ms' }}>
+        <ol className="-mx-3 grid min-w-0 flex-1 basis-60 gap-1">
           {swap.links.map((link, i) => (
             <li key={link.teacher} {...pointAt(i, active, setActive)}>
               <span className={`mt-2 size-2.5 shrink-0 rounded-full ${DOTS[i]}`} aria-hidden="true" />

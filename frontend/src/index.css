@@ -898,6 +898,28 @@
   animation: travel 9s linear var(--delay) infinite, appear 300ms var(--delay) forwards;
 }
 
+/* A swap that was just accepted: a light goes around once, then Confetti.jsx. */
+.circle-light {
+  opacity: 0;
+  fill: white;
+  stroke: var(--color-brand);
+  stroke-width: 3;
+  offset-rotate: 0deg;
+  animation: travel 700ms ease-in-out var(--delay), shine 700ms var(--delay);
+}
+@keyframes shine {
+  10%, 90% { opacity: 1; }
+}
+.confetti {
+  @apply absolute opacity-0;
+  animation: confetti 1100ms cubic-bezier(0.15, 0.7, 0.4, 1) var(--delay);
+}
+@keyframes confetti {
+  0% { opacity: 1; transform: scale(0.4); }
+  55% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 24px)) rotate(var(--turn)); }
+}
+
 /* ExampleCircle.jsx, see useSkillRound.js for the journey of the icons. */
 @keyframes pop-node {
   from { opacity: 0; transform: scale(0.3); }

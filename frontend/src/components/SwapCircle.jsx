@@ -6,6 +6,8 @@ import { useState } from 'react';
 // With `drawing` the lines are drawn once, one after another. `leg` is the
 // time for one line and `delay` the time before the first, both in seconds.
 // With `hasTraveller` a dot then keeps going around a circle of three.
+// With `closing` (the number of a line) only that line is drawn. It closes the
+// circle, and then a light goes around once.
 // With `search` it shows a search by the first person: 'looking' sends out rings,
 // 'none' leaves the lines dashed, and 'found' lets the others slide in.
 // With `isLiving` the people pop in first, and useSkillRound.js can move them.
@@ -24,6 +26,7 @@ const COLORS = [
 const SHAPES = {
   2: {
     viewBox: '0 26 300 106',
+    loop: 'M98 54Q150 32 202 54L232 66L202 78Q150 100 98 78L68 66Z',
     nodes: [[68, 66], [232, 66]],
     lines: [
       { path: 'M98 54Q150 32 202 54', end: [202, 54], turn: 23 },
@@ -55,12 +58,13 @@ function describe(people) {
     .join('. ');
 }
 
-export default function SwapCircle({ people, drawing = false, hasTraveller = false, isLiving = false, search, leg = 0.45, delay = 0, active, onActive, className = '' }) {
+export default function SwapCircle({ people, drawing = false, hasTraveller = false, isLiving = false, search, closing, leg = 0.45, delay = 0, active, onActive, className = '' }) {
   const { viewBox, nodes, lines, loop } = SHAPES[people.length];
   const [own, setOwn] = useState(null);
   // The person pointed at. A card can share it with the list next to the circle.
   const shown = active === undefined ? own : active;
   const setShown = onActive ?? setOwn;
+  const isDrawn = (i) => (closing === undefined ? drawing : closing === i);
   const isOpen = search === 'looking' || search === 'none';
   return (
     <svg viewBox={viewBox} role="img" aria-label={describe(people) || 'Three people in a circle'} className={className}>
@@ -74,12 +78,13 @@ export default function SwapCircle({ people, drawing = false, hasTraveller = fal
           strokeWidth="2.25"
           strokeLinejoin="round"
           className={`circle-part ${COLORS[i].line} ${shown !== null && shown !== i ? 'opacity-25' : ''}`}
-          style={{ '--leg': `${leg}s`, '--delay': `${delay + i * leg}s` }}
+          style={{ '--leg': `${leg}s`, '--delay': `${delay + (closing === undefined ? i * leg : 0)}s` }}
         >
-          <path data-line d={path} pathLength="1" className={isOpen ? 'open-line' : drawing ? 'draw-line' : ''} />
-          <path d="M-7-5 0 0-7 5" strokeLinecap="round" transform={`translate(${end}) rotate(${turn})`} className={isOpen ? 'opacity-40' : drawing ? 'draw-head' : ''} />
+          <path data-line d={path} pathLength="1" className={isOpen ? 'open-line' : isDrawn(i) ? 'draw-line' : ''} />
+          <path d="M-7-5 0 0-7 5" strokeLinecap="round" transform={`translate(${end}) rotate(${turn})`} className={isOpen ? 'opacity-40' : isDrawn(i) ? 'draw-head' : ''} />
         </g>
       ))}
+      {closing !== undefined && <circle r="7" className="circle-light" style={{ offsetPath: `path('${loop}')`, '--delay': `${delay + leg}s` }} />}
       {hasTraveller && loop && (
         <circle r="5" className="traveller fill-brand" style={{ offsetPath: `path('${loop}')`, '--delay': `${delay + lines.length * leg + 0.3}s` }} />
       )}
