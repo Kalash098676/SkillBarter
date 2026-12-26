@@ -104,6 +104,7 @@ function Section({ title, icon: Icon, tone, hint, error, children }) {
 function ProfileForm({ options: given, onClose }) {
   const isSetup = !onClose;
   const [step, setStep] = useState(0);
+  const [from, setFrom] = useState(''); // the side the open step comes in from
   const formRef = useRef(null);
   const { user, saveProfile } = useAuth();
   const navigate = useNavigate();
@@ -166,6 +167,7 @@ function ProfileForm({ options: given, onClose }) {
   const shows = (i) => !isSetup || step === i;
   const isLastStep = !isSetup || step === STEPS.length - 1;
   function openStep(next) {
+    setFrom(next > step ? 'is-next' : next < step ? 'is-back' : from);
     setStep(next);
     // Keyboards and screen readers go on at the new step.
     requestAnimationFrame(() => {
@@ -228,7 +230,7 @@ function ProfileForm({ options: given, onClose }) {
           </p>
         )}
         {!isSetup && voiceInput}
-        <div data-step className="contents">
+        <div data-step className={`step-parts contents ${from}`}>
         {shows(0) && <Section title="About you" icon={IdentificationCardIcon} tone="brand">
           <div className="grid gap-5 sm:grid-cols-2">
             <FormField label="Name" autoComplete="name" value={form.name} error={errors.name} onChange={(e) => change('name', e.target.value)} />

@@ -71,7 +71,7 @@ export default function ClassCard({ session, phase, now, onChange }) {
 
       {!isReporting && (
         <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-          {isJoinable && <a href={session.meetLink} target="_blank" rel="noreferrer" className="btn btn-primary">{isGoogle ? 'Join on Google Meet' : 'Join video call'}</a>}
+          {isJoinable && <a href={session.meetLink} target="_blank" rel="noreferrer" className="btn btn-primary glow-once">{isGoogle ? 'Join on Google Meet' : 'Join video call'}</a>}
           {isUpcoming && !isJoinable && <a href={session.meetLink} target="_blank" rel="noreferrer" className="btn btn-quiet">Video link</a>}
           {phase === 'ended' && isStudent && (
             <button type="button" className="btn btn-primary" disabled={busy} onClick={complete}>

@@ -26,7 +26,7 @@ export default function ReviewForm({ teacherName, onSend, busy }) {
               <span
                 className={`grid size-11 place-items-center rounded-lg peer-focus-visible:outline-2 peer-focus-visible:-outline-offset-2 peer-focus-visible:outline-brand ${value <= (pointed || rating) ? 'text-sun' : 'text-field'}`}
               >
-                <StarIcon weight={value <= (pointed || rating) ? 'fill' : 'regular'} className="size-8" aria-hidden="true" />
+                <StarIcon key={value <= rating ? `on-${rating}` : 'off'} style={{ '--delay': `${value * 45}ms` }} weight={value <= (pointed || rating) ? 'fill' : 'regular'} className={`size-8 ${value <= rating ? 'star-in' : ''}`} aria-hidden="true" />
                 <span className="sr-only">{value} {value === 1 ? 'star' : 'stars'}, {LABELS[value]}</span>
               </span>
             </label>

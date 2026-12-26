@@ -31,7 +31,7 @@ export default function FormField({ label, error, hint, type = 'text', ...inputP
             onClick={() => setShown(!isShown)}
             className="absolute top-0 right-0 grid size-11 place-items-center rounded-lg text-ink-soft transition-colors hover:text-ink"
           >
-            <Icon className="size-5" aria-hidden="true" />
+            <Icon key={isShown} className="badge-in size-5" aria-hidden="true" />
           </button>
         )}
       </div>

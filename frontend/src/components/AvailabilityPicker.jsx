@@ -81,7 +81,7 @@ export default function AvailabilityPicker({ slots, onChange, fresh = [] }) {
               className={`grid min-w-0 justify-items-center rounded-lg border py-2 transition-colors ${isOpen ? 'border-brand bg-brand-soft' : 'border-line bg-white hover:border-field'}`}
             >
               <span className="text-sm font-semibold">{short}</span>
-              <span className={`text-sm tabular-nums ${count ? 'font-semibold text-brand' : 'text-ink-soft'}`}>{count} h</span>
+              <span key={count} className={`text-sm tabular-nums ${count ? 'bump font-semibold text-brand' : 'text-ink-soft'}`}>{count} h</span>
               {isFresh(day) && <span className="badge-in mt-0.5 rounded bg-brand px-1 text-xs font-semibold text-white">New</span>}
             </button>
           );

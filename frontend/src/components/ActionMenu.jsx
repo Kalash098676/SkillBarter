@@ -75,10 +75,10 @@ export default function ActionMenu({ text = 'More', hint = 'actions', isMain = f
         {isMain && <CaretDownIcon weight="bold" className="size-4" aria-hidden="true" />}
       </button>
       {isOpen && (
-        <div ref={list} id={id} role="menu" aria-label={`${text} ${hint}`} className={`menu ${isRight ? 'right-0' : 'left-0'}`} onKeyDown={handleKey}>
-          {items.map(({ label, to, onSelect, isRisky }) => (to
-            ? <Link key={label} to={to} role="menuitem" tabIndex={-1} className="menu-item">{label}</Link>
-            : <button key={label} type="button" role="menuitem" tabIndex={-1} className={`menu-item ${isRisky ? 'text-danger' : ''}`} onClick={() => { close(); onSelect(); }}>{label}</button>
+        <div ref={list} id={id} role="menu" aria-label={`${text} ${hint}`} className={`menu ${isRight ? 'right-0 origin-top-right' : 'left-0 origin-top-left'}`} onKeyDown={handleKey}>
+          {items.map(({ label, to, onSelect, isRisky }, i) => (to
+            ? <Link key={label} to={to} role="menuitem" tabIndex={-1} className="menu-item" style={{ '--delay': `${i * 30}ms` }}>{label}</Link>
+            : <button key={label} type="button" role="menuitem" tabIndex={-1} className={`menu-item ${isRisky ? 'text-danger' : ''}`} style={{ '--delay': `${i * 30}ms` }} onClick={() => { close(); onSelect(); }}>{label}</button>
           ))}
         </div>
       )}

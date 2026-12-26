@@ -14,7 +14,7 @@ export default function ClassAndCredits() {
   return (
     <section className="aurora is-sunny bg-tint-sand">
       <div className="mx-auto grid max-w-6xl items-center gap-x-16 gap-y-8 px-4 py-14 sm:py-20 lg:grid-cols-2">
-        <Reveal className="photo relative h-60 overflow-hidden rounded-xl bg-night sm:h-80 lg:h-[26rem]">
+        <Reveal className="photo photo-drift relative h-60 overflow-hidden rounded-xl bg-night sm:h-80 lg:h-[26rem]">
           <img
             src={notesLarge}
             srcSet={`${notesSmall} 480w, ${notesLarge} 960w`}
@@ -28,8 +28,8 @@ export default function ClassAndCredits() {
         <Reveal delay={90}>
           <h2 className="heading-line text-2xl sm:text-3xl">Every class is one to one, by video call</h2>
           <ul className="mt-6 grid gap-5">
-            {facts.map(({ icon: Icon, title, text, color }) => (
-              <li key={title} className={`flex gap-4 ${color}`}>
+            {facts.map(({ icon: Icon, title, text, color }, i) => (
+              <li key={title} className={`fact flex gap-4 ${color}`} style={{ '--delay': `${200 + i * 140}ms` }}>
                 <Icon weight="fill" className="size-7 shrink-0 text-(--tone)" aria-hidden="true" />
                 <div>
                   <h3 className="text-lg">{title}</h3>

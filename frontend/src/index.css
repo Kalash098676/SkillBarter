@@ -319,8 +319,9 @@
   /* ActionMenu.jsx */
   .menu {
     @apply absolute top-full mt-1 grid w-max max-w-[min(18rem,80vw)] min-w-48 scroll-mt-20 scroll-mb-24 rounded-xl border border-line bg-white p-1.5 shadow-float;
-    animation: rise 160ms var(--ease-out);
+    animation: menu 160ms var(--ease-out);
   }
+  .menu-item { animation: rise 200ms var(--ease-out) var(--delay) backwards; }
   .menu-item { @apply flex min-h-11 w-full items-center rounded-lg px-3 py-2 text-left font-semibold break-words transition-colors hover:bg-mist focus-visible:bg-mist focus-visible:-outline-offset-2; }
   /* The open menu lies over the cards that follow. */
   .card-lift:has([role='menu']) { @apply z-20; }
@@ -367,8 +368,11 @@
   }
   .setup-bar {
     @apply block h-1.5 rounded-full bg-line;
-    transition: background-color 220ms;
-    &[data-done] { @apply bg-brand; }
+    background-image: linear-gradient(var(--color-brand), var(--color-brand));
+    background-repeat: no-repeat;
+    background-size: 0 100%;
+    transition: background-size 500ms var(--ease-out);
+    &[data-done] { background-size: 100% 100%; }
     [aria-current] > & { @apply outline-2 outline-offset-2 outline-brand; }
   }
   .day-bar {
@@ -394,6 +398,9 @@
     @apply flex flex-wrap items-center gap-4 rounded-xl border-2 p-4 sm:p-5;
     background: var(--tone-soft);
     border-color: var(--tone);
+    animation: todo 520ms var(--ease-out) 150ms backwards;
+    .stat-icon > svg { animation: ring 900ms ease-in-out 700ms 2; }
+    .btn > svg { animation: nudge 900ms ease-in-out 1100ms 2; }
   }
   .stat-icon,
   .skill-tile {
@@ -627,7 +634,7 @@
 /* Cards below the screen come in while scrolling. Browsers without this simply
    show them. Cards with an animation of their own are left alone. */
 @supports (animation-timeline: view()) {
-  .page-steps > * .card:not(.rise, .rise *) {
+  .page-steps > * .card:not(.rise, .rise *, .step-parts *) {
     animation: come-in linear backwards;
     animation-timeline: view();
     animation-range: entry 0px entry 140px;
@@ -725,6 +732,62 @@
 }
 @media (hover: hover) {
   .strip:hover .strip-track { animation-play-state: paused; }
+}
+
+/* Short answers to something the member did. Each plays once. */
+@keyframes todo {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+}
+@keyframes ring {
+  20%, 60% { transform: rotate(-14deg); }
+  40%, 80% { transform: rotate(14deg); }
+}
+@keyframes menu {
+  from { opacity: 0; transform: scale(0.94) translateY(-6px); }
+}
+@keyframes star {
+  0% { transform: scale(0.5) rotate(-30deg); }
+  60% { transform: scale(1.25) rotate(6deg); }
+}
+@keyframes bump {
+  40% { transform: scale(1.3); }
+}
+@keyframes shake {
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+@keyframes glow {
+  from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-brand) 55%, transparent); }
+  to { box-shadow: 0 0 0 14px transparent; }
+}
+.star-in { animation: star 380ms var(--ease-out) var(--delay) backwards; }
+.bump { animation: bump 300ms var(--ease-out); }
+.shake { animation: shake 380ms ease-in-out; }
+.glow-once { animation: glow 1100ms ease-out 600ms 3; }
+/* A step of the profile comes in from the side it lies on. */
+.step-parts.is-next > section { --from: 16px; animation: slide 320ms var(--ease-out) backwards; }
+.step-parts.is-back > section { --from: -16px; animation: slide 320ms var(--ease-out) backwards; }
+.step-parts > section:nth-child(2) { animation-delay: 80ms; }
+
+/* The front page: facts one after another, and a photo that moves a little
+   slower than the page. Browsers without scroll timelines keep it still. */
+.fact { transition: opacity 420ms ease-out var(--delay), transform 420ms var(--ease-out) var(--delay); }
+.reveal[data-waiting] .fact {
+  opacity: 0;
+  transform: translateX(20px);
+  transition: none;
+}
+.fact > svg { transition: transform 500ms var(--ease-out) calc(var(--delay) + 120ms); }
+.reveal[data-waiting] .fact > svg { transform: scale(0.3) rotate(-40deg); transition: none; }
+@supports (animation-timeline: view()) {
+  .photo-drift > img {
+    animation: photo-drift linear both;
+    animation-timeline: view();
+  }
+}
+@keyframes photo-drift {
+  from { scale: 1.16; translate: 0 -5%; }
+  to { scale: 1.16; translate: 0 5%; }
 }
 
 /* MotionButton.jsx */
