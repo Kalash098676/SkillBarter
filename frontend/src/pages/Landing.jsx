@@ -1,53 +1,29 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy } from 'react';
 import { ArrowRightIcon, CirclesThreeIcon } from '@phosphor-icons/react';
-import { Link, useLocation } from 'react-router';
+import { Link } from 'react-router';
 import talkSmall from '../assets/class-talk-480.webp';
 import talkLarge from '../assets/class-talk-960.webp';
 import talkWide from '../assets/class-talk-1400.webp';
-import AppTour from '../components/AppTour.jsx';
-import ClassAndCredits from '../components/ClassAndCredits.jsx';
 import Clip from '../components/Clip.jsx';
-import PageScene from '../components/PageScene.jsx';
 import MotionButton from '../components/MotionButton.jsx';
-import Questions from '../components/Questions.jsx';
 import ExampleCircle from '../components/ExampleCircle.jsx';
-import Reveal from '../components/Reveal.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
-import SkillWall from '../components/SkillWall.jsx';
-import SkillStrip from '../components/SkillStrip.jsx';
-import FindByVoice from '../components/FindByVoice.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePageTitle } from '../hooks/usePageTitle.js';
+import { lazyPage } from '../utils/lazyPage.js';
 
 // Under a dark layer a phone does not need a sharp picture, so it gets the small one.
 const BEHIND_TEXT = '(max-width: 640px) 50vw, 100vw';
 
-function LastCall({ user }) {
-  return (
-    <section className="relative isolate bg-night text-white">
-      <PageScene />
-      <Reveal className="pointer-events-none mx-auto grid max-w-6xl justify-items-center gap-6 px-4 py-24 text-center *:pointer-events-auto sm:py-32">
-        <h2 className="max-w-2xl text-2xl sm:text-3xl">Somebody wants to learn what you already know.</h2>
-        <Link to={user ? '/matches' : '/register'} className="btn btn-light min-h-12 px-5">
-          {user ? 'Find your next match' : 'Create account'}
-          <ArrowRightIcon className="size-5" aria-hidden="true" />
-        </Link>
-      </Reveal>
-    </section>
-  );
-}
+// Everything below the first screen is a download of its own. It starts as soon
+// as this page is drawn, so it is there before somebody has scrolled to it.
+const loadMore = lazyPage(() => import('../components/LandingMore.jsx'));
+const LandingMore = lazy(async () => ({ default: (await loadMore()).Component }));
 
 export default function Landing() {
   const { user } = useAuth();
-  const { hash, key } = useLocation();
   usePageTitle();
-  const [pick, setPick] = useState(null); // { want }, a new object for every click
-
-  // Links such as /#how-it-works, also from another page.
-  useEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
-  }, [hash, key]);
 
   return (
     <>
@@ -80,13 +56,9 @@ export default function Landing() {
           <MotionButton className="btn-outline absolute right-4 bottom-3" />
         </section>
 
-        <SkillStrip />
-        <div className="aurora bg-tint-green"><Reveal><AppTour /></Reveal></div>
-        <SkillWall user={user} onPick={(want) => setPick({ want })} />
-        <Reveal><FindByVoice user={user} pick={pick} /></Reveal>
-        <ClassAndCredits />
-        <Questions />
-        <LastCall user={user} />
+        <Suspense fallback={<div className="min-h-[300dvh]" role="status"><span className="sr-only">Loading the rest of the page</span></div>}>
+          <LandingMore user={user} />
+        </Suspense>
       </main>
       <SiteFooter />
     </>

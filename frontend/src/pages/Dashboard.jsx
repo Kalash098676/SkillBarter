@@ -1,6 +1,5 @@
 import { ArrowRightIcon, ArrowUpRightIcon, BellRingingIcon, CalendarCheckIcon, CaretRightIcon, CheckCircleIcon, CoinsIcon, SwapIcon, UserIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
-import Clip from '../components/Clip.jsx';
 import CountUp from '../components/CountUp.jsx';
 import DashboardCircle from '../components/DashboardCircle.jsx';
 import HoursChart from '../components/HoursChart.jsx';
@@ -10,6 +9,7 @@ import WeekStrip from '../components/WeekStrip.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useApi } from '../hooks/useApi.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
+import { clips } from '../utils/clips.js';
 import { formatDayTime } from '../utils/time.js';
 
 function SkillList({ title, skills, emptyText }) {
@@ -151,7 +151,8 @@ export default function Dashboard() {
     <>
       <header className="relative isolate mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 overflow-hidden rounded-xl bg-night p-5 text-white sm:min-h-44 sm:p-8">
         <div className="absolute inset-0 -z-10">
-          <Clip name="hero" isFirst><div className="absolute inset-0 bg-night/70 sm:bg-transparent sm:bg-linear-to-r sm:from-night/90 sm:to-night/35" /></Clip>
+          <img src={clips.hero.poster} alt="" fetchPriority="high" decoding="async" className="size-full object-cover" />
+          <div className="absolute inset-0 bg-night/70 sm:bg-transparent sm:bg-linear-to-r sm:from-night/90 sm:to-night/35" />
         </div>
         <div className="min-w-0">
           <h1 className="text-2xl break-words sm:text-3xl">Hi, {user.name.split(' ')[0]}</h1>
