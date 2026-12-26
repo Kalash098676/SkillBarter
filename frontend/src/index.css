@@ -814,6 +814,22 @@
   }
 }
 
+/* Phones and tablets: decoration that never stops makes scrolling heavy on slow
+   ones, so it stands still there. Everything that plays once stays. */
+@media (max-width: 63.99rem), (hover: none) {
+  .float-tile,
+  .float-icon,
+  .drift,
+  .wave:not(:first-child),
+  .tone-band::after {
+    animation: none;
+  }
+  .aurora::before,
+  .aurora::after {
+    display: none;
+  }
+}
+
 /* Straight to the final state. */
 @media (prefers-reduced-motion: reduce) {
   *,
