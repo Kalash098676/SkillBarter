@@ -508,7 +508,6 @@
 .strip-track {
   @apply flex w-max;
   animation: strip 70s linear infinite;
-  .is-paused & { animation-play-state: paused; }
 }
 .strip-list {
   @apply flex gap-3 pr-3;

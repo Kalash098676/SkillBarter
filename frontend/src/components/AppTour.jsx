@@ -67,7 +67,6 @@ export default function AppTour() {
             alt={`The app on a phone: ${steps[active].title}`}
             player={player}
             onTime={handleTime}
-            what="app video"
           />
         </div>
       </div>

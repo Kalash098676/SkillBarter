@@ -1,5 +1,4 @@
 import { Link } from 'react-router';
-import { hasClips } from '../utils/clips.js';
 
 const linkClass = 'inline-flex min-h-11 items-center text-ink-soft underline-offset-4 hover:text-ink hover:underline';
 
@@ -15,9 +14,6 @@ export default function SiteFooter() {
             <li><a href="https://github.com/Kalash098676/SkillBarter" target="_blank" rel="noreferrer" className={linkClass}>GitHub</a></li>
           </ul>
         </nav>
-        <p className="text-sm text-ink-soft">
-          {hasClips ? 'Photos and videos' : 'Photos'} from <a href="https://www.pexels.com" target="_blank" rel="noreferrer" className="link">Pexels</a>. The people in them are not SkillCircle members.
-        </p>
       </div>
     </footer>
   );

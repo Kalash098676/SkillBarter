@@ -9,4 +9,3 @@ const find = (name) => ({
 });
 
 export const clips = { hero: find('hero'), process: find('process'), learn: find('learn'), circle: find('circle') };
-export const hasClips = Object.values(clips).some((clip) => clip.video);

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { clips } from '../utils/clips.js';
-import PauseButton from './PauseButton.jsx';
 
 const wantsStill = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
@@ -13,9 +12,8 @@ const wantsStill = () =>
 // isFixed: true always.
 // isFirst: load at once, but after the picture. Others wait until they are near.
 // player: a ref to the video element. onTime: gets the time in seconds while it
-// runs. what: names the video for the pause button.
-// children stand above the picture and below the pause button.
-export default function Clip({ name, photo, sizes = '100vw', alt = '', isFirst = false, player: givenPlayer, onTime, what = 'background video', children }) {
+// runs. children stand above the picture.
+export default function Clip({ name, photo, sizes = '100vw', alt = '', isFirst = false, player: givenPlayer, onTime, children }) {
   const { video, poster } = clips[name];
   const box = useRef(null);
   const ownPlayer = useRef(null);
@@ -24,7 +22,6 @@ export default function Clip({ name, photo, sizes = '100vw', alt = '', isFirst =
   const [isPictureDone, setPictureDone] = useState(false);
   const [isNear, setNear] = useState(false);
   const [isVisible, setVisible] = useState(false);
-  const [isPaused, setPaused] = useState(false); // by the visitor, or by the browser
   const [isRunning, setRunning] = useState(false);
   const [hasFailed, setFailed] = useState(false);
 
@@ -49,14 +46,12 @@ export default function Clip({ name, photo, sizes = '100vw', alt = '', isFirst =
 
   useEffect(() => {
     if (!isLoaded) return;
-    if (isPaused || !isVisible) {
+    if (!isVisible) {
       player.current.pause();
       return;
     }
-    player.current.play().catch((err) => {
-      if (err.name === 'NotAllowedError') setPaused(true); // the button then says "Play"
-    });
-  }, [isLoaded, isPaused, isVisible, player]);
+    player.current.play().catch(() => {}); // not allowed by the browser: the picture stays
+  }, [isLoaded, isVisible, player]);
 
   const picture = video && poster && !photo?.isFixed ? { src: poster } : { src: photo.src, srcSet: photo.srcSet };
   return (
@@ -90,14 +85,6 @@ export default function Clip({ name, photo, sizes = '100vw', alt = '', isFirst =
         />
       )}
       {children}
-      {canPlay && (
-        <PauseButton
-          what={what}
-          isPaused={isPaused}
-          onToggle={() => setPaused(!isPaused)}
-          className="absolute right-3 bottom-3 z-10 bg-night/80 text-white outline-white hover:bg-night"
-        />
-      )}
     </div>
   );
 }
