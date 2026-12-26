@@ -70,13 +70,26 @@ try {
   const press = async (path) => { const el = await find(path); await js(`document.documentElement.style.scrollBehavior = 'auto'`); await d.executeScript('arguments[0].scrollIntoView({ block: "center" })', el); await wait(250); await d.wait(until.elementIsEnabled(el), 8000); await el.click(); };
   const button = (name) => `//button[normalize-space()='${name}']`;
   const field = (label) => `//label[.//*[normalize-space()='${label}'] or normalize-space()='${label}']//input | //input[@id=//label[normalize-space()='${label}']/@for]`;
+  // Safari's driver sometimes loses a letter. "Shil" for "Sahil" made this test
+  // fail, so every field is read back and typed again if needed.
+  const type = async (label, text, name) => {
+    const input = await find(field(label));
+    for (let tries = 1; ; tries += 1) {
+      await input.sendKeys(text);
+      const typed = await input.getAttribute('value');
+      if (typed === text) return;
+      r.info(`${name}: ${label} got ${typed.length} of ${text.length} letters`);
+      if (tries === 4) throw new Error(`could not type into ${label}`);
+      await input.clear();
+    }
+  };
   const open = async (path) => { await d.get(U + path); await find('//h1'); };
   const at = (path) => d.wait(until.urlContains(path), 15000);
   r.info(`Safari ${(await d.getCapabilities()).getBrowserVersion()}`);
   await d.manage().window().setRect({ width: 1280, height: 860, x: 0, y: 0 });
 
   step = 'sign up'; await open('register');
-  for (const [label, text] of [['Name', 'Sahil Rao'], ['Email', ME], ['City', 'Agra'], ['Password', PASSWORD]]) await (await find(field(label))).sendKeys(text);
+  for (const [label, text] of [['Name', 'Sahil Rao'], ['Email', ME], ['City', 'Agra'], ['Password', PASSWORD]]) await type(label, text, step);
   await press("//button[@type='submit']"); await at('/verify-email'); r.ok(true, 'sign up asks for the code');
   step = 'confirm email'; await (await find(field('Code'))).sendKeys((await mailTo(ME, /your code to confirm/i)).text.match(/\d{6}/)[0]);
   await see('Email confirmed'); await press("//a[normalize-space()='Continue']"); await at('/dashboard'); r.ok(true, 'email code confirms the account');
@@ -144,11 +157,7 @@ try {
     const from = requests.length;
     await js(`if (!window.__log) { for (const type of ['click', 'submit']) document.addEventListener(type, (e) => __log.push(type + ' ' + e.target.tagName), true);
       const real = window.fetch; window.fetch = async (...args) => { const res = await real(...args); __log.push(args[0] + ' ' + res.status); return res; }; } window.__log = [];`);
-    for (const [label, text] of [['Email', ME], ['Password', PASSWORD]]) {
-      const input = await find(field(label)); await input.sendKeys(text);
-      const typed = await input.getAttribute('value');
-      if (typed !== text) { r.info(`${name}: ${label} got ${typed.length} of ${text.length} letters, typed again`); await input.clear(); await input.sendKeys(text); }
-    }
+    for (const [label, text] of [['Email', ME], ['Password', PASSWORD]]) await type(label, text, name);
     await press("//button[@type='submit']");
     if (await at('/dashboard').then(() => true, () => false)) return true;
     const now = await js(`const button = document.querySelector('[type=submit]'); return { path: location.pathname, from: history.state?.usr?.from, letters: [...document.querySelectorAll('input')].map((one) => one.value.length), button: button && button.innerText + (button.disabled ? ' (off)' : ''), log: window.__log, page: document.body.innerText.replace(/\\s*\\n+\\s*/g, ' | ').slice(0, 200) }`).catch((error) => String(error.message));
