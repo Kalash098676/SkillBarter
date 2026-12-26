@@ -69,7 +69,7 @@ export default function Classes() {
           <div className="grid gap-4 md:grid-cols-2">
             {items.map(({ session, phase }, i) => (
               <div key={session.id} className="rise min-w-0" style={{ '--delay': `${Math.min(i, 5) * 70}ms` }}>
-                <ClassCard session={session} phase={phase} onChange={handleChange} />
+                <ClassCard session={session} phase={phase} now={now} onChange={handleChange} />
               </div>
             ))}
           </div>

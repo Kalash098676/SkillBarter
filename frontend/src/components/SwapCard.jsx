@@ -150,7 +150,7 @@ export default function SwapCard({ swap, myId, isJustActive, onChange }) {
             <Link key={member.id} to={`/chats/${member.id}`} className="btn btn-quiet">Message {member.name.split(' ')[0]}</Link>
           ))}
         {(swap.status === 'active' || (swap.status === 'pending' && isSender)) && (
-          <button type="button" className="btn btn-quiet" disabled={busy} onClick={end}>
+          <button type="button" className="btn btn-plain" disabled={busy} onClick={end}>
             {swap.status === 'active' ? 'End swap' : 'Withdraw request'}
           </button>
         )}

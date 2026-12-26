@@ -347,6 +347,20 @@
   }
   .tone-panel .skill-tag { background: white; }
   .photo-shade { background: linear-gradient(to top, rgb(14 47 40 / 0.94), rgb(14 47 40 / 0.72) 55%, transparent); }
+  /* The day of a class, like a page of a calendar. */
+  .date-tile {
+    @apply grid h-fit w-16 shrink-0 justify-items-center overflow-hidden rounded-lg border bg-white pb-1.5 text-sm text-ink-soft;
+    border-color: color-mix(in srgb, var(--cat) 35%, transparent);
+    > :first-child { @apply mb-1 w-full py-0.5 text-center font-semibold text-white; background: var(--cat); }
+    > strong { @apply text-2xl leading-7 font-semibold text-ink tabular-nums; }
+  }
+  /* For actions that matter less than the buttons next to them. */
+  .btn-plain { @apply border-transparent px-2 text-ink-soft underline-offset-4 enabled:hover:text-ink enabled:hover:underline; }
+  .chat-log {
+    background:
+      radial-gradient(circle, color-mix(in srgb, var(--tone) 16%, transparent) 1.2px, transparent 1.6px) 0 0 / 26px 26px,
+      color-mix(in srgb, var(--tone-soft) 55%, white);
+  }
   .question {
     @apply border-b border-line;
     summary {

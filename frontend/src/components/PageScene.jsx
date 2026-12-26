@@ -2,7 +2,7 @@ const RIPPLES = [90, 160, 230, 300, 370];
 
 const Ripples = ({ className }) => (
   <svg viewBox="0 0 800 800" fill="none" className={`scene-ripples ${className}`}>
-    {RIPPLES.map((r, i) => <circle key={r} cx="400" cy="400" r={r} style={{ '--delay': `${i * 110}ms`, opacity: 0.42 - i * 0.07 }} />)}
+    {RIPPLES.map((r, i) => <circle key={r} cx="400" cy="400" r={r} style={{ '--delay': `${i * 110}ms`, opacity: 0.3 - i * 0.045 }} />)}
   </svg>
 );
 

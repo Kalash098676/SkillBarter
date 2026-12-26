@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { CaretLeftIcon } from '@phosphor-icons/react';
 import { Link, useParams } from 'react-router';
 import { api } from '../api/client.js';
@@ -9,7 +9,7 @@ import { useAction } from '../hooks/useAction.js';
 import { useApi } from '../hooks/useApi.js';
 import { usePageTitle } from '../hooks/usePageTitle.js';
 import { usePolling } from '../hooks/usePolling.js';
-import { formatDayTime } from '../utils/time.js';
+import { dayKey, dayLabel, formatTime } from '../utils/time.js';
 
 // Links people send, such as a Meet link, become clickable. Only http(s) links
 // match, and everything else stays plain text.
@@ -18,6 +18,10 @@ function MessageText({ text }) {
     i % 2 === 1 ? <a key={i} href={part} target="_blank" rel="noreferrer" className="underline underline-offset-2">{part}</a> : part,
   );
 }
+
+// The time stands under the last of several quick messages of one person.
+const isLastOfGroup = (message, next) =>
+  !next || next.mine !== message.mine || new Date(next.sentAt) - new Date(message.sentAt) > 5 * 60_000 || dayKey(next.sentAt) !== dayKey(message.sentAt);
 
 function closedReason({ person, isPending, left }) {
   if (person.isDeleted) return 'This member has deleted their account.';
@@ -65,16 +69,23 @@ function Conversation({ id }) {
           <h1 className="min-w-0 truncate text-lg">{data.person.name}</h1>
         </header>
 
-        <ol ref={listRef} role="log" aria-label="Messages" tabIndex={0} className="flex flex-1 flex-col gap-3 overflow-y-auto p-4 -outline-offset-2 sm:p-6">
+        <ol ref={listRef} role="log" aria-label="Messages" tabIndex={0} className="chat-log flex flex-1 flex-col gap-1.5 overflow-y-auto p-4 -outline-offset-2 sm:p-6">
           {data.messages.length === 0 && <li className="m-auto max-w-xs text-center text-ink-soft">No messages yet. Agree on a time, or share what you want to learn.</li>}
-          {data.messages.map((message) => (
-            <li key={message.id} className={`max-w-[85%] sm:max-w-[70%] ${message.mine ? 'self-end' : 'self-start'} ${oldIds.current.has(message.id) ? '' : message.mine ? 'from-right' : 'from-left'}`}>
-              <p className={`rounded-xl px-3.5 py-2 break-words whitespace-pre-line ${message.mine ? 'rounded-br-sm bg-brand text-white' : 'rounded-bl-sm bg-mist'}`}>
+          {data.messages.map((message, i) => (
+            <Fragment key={message.id}>
+            {(i === 0 || dayKey(message.sentAt) !== dayKey(data.messages[i - 1].sentAt)) && (
+              <li className="my-2 self-center rounded-full bg-white px-3 py-1 text-xs font-semibold text-ink-soft shadow-sm">{dayLabel(message.sentAt)}</li>
+            )}
+            <li className={`max-w-[85%] sm:max-w-[70%] ${message.mine ? 'self-end' : 'self-start'} ${oldIds.current.has(message.id) ? '' : message.mine ? 'from-right' : 'from-left'}`}>
+              <p className={`rounded-xl px-3.5 py-2 break-words whitespace-pre-line ${message.mine ? 'rounded-br-sm bg-brand text-white' : 'rounded-bl-sm border border-line bg-white'}`}>
                 <span className="sr-only">{message.mine ? 'You: ' : `${data.person.name}: `}</span>
                 <MessageText text={message.text} />
               </p>
-              <p className={`mt-1 px-1 text-xs text-ink-soft ${message.mine ? 'text-right' : ''}`}>{formatDayTime(message.sentAt)}</p>
+              {isLastOfGroup(message, data.messages[i + 1]) && (
+                <p className={`mt-1 mb-2 px-1 text-xs text-ink-soft ${message.mine ? 'text-right' : ''}`}>{formatTime(message.sentAt)}</p>
+              )}
             </li>
+            </Fragment>
           ))}
         </ol>
 

@@ -4,13 +4,13 @@ import { api } from '../api/client.js';
 import { usePopup } from '../context/PopupContext.jsx';
 import { useAction } from '../hooks/useAction.js';
 import { useCelebrate } from '../hooks/useCelebrate.jsx';
-import { formatDayTime, formatTime } from '../utils/time.js';
+import { formatDay, formatDayNumber, formatMonth, formatTime, formatWeekday, startsIn } from '../utils/time.js';
 import BookingForm from './BookingForm.jsx';
 import ReasonForm from './ReasonForm.jsx';
 import SkillIcon, { categoryClass } from './SkillIcon.jsx';
 
 // A class that is not closed yet. phase: upcoming | live | ended
-export default function ClassCard({ session, phase, onChange }) {
+export default function ClassCard({ session, phase, now, onChange }) {
   const { busy, error, run } = useAction();
   const { ask } = usePopup();
   const celebrate = useCelebrate();
@@ -37,31 +37,36 @@ export default function ClassCard({ session, phase, onChange }) {
   }
 
   return (
-    <article className={`card card-lift accent-line p-5 ${categoryClass(session.skill)}`}>
-      <div className="flex gap-3">
-        <SkillIcon name={session.skill} hasTile />
+    <article className={`card card-lift accent-line h-full p-5 ${categoryClass(session.skill)}`}>
+      <div className="flex gap-4">
+        <div className="date-tile" aria-hidden="true">
+          <span>{formatWeekday(session.startTime)}</span>
+          <strong>{formatDayNumber(session.startTime)}</strong>
+          <span>{formatMonth(session.startTime)}</span>
+        </div>
         <div className="min-w-0 flex-1">
-          <h3 className="text-lg break-words">{session.skill}</h3>
+          <h3 className="flex items-center gap-2 text-lg"><SkillIcon name={session.skill} className="size-5 shrink-0 text-(--cat)" /><span className="min-w-0 break-words">{session.skill}</span></h3>
           <p>{isStudent ? `You learn from ${session.with.name}` : `You teach ${session.with.name}`}</p>
-          <p className="text-ink-soft">{formatDayTime(session.startTime)} to {formatTime(session.endTime)} IST</p>
+          <p className="text-ink-soft"><span className="sr-only">{formatDay(session.startTime)}, </span>{formatTime(session.startTime)} to {formatTime(session.endTime)} IST</p>
           {phase === 'ended' && !isStudent && <p className="mt-1">Waiting for {session.with.name} to mark it complete.</p>}
         </div>
+        {phase === 'upcoming' && <span className="tag h-fit shrink-0 bg-(--cat-soft) text-(--cat) max-sm:hidden">{startsIn(session.startTime, now.getTime())}</span>}
         {phase === 'live' && <span className="tag h-fit bg-brand-soft text-brand"><span className="pulse-dot" aria-hidden="true" />Live</span>}
       </div>
 
       {!isReporting && (
-        <div className="mt-4 flex flex-wrap gap-3">
+        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
           {(phase === 'upcoming' || phase === 'live') && (
             <a href={session.meetLink} target="_blank" rel="noreferrer" className="btn btn-primary">{isGoogle ? 'Join on Google Meet' : 'Join video call'}</a>
           )}
           <Link to={`/chats/${session.with.id}`} className="btn btn-quiet">Message</Link>
           {phase === 'upcoming' && isStudent && (
-            <button type="button" className="btn btn-quiet" aria-expanded={isMoving} onClick={() => setIsMoving(!isMoving)}>
+            <button type="button" className="btn btn-plain" aria-expanded={isMoving} onClick={() => setIsMoving(!isMoving)}>
               {isMoving ? 'Keep this time' : 'Change time'}
             </button>
           )}
           {phase === 'upcoming' && (
-            <button type="button" className="btn btn-quiet" disabled={busy} onClick={cancel}>
+            <button type="button" className="btn btn-plain" disabled={busy} onClick={cancel}>
               Cancel class
             </button>
           )}

@@ -23,7 +23,8 @@ const PARTS = [
 function ScoreRing({ score }) {
   const shown = useCountUp(score);
   return (
-    <svg viewBox="0 0 64 64" role="img" aria-label={`Match score ${score} out of 100`} className="size-16 shrink-0">
+    <div className="shrink-0 text-center">
+    <svg viewBox="0 0 64 64" role="img" aria-label={`Match score ${score} out of 100`} className="mx-auto size-16">
       <circle cx="32" cy="32" r="28" fill="none" className="stroke-line" strokeWidth="4" />
       <circle
         cx="32"
@@ -39,6 +40,8 @@ function ScoreRing({ score }) {
       />
       <text x="32" y="38" textAnchor="middle" className="fill-ink text-lg font-semibold tabular-nums">{shown}</text>
     </svg>
+    <p className="text-xs text-ink-soft" aria-hidden="true">out of 100</p>
+    </div>
   );
 }
 
@@ -73,7 +76,7 @@ function RequestSwap({ match }) {
 
   if (sent) {
     return (
-      <p className="mt-5" role="status">
+      <p role="status">
         This swap is open. <Link to="/swaps" className="link">See it in Swaps</Link>
       </p>
     );
@@ -90,7 +93,7 @@ function RequestSwap({ match }) {
   }
 
   return (
-    <div className="mt-5 grid justify-items-start gap-3">
+    <div className="grid justify-items-start gap-3">
       {links.map(
         (link, i) =>
           link.skills.length > 1 && (
@@ -128,7 +131,7 @@ export default function MatchCard({ match, maxPoints }) {
 
   return (
     <article className={`card card-lift accent-line ${match.type === 'direct' ? 'is-pair' : 'is-circle'} grid md:grid-cols-[18rem_1fr]`}>
-      <div className="rounded-t-xl border-b border-line bg-mist p-4 md:rounded-tr-none md:rounded-l-xl md:border-r md:border-b-0">
+      <div className="rounded-t-xl border-b border-line tone-glow grid content-center p-4 md:rounded-tr-none md:rounded-l-xl md:border-r md:border-b-0">
         <SwapCircle people={people} active={active} onActive={setActive} className="mx-auto w-full max-w-72" />
       </div>
       <div className="min-w-0 p-5 sm:p-6">
@@ -138,6 +141,7 @@ export default function MatchCard({ match, maxPoints }) {
             <p className="text-sm text-ink-soft">
               {match.type === 'direct' ? 'Two-way swap' : 'Three-person circle'}, {others.map((member) => member.city).join(' and ')}
             </p>
+            {others.length === 1 && <Reviews userId={others[0].id} avgRating={others[0].avgRating} />}
           </div>
           <ScoreRing score={match.score} />
         </div>
@@ -157,7 +161,7 @@ export default function MatchCard({ match, maxPoints }) {
           ))}
         </ol>
 
-        <ul className="mt-5 grid gap-2">
+        {others.length > 1 && <ul className="mt-5 grid gap-x-6 gap-y-2 sm:grid-cols-2">
           {others.map((member) => (
             <li key={member.id} className="flex gap-3">
               <Avatar name={member.name} className="size-10" />
@@ -167,15 +171,15 @@ export default function MatchCard({ match, maxPoints }) {
               </div>
             </li>
           ))}
-        </ul>
+        </ul>}
 
+        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-1">
         <RequestSwap match={match} />
-
-        <details className="mt-2">
+        <details>
           <summary className="flex min-h-11 w-fit cursor-pointer items-center text-sm font-semibold underline underline-offset-4 hover:text-brand">
-            Why {match.score}?
+            Why this score?
           </summary>
-          <dl className="mt-2 grid max-w-sm gap-2">
+          <dl className="mt-2 grid w-72 max-w-full gap-2">
             {PARTS.map(({ key, label }) => (
               <div key={key} className="flex justify-between gap-4">
                 <dt className="text-ink-soft">{label}</dt>
@@ -186,6 +190,7 @@ export default function MatchCard({ match, maxPoints }) {
             ))}
           </dl>
         </details>
+        </div>
       </div>
     </article>
   );
