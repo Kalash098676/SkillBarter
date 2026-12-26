@@ -489,15 +489,6 @@
       transition: transform 260ms linear;
     }
   }
-  /* A tile on the dark section, lit from its edge. */
-  .night-card {
-    @apply relative rounded-xl border border-night-line p-5;
-    background: color-mix(in srgb, var(--glow) 9%, var(--color-night));
-    transition: transform 220ms var(--ease-out), border-color 220ms;
-    > svg { color: var(--glow); transition: transform 220ms var(--ease-out); }
-    > p:first-of-type { color: var(--glow); }
-    &:active { border-color: var(--glow); }
-  }
   /* A short line under a heading that grows when the section appears. */
   .heading-line::after {
     @apply mt-3 block h-1 w-16 origin-left rounded-full;
@@ -543,11 +534,8 @@
       transform: scale(1.06);
     }
     .tour-step:not([aria-current]):hover { @apply bg-white/70; }
-    .wall-card:hover,
-    .night-card:hover { transform: translateY(-3px); }
-    .wall-card:hover .wall-icon,
-    .night-card:hover > svg { transform: scale(1.08); }
-    .night-card:hover { border-color: var(--glow); }
+    .wall-card:hover { transform: translateY(-3px); }
+    .wall-card:hover .wall-icon { transform: scale(1.08); }
     .wall-skill:hover {
       background: var(--cat);
       color: white;
@@ -562,7 +550,6 @@
     .stat:hover .stat-icon > svg,
     .wall-card:hover .wall-icon > svg,
     .card-lift:hover .skill-tile > svg { animation: wiggle 500ms ease-in-out; }
-    .night-card:hover .float-icon { animation-play-state: paused; }
     .add-skill:hover { background: var(--tone-soft); border-color: var(--tone); }
     .add-skill:hover > svg { transform: rotate(90deg); }
   }
@@ -660,9 +647,6 @@
 @keyframes ripple-in {
   from { opacity: 0; transform: scale(0.5); }
 }
-@keyframes bob {
-  50% { transform: translateY(-12px) rotate(5deg); }
-}
 @keyframes cloud {
   50% { transform: translate(5rem, 3rem) scale(1.15); }
 }
@@ -670,9 +654,6 @@
   30% { transform: rotate(-10deg); }
   70% { transform: rotate(8deg); }
 }
-.float-icon { animation: bob 6s ease-in-out infinite; }
-.night-card:nth-child(2) .float-icon { animation-delay: -2s; }
-.night-card:nth-child(3) .float-icon { animation-delay: -4s; }
 /* The icon of the page that was just opened in the phone tab bar. */
 .is-active .tab-icon > svg { animation: pop 420ms var(--ease-out); }
 @media (hover: hover) {
@@ -685,11 +666,6 @@
 @keyframes grow-up {
   from { transform: scaleY(0); }
 }
-/* Slow movement of decoration only. */
-@keyframes drift {
-  50% { transform: translateY(6px) rotate(24deg); }
-}
-.drift { animation: drift 14s ease-in-out infinite; }
 @keyframes nudge {
   50% { transform: translateX(6px); }
 }
@@ -750,6 +726,11 @@
 @media (hover: hover) {
   .strip:hover .strip-track { animation-play-state: paused; }
 }
+
+/* MotionButton.jsx */
+[data-paused] :is(.strip-track, .traveller, .scene-ripples),
+[data-paused] .aurora::before,
+[data-paused] .aurora::after { animation-play-state: paused; }
 
 .page-in { animation: fade 150ms ease-out; }
 .rise { animation: rise 260ms var(--ease-out) var(--delay, 0s) backwards; }
@@ -884,9 +865,7 @@
 /* Phones and tablets: decoration that never stops makes scrolling heavy on slow
    ones, so it stands still there. Everything that plays once stays. */
 @media (max-width: 63.99rem), (hover: none) {
-  .float-icon,
   .scene-ripples,
-  .drift,
   .wave:not(:first-child) {
     animation: none;
   }
@@ -925,10 +904,8 @@
   .day,
   .card-lift:hover .skill-tile,
   .wall-card:hover,
-  .night-card:hover,
   .wall-icon,
   .wall-skill > svg,
-  .night-card > svg,
   .row:hover > *,
   .chip,
   .photo:hover .photo-image,

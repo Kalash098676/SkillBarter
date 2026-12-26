@@ -81,7 +81,7 @@ function Result({ search, user, isNew, onRetry }) {
   );
 }
 
-// Say or choose two skills, and see how many real members fit.
+// Choose or say two skills, and see how many real members fit.
 // pick: { want } when a skill was chosen elsewhere on the page.
 export default function FindByVoice({ user, pick }) {
   const [skills, setSkills] = useState(() => readMyCircle() ?? { teach: '', want: '' });
@@ -132,8 +132,8 @@ export default function FindByVoice({ user, pick }) {
       setResult('unclear');
       setNote(
         heard.length > 0
-          ? `I heard ${joined(heard)}, but not what you teach and what you want to learn. Say it once more, or choose below.`
-          : 'I did not hear a skill I know. Say it once more, or choose below.',
+          ? `I heard ${joined(heard)}, but not what you teach and what you want to learn. Say it once more, or choose above.`
+          : 'I did not hear a skill I know. Say it once more, or choose above.',
       );
       return sentence;
     }
@@ -143,12 +143,12 @@ export default function FindByVoice({ user, pick }) {
     setSkills(next);
     setResult('understood');
     if (next.teach && next.want) {
-      setNote(`You teach ${sayName(next.teach)} and want to learn ${sayName(next.want)}. Not right? Change it below.`);
+      setNote(`You teach ${sayName(next.teach)} and want to learn ${sayName(next.want)}. Not right? Change it above.`);
       find(next);
     } else if (next.teach) {
-      setNote(`You teach ${sayName(next.teach)}. Now say what you want to learn, or choose it below.`);
+      setNote(`You teach ${sayName(next.teach)}. Now say what you want to learn, or choose it above.`);
     } else {
-      setNote(`You want to learn ${sayName(next.want)}. Now say what you can teach, or choose it below.`);
+      setNote(`You want to learn ${sayName(next.want)}. Now say what you can teach, or choose it above.`);
     }
     return sentence;
   }
@@ -172,26 +172,22 @@ export default function FindByVoice({ user, pick }) {
     <section id="speak" className="aurora is-warm scroll-mt-16 bg-tint-blue">
       <div className="mx-auto grid max-w-6xl gap-x-16 gap-y-10 px-4 py-14 sm:py-20 lg:grid-cols-2">
         <div className="min-w-0">
-          <h2 className="heading-line text-2xl sm:text-3xl">{speech.isSupported ? 'Find a match by voice' : 'Find a match'}</h2>
-          <p className="mt-4 mb-6 max-w-lg text-ink-soft">
-            {speech.isSupported ? 'Say' : 'Choose'} what you can teach and what you want to learn, and see how many real members fit.
-          </p>
+          <h2 className="heading-line text-2xl sm:text-3xl">See who matches you</h2>
+          <p className="mt-4 mb-6 max-w-lg text-ink-soft">Choose two skills, and see how many real members fit.</p>
 
-          <VoiceInput
-            speech={speech}
-            label="Speak your skills"
-            examples={EXAMPLES}
-            result={result}
-            isLarge
-            onStart={() => { setNote(''); setResult(null); }}
-          />
-          <p role="status" className="mt-4 font-semibold empty:hidden">{note}</p>
-
-          <form onSubmit={handleSubmit} className={`grid gap-4 sm:grid-cols-2 ${speech.isSupported ? 'mt-6 border-t border-line pt-6' : ''}`}>
+          <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
             <SkillSelect ref={teachField} label="I can teach" value={skills.teach} taken={skills.want} onChange={(value) => change('teach', value)} />
             <SkillSelect label="I want to learn" value={skills.want} taken={skills.teach} onChange={(value) => change('want', value)} />
-            <button type="submit" className={`btn sm:col-span-2 sm:justify-self-start ${speech.isSupported ? 'btn-quiet' : 'btn-primary'}`}>Find matches</button>
+            <button type="submit" className="btn btn-primary sm:col-span-2 sm:justify-self-start">Find matches</button>
           </form>
+          <p role="status" className="mt-4 font-semibold empty:hidden">{note}</p>
+
+          {speech.isSupported && (
+            <div className="mt-6 border-t border-line pt-6">
+              <h3 className="mb-3 text-lg">Or just say it</h3>
+              <VoiceInput speech={speech} label="Speak your skills" examples={EXAMPLES} result={result} isQuiet onStart={() => { setNote(''); setResult(null); }} />
+            </div>
+          )}
         </div>
 
         <div ref={answer} className="card accent-line is-circle min-w-0 self-center p-6 text-center">

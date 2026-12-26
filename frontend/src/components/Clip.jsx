@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { clips } from '../utils/clips.js';
+import { useMotionPaused } from '../utils/motion.js';
 
 const wantsStill = () =>
   window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
@@ -25,6 +26,7 @@ export default function Clip({ name, photo, sizes = '100vw', alt = '', isFirst =
   const [isRunning, setRunning] = useState(false);
   const [hasFailed, setFailed] = useState(false);
 
+  const isPaused = useMotionPaused();
   const canPlay = Boolean(video) && !isStill && !hasFailed;
   const isLoaded = canPlay && (isFirst ? isPictureDone : isNear);
 
@@ -46,12 +48,12 @@ export default function Clip({ name, photo, sizes = '100vw', alt = '', isFirst =
 
   useEffect(() => {
     if (!isLoaded) return;
-    if (!isVisible) {
+    if (!isVisible || isPaused) {
       player.current.pause();
       return;
     }
     player.current.play().catch(() => {}); // not allowed by the browser: the picture stays
-  }, [isLoaded, isVisible, player]);
+  }, [isLoaded, isVisible, isPaused, player]);
 
   const picture = video && poster && !photo?.isFixed ? { src: poster } : { src: photo?.src, srcSet: photo?.srcSet };
   return (

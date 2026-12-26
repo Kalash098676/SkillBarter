@@ -1,4 +1,5 @@
 import { spokenSkills } from '../utils/hearSkills.js';
+import MotionButton from './MotionButton.jsx';
 import SkillTag from './SkillTag.jsx';
 
 // The skills pass by slowly. The list is there twice, so it can start over
@@ -11,13 +12,14 @@ export default function SkillStrip() {
   );
   return (
     <section aria-label="Skills on SkillCircle" className="border-y border-line bg-white">
-      <div className="mx-auto flex max-w-6xl items-center px-4 py-3">
+      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
         <div className="strip">
           <div className="strip-track">
             {list(false)}
             {list(true)}
           </div>
         </div>
+        <MotionButton />
       </div>
     </section>
   );

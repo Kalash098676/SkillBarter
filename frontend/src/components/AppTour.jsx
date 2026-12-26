@@ -6,6 +6,7 @@ import step3 from '../assets/process/step-3.webp';
 import step4 from '../assets/process/step-4.webp';
 import step5 from '../assets/process/step-5.webp';
 import Clip from './Clip.jsx';
+import MotionButton from './MotionButton.jsx';
 
 // "How it works", shown with a recording of the app itself. start: the second
 // at which a step begins in process.mp4. Change these with a new recording.
@@ -59,6 +60,7 @@ export default function AppTour() {
           <p className="mt-0.5 text-ink-soft">{steps[active].text}</p>
         </div>
       </div>
+      <div className="grid justify-items-center gap-4">
       <div className="mx-auto w-full max-w-80 rounded-[2.25rem] bg-night p-2.5 shadow-float">
         <div className="relative aspect-[540/1052] overflow-hidden rounded-[1.75rem]">
           <Clip
@@ -69,6 +71,8 @@ export default function AppTour() {
             onTime={handleTime}
           />
         </div>
+      </div>
+      <MotionButton hasText />
       </div>
     </section>
   );

@@ -19,7 +19,7 @@ const STATES = {
 // speech into text, so always offer another way next to it.
 // result: null, "understood" or "unclear", for the last sentence.
 // examples: a sentence for English and one for Hindi.
-export default function VoiceInput({ speech, label, examples, result = null, onStart, isLarge = false, children }) {
+export default function VoiceInput({ speech, label, examples, result = null, onStart, isQuiet = false, children }) {
   const [language, setLanguage] = useState(LANGUAGES[0]);
   if (!speech.isSupported) return null;
 
@@ -40,13 +40,13 @@ export default function VoiceInput({ speech, label, examples, result = null, onS
           type="button"
           onClick={toggle}
           aria-label={isListening ? 'Stop listening' : label}
-          className={`btn btn-primary relative ${isLarge ? 'min-h-14 px-6 text-lg' : ''}`}
+          className={`btn relative ${isQuiet ? 'btn-quiet' : 'btn-primary'}`}
         >
           {isListening && <span className="listen-ring" aria-hidden="true" />}
           {isListening && <span className="listen-ring is-late" aria-hidden="true" />}
           {isListening
-            ? <StopIcon weight="fill" className={isLarge ? 'size-6' : 'size-5'} aria-hidden="true" />
-            : <MicrophoneIcon weight="fill" className={isLarge ? 'size-6' : 'size-5'} aria-hidden="true" />}
+            ? <StopIcon weight="fill" className="size-5" aria-hidden="true" />
+            : <MicrophoneIcon weight="fill" className="size-5" aria-hidden="true" />}
           {isListening ? 'Stop' : label}
         </button>
         <p role="status" className={`inline-flex items-center gap-1.5 font-semibold ${color}`}>
