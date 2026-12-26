@@ -70,7 +70,9 @@ function Conversation({ id }) {
           <h1 className="min-w-0 truncate text-lg">{data.person.name}</h1>
         </header>
 
-        <ol ref={listRef} role="log" aria-label="Messages" tabIndex={0} className="chat-log flex flex-1 flex-col gap-1.5 overflow-y-auto p-4 -outline-offset-2 sm:p-6">
+        {/* The log announces new messages, the list inside it keeps them countable. */}
+        <div ref={listRef} role="log" aria-label="Messages" tabIndex={0} className="chat-log flex flex-1 flex-col overflow-y-auto -outline-offset-2">
+        <ol className="flex flex-auto shrink-0 flex-col gap-1.5 p-4 sm:p-6">
           {data.messages.length === 0 && <li className="m-auto max-w-xs text-center text-ink-soft">No messages yet. Agree on a time, or share what you want to learn.</li>}
           {data.messages.map((message, i) => (
             <Fragment key={message.id}>
@@ -89,6 +91,7 @@ function Conversation({ id }) {
             </Fragment>
           ))}
         </ol>
+        </div>
 
         {data.canSend ? (
           <form onSubmit={handleSubmit} className="border-t border-line p-3 sm:p-4">
