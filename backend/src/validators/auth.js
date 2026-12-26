@@ -32,5 +32,7 @@ export const deleteAccountSchema = z.object({ password });
 const token = z.string('This link is not valid').regex(/^[\w-]{43}$/, 'This link is not valid');
 
 export const forgotSchema = z.object({ email });
-export const verifySchema = z.object({ token });
+// Spaces are fine: some mail apps add them when copying.
+const code = z.string('Enter the 6 digits from the email').transform((value) => value.replace(/\s/g, '')).pipe(z.string().regex(/^\d{6}$/, 'Enter the 6 digits from the email'));
+export const verifySchema = z.object({ code });
 export const resetSchema = z.object({ token, password: newPassword });

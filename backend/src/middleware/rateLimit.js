@@ -35,6 +35,11 @@ export const createRegisterLimiter = () => limiter({ windowMs: 60 * MINUTE, limi
 
 export const createEmailLimiter = () => limiter({ windowMs: 15 * MINUTE, limit: 15 });
 
+// Email codes, per member. Use after requireAuth. Not per IP address, so people
+// who share one, as in a college, do not block each other.
+export const createCodeLimiter = () =>
+  limiter({ windowMs: 15 * MINUTE, limit: 15, keyGenerator: (req) => req.user.id });
+
 // The search on the front page, per visitor.
 export const createExploreLimiter = () => limiter({ windowMs: 10 * MINUTE, limit: 40 });
 

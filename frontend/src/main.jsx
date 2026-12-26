@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Outlet, Route, RouterProvider, createBrowserRouter, createRoutesFromElements } from 'react-router';
+import { Navigate, Outlet, Route, RouterProvider, createBrowserRouter, createRoutesFromElements } from 'react-router';
 import '@fontsource-variable/hanken-grotesk';
 import './index.css';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
@@ -32,9 +32,10 @@ const router = createBrowserRouter(
         <Route path="/register" lazy={lazyPage(account, 'Register')} />
         <Route path="/forgot-password" lazy={lazyPage(account, 'ForgotPassword')} />
       </Route>
-      {/* Opened from emails, so they work logged in or logged out. */}
+      {/* Opened from an email, so it works logged in or logged out. */}
       <Route path="/reset-password" lazy={lazyPage(account, 'ResetPassword')} />
-      <Route path="/verify-email" lazy={lazyPage(account, 'VerifyEmail')} />
+      {/* Old emails had a link to this page. The code is asked for on the dashboard. */}
+      <Route path="/verify-email" element={<Navigate to="/dashboard" replace />} />
       <Route element={<RequireLogin />}>
         <Route lazy={lazyPage(member, 'AppLayout')}>
           <Route path="/dashboard" lazy={lazyPage(member, 'Dashboard')} />

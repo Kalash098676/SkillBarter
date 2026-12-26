@@ -35,7 +35,7 @@ from now, to test reminders. Both refuse to run in production.
 New members must confirm their email before they can swap. Sample accounts are already
 confirmed.
 
-Emails (confirm links, password resets, reminders) are printed in the API terminal until you fill in the SMTP settings in
+Emails (confirm codes, password resets, reminders) are printed in the API terminal until you fill in the SMTP settings in
 `backend/.env`. To make a registered member an admin: `npm run make-admin -- someone@example.com`.
 
 The admin panel is at `/admin` and has its own login (`/admin/login`), with the email and

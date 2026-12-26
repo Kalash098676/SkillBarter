@@ -4,7 +4,7 @@ In production one Node server sends both the API and the website, so you need:
 
 1. a MongoDB database (MongoDB Atlas)
 2. one web service that runs Node (this guide uses Render)
-3. an email account (Gmail or any SMTP provider) for confirm links, password resets and
+3. an email account (Gmail or any SMTP provider) for confirm codes, password resets and
    reminders
 
 ## Before you start: free or paid hosting?
@@ -154,9 +154,9 @@ purpose, because its password is public.
 
 ## 7. Final test
 
-- Register with a real address. The confirm email should arrive, and its link must open
-  your live site. If it opens `localhost`, `APP_URL` is wrong.
-- Use "Forgot your password?" once and log in with the new password.
+- Register with a real address. The email with the 6-digit code should arrive.
+- Use "Forgot your password?" once and log in with the new password. The link in that email
+  must open your live site. If it opens `localhost` or a Vercel login, `APP_URL` is wrong.
 - Register two test members, make them match, and accept a swap.
 - Its classes should be booked by themselves, each with a video link that opens.
 - Move a class to less than an hour away. Both should get an email within a minute.

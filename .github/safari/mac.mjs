@@ -78,8 +78,8 @@ try {
   step = 'sign up'; await open('register');
   for (const [label, text] of [['Name', 'Sahil Rao'], ['Email', ME], ['City', 'Agra'], ['Password', PASSWORD]]) await (await find(field(label))).sendKeys(text);
   await press("//button[@type='submit']"); await at('/dashboard'); r.ok(true, 'sign up opens the dashboard');
-  step = 'confirm email'; await d.get((await mailTo(ME, /token=/)).text.match(/http:\S+token=\S+/)[0]);
-  await press(button('Confirm email')); await see('Email confirmed'); r.ok(true, 'email link confirms the account');
+  step = 'confirm email'; await (await find(field('Code'))).sendKeys((await mailTo(ME, /your code to confirm/i)).text.match(/\d{6}/)[0]);
+  await press(button('Confirm email')); await see('Email confirmed'); r.ok(true, 'email code confirms the account');
 
   step = 'profile'; await open('profile');
   const section = (title) => `//section[.//h2[normalize-space()='${title}']]`;

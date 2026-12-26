@@ -2,7 +2,7 @@ import bcrypt from 'bcrypt';
 import { isSampleAccount } from '../config/env.js';
 import { User } from '../models/index.js';
 import { deleteAccount } from '../services/deleteAccount.js';
-import { sendLink, useLink } from '../services/emailLinks.js';
+import { sendSecret, useCode, useResetLink } from '../services/emailLinks.js';
 import { canSendMail } from '../services/mailer.js';
 import { AppError } from '../utils/AppError.js';
 import { clearAdminCookie, clearAuthCookie, setAdminCookie, setAuthCookie } from '../utils/token.js';
@@ -16,7 +16,7 @@ const dummyHash = bcrypt.hashSync('no-such-user', SALT_ROUNDS);
 
 // The response does not wait for the mail server.
 const inBackground = (promise) => {
-  promise.catch((err) => console.error(`Email link failed: ${err.message}`));
+  promise.catch((err) => console.error(`Email failed: ${err.message}`));
 };
 
 export async function register(req, res) {
@@ -45,7 +45,7 @@ export async function register(req, res) {
     throw err;
   }
 
-  if (canSendMail) inBackground(sendLink('verify', user));
+  if (canSendMail) inBackground(sendSecret('verify', user));
   setAuthCookie(res, user);
   res.status(201).json({ user: user.toPrivate() });
 }
@@ -106,15 +106,17 @@ export async function deleteMe(req, res) {
 const BAD_LINK = 'This link has expired or was already used. Ask for a new one.';
 
 export async function verifyEmail(req, res) {
-  const userId = await useLink('verify', req.body.token);
-  if (!userId) throw new AppError(400, BAD_LINK);
-  await User.updateOne({ _id: userId }, { $set: { emailVerified: true } });
-  res.json({ ok: true });
+  if (req.user.emailVerified !== false) return res.json({ ok: true });
+  if (!(await useCode(req.user, req.body.code))) {
+    throw new AppError(400, 'This code is wrong or has expired. Check the newest email, or ask for a new code.');
+  }
+  await User.updateOne({ _id: req.user._id }, { $set: { emailVerified: true } });
+  return res.json({ ok: true });
 }
 
 export async function resendVerification(req, res) {
   if (req.user.emailVerified !== false) throw new AppError(409, 'Your email is already confirmed');
-  if (!(await sendLink('verify', req.user))) throw new AppError(429, 'We just sent a link. Wait a minute before asking again.');
+  if (!(await sendSecret('verify', req.user))) throw new AppError(429, 'We just sent a code. Wait a minute before asking again.');
   res.json({ ok: true });
 }
 
@@ -124,7 +126,7 @@ export function forgotPassword(req, res) {
   // can use this form to find out who is registered.
   const work = async () => {
     const user = await User.findOne({ email: req.body.email, isBlocked: false });
-    if (user) await sendLink('reset', user);
+    if (user) await sendSecret('reset', user);
   };
   inBackground(work());
   res.json({ ok: true });
@@ -132,7 +134,7 @@ export function forgotPassword(req, res) {
 
 export async function resetPassword(req, res) {
   const passwordHash = await bcrypt.hash(req.body.password, SALT_ROUNDS);
-  const userId = await useLink('reset', req.body.token);
+  const userId = await useResetLink(req.body.token);
   if (!userId) throw new AppError(400, BAD_LINK);
   await User.updateOne(
     { _id: userId },
