@@ -27,8 +27,14 @@ async function enter(who, name) {
   const at = By.css('[data-testid="prejoin.joinMeeting"]');
   await who.wait(until.elementLocated(at), 30000);
   await wait(4000); // the page is drawn again when the camera is ready
-  const box = await who.findElement(By.css('input[type=text]'));
-  await box.click(); await box.sendKeys(name); await wait(500);
+  // Jitsi can draw the name box again while the test types. Then use the new box.
+  for (let i = 1; ; i += 1) {
+    try {
+      const box = await who.findElement(By.css('input[type=text]'));
+      await box.click(); await box.clear(); await box.sendKeys(name); break;
+    } catch (error) { if (i === 4) throw error; await wait(1000); }
+  }
+  await wait(500);
   for (let i = 1; i <= 4; i += 1) {
     const [go] = await who.findElements(at);
     if (!go) return i - 1;
@@ -131,7 +137,21 @@ try {
   }
 
   step = 'log out'; await press(button('Log out')); await wait(1500); await d.get(`${U}dashboard`); await at('/login'); r.ok(true, 'log out, member pages are closed');
-  step = 'log in'; await (await find(field('Email'))).sendKeys(ME); await (await find(field('Password'))).sendKeys(PASSWORD); await press("//button[@type='submit']"); await at('/dashboard');
+  step = 'log in';
+  await d.wait(() => js(`return document.readyState === 'complete' && Boolean(document.querySelector('input[type=password]')) && document.getAnimations().every((one) => one.playState !== 'running' || one.effect.getTiming().iterations === Infinity)`), 5000).catch(() => r.info('log in: the page did not come to rest in 5 s'));
+  // Counts what the page really gets, to tell a lost click from a refused login.
+  await js(`window.__log = []; for (const type of ['click', 'submit']) document.addEventListener(type, (e) => __log.push(type + ' ' + e.target.tagName), true);
+    const real = window.fetch; window.fetch = async (...args) => { const res = await real(...args); __log.push(args[0] + ' ' + res.status); return res; };`);
+  for (const [label, text] of [['Email', ME], ['Password', PASSWORD]]) {
+    const input = await find(field(label)); await input.sendKeys(text);
+    const typed = await input.getAttribute('value');
+    if (typed !== text) { r.info(`log in: ${label} got ${typed.length} of ${text.length} letters, typed again`); await input.clear(); await input.sendKeys(text); }
+  }
+  await press("//button[@type='submit']");
+  await at('/dashboard').catch(async (error) => {
+    const now = await js(`return { path: location.pathname, from: history.state?.usr?.from, letters: [...document.querySelectorAll('input')].map((one) => one.value.length), log: window.__log, page: document.body.innerText.replace(/\\s*\\n+\\s*/g, ' | ').slice(0, 200) }`);
+    r.info(`log in: ${JSON.stringify(now)}`); throw error;
+  });
   await d.navigate().refresh(); await see('Hi, Sahil'); r.ok(true, 'log in again and stay logged in after a reload');
 
   // Last, so that a problem there does not touch the rest: a real call between
