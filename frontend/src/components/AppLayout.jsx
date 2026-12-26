@@ -78,12 +78,12 @@ export default function AppLayout() {
         <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4">
           <Logo to="/dashboard" />
           <nav ref={top.list} aria-label="Main" className="relative ml-4 hidden self-stretch lg:flex">
-            {pages.map((page) => <NavLink key={page.to} to={page.to} className={linkClass}>{page.label}{page.to === '/chats' && <Unread count={unread} className="ml-1.5" />}</NavLink>)}
-            <NavLink to="/profile" className={linkClass}>Profile</NavLink>
+            {pages.map((page) => <NavLink key={page.to} to={page.to} viewTransition className={linkClass}>{page.label}{page.to === '/chats' && <Unread count={unread} className="ml-1.5" />}</NavLink>)}
+            <NavLink to="/profile" viewTransition className={linkClass}>Profile</NavLink>
             <span ref={top.marker} className="marker bottom-0" aria-hidden="true" />
           </nav>
           <Link
-            to="/profile"
+            to="/profile" viewTransition
             aria-label="Profile"
             className="ml-auto grid size-11 shrink-0 place-items-center rounded-full border border-line bg-brand-soft font-semibold text-brand lg:hidden"
           >
@@ -110,7 +110,7 @@ export default function AppLayout() {
         {pages.map((page) => (
           <NavLink
             key={page.to}
-            to={page.to}
+            to={page.to} viewTransition
             className={({ isActive }) => `grid min-h-16 min-w-0 content-center justify-items-center gap-1 text-xs font-semibold transition-colors ${isActive ? 'is-active text-(--tone)' : 'text-ink-soft'}`}
           >
             <span className="tab-icon">

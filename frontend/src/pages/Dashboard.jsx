@@ -82,7 +82,7 @@ function NextUp({ userId, swaps, classes, missing }) {
             <h3 className="text-xl break-words">{first.title}</h3>
             <p className="mt-0.5 break-words">{first.text}</p>
           </div>
-          <Link to={first.to} className="btn btn-primary max-sm:w-full">{first.action}<ArrowRightIcon className="size-5" aria-hidden="true" /></Link>
+          <Link viewTransition to={first.to} className="btn btn-primary max-sm:w-full">{first.action}<ArrowRightIcon className="size-5" aria-hidden="true" /></Link>
         </div>
       )}
       <div className={`grid items-center gap-x-8 gap-y-4 empty:hidden ${first ? 'mt-4' : ''} ${rows.length > 0 && open.length > 0 ? 'lg:grid-cols-[3fr_2fr]' : ''}`}>
@@ -90,7 +90,7 @@ function NextUp({ userId, swaps, classes, missing }) {
           <ul className="min-w-0">
             {rows.map((item) => (
               <li key={item.title} className="border-t border-line first:border-0">
-                <Link to={item.to} className={`tone-${item.tone} row -mx-2 flex min-h-12 items-center justify-between gap-3 rounded-lg px-2 py-3 font-semibold`}>
+                <Link viewTransition to={item.to} className={`tone-${item.tone} row -mx-2 flex min-h-12 items-center justify-between gap-3 rounded-lg px-2 py-3 font-semibold`}>
                   <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-(--tone-soft) text-(--tone)"><item.icon className="size-6" aria-hidden="true" /></span>
                   <span className="min-w-0 flex-1 break-words">{item.title}</span>
                   <CaretRightIcon className="row-arrow size-5 shrink-0 text-ink-soft" aria-hidden="true" />
@@ -109,7 +109,7 @@ function NextUp({ userId, swaps, classes, missing }) {
 function Stat({ to, tone, icon: Icon, value, label, hint, delay }) {
   return (
     <li className="rise" style={{ '--delay': `${delay}ms` }}>
-      <Link to={to} className={`stat card card-lift tone-${tone}`}>
+      <Link viewTransition to={to} className={`stat card card-lift tone-${tone}`}>
         <span className="flex items-start justify-between">
           <span className="stat-icon"><Icon weight="fill" className="size-6" aria-hidden="true" /></span>
           <ArrowUpRightIcon weight="bold" className="stat-arrow size-5" aria-hidden="true" />
@@ -149,7 +149,7 @@ export default function Dashboard() {
 
   return (
     <>
-      <header className="relative isolate mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 overflow-hidden rounded-xl bg-night p-5 text-white sm:min-h-44 sm:p-8">
+      <header className="page-band relative isolate mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 overflow-hidden rounded-xl bg-night p-5 text-white sm:min-h-44 sm:p-8">
         <div className="absolute inset-0 -z-10">
           <img src={clips.hero.poster} alt="" fetchPriority="high" decoding="async" className="size-full object-cover" />
           <div className="absolute inset-0 bg-night/70 sm:bg-transparent sm:bg-linear-to-r sm:from-night/90 sm:to-night/35" />
@@ -158,7 +158,7 @@ export default function Dashboard() {
           <h1 className="text-2xl break-words sm:text-3xl">Hi, {user.name.split(' ')[0]}</h1>
           <p className="mt-1">Teach an hour, learn an hour.</p>
         </div>
-        {missing.length === 0 && <Link to="/matches" className="btn btn-light">Find matches<ArrowRightIcon className="size-5" aria-hidden="true" /></Link>}
+        {missing.length === 0 && <Link viewTransition to="/matches" className="btn btn-light">Find matches<ArrowRightIcon className="size-5" aria-hidden="true" /></Link>}
       </header>
 
       <section className="card rise mb-4 min-w-0 p-5 sm:p-6">
@@ -185,7 +185,7 @@ export default function Dashboard() {
         <section className="card rise min-w-0 p-5 sm:p-6" style={{ '--delay': '340ms' }}>
           <div className="mb-4 flex items-center justify-between gap-4">
             <h2 className="text-xl">Your skills</h2>
-            <Link to="/profile" state={{ edit: true }} className="link -my-2 -mr-2 inline-flex min-h-11 min-w-11 items-center justify-center">Edit</Link>
+            <Link viewTransition to="/profile" state={{ edit: true }} className="link -my-2 -mr-2 inline-flex min-h-11 min-w-11 items-center justify-center">Edit</Link>
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
             <SkillList title="You teach" skills={user.teaches} emptyText="No teaching skills added yet." />

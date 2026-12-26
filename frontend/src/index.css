@@ -626,8 +626,32 @@
   from { stroke-dashoffset: 1; }
 }
 
+/* From one member page to the next, the band on top changes its colour. Only the
+   band takes part, so the menus can be used all the time. Browsers without view
+   transitions just change the page. */
+:root { view-transition-name: none; }
+.page-band { view-transition-name: page-band; }
+::view-transition {
+  pointer-events: none;
+  /* never over the menu at the top or the tab bar of phones */
+  clip-path: inset(4.0625rem 0 calc(4.0625rem + env(safe-area-inset-bottom)));
+}
+::view-transition-group(page-band) {
+  overflow: clip;
+  border-radius: 0.75rem;
+  animation-duration: 280ms;
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-old(page-band),
+::view-transition-new(page-band) {
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+  animation-duration: 280ms;
+}
+
 /* The parts of a page arrive one after another. */
-.page-steps > * {
+.page-steps > :not(.page-band) {
   animation: rise 380ms var(--ease-out) var(--step, 0ms) backwards;
   &:nth-child(2) { --step: 70ms; }
   &:nth-child(3) { --step: 140ms; }
@@ -1021,6 +1045,11 @@
 
 /* Straight to the final state. */
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
   *,
   ::before,
   ::after,

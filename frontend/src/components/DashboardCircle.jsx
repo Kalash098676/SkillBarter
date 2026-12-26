@@ -12,7 +12,7 @@ function Circle({ title, text, people, to, state, action }) {
       <h2 className="text-xl">{title}</h2>
       {text && <p className="mt-1 text-ink-soft">{text}</p>}
       <SwapCircle people={people} drawing delay={0.4} className="mx-auto mt-4 w-full max-w-80" />
-      <Link to={to} state={state} className="btn btn-quiet mt-3 w-full">{action}</Link>
+      <Link viewTransition to={to} state={state} className="btn btn-quiet mt-3 w-full">{action}</Link>
     </>
   );
 }

@@ -6,7 +6,7 @@ import Rings from './Rings.jsx';
 export default function PageHeader({ title, action, icon: Icon, tone = 'brand', children }) {
   usePageTitle(title);
   return (
-    <header className={`tone-${tone} mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 ${Icon ? 'tone-band relative isolate overflow-hidden rounded-xl p-4 sm:p-6' : ''}`}>
+    <header className={`tone-${tone} mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 ${Icon ? 'page-band tone-band relative isolate overflow-hidden rounded-xl p-4 sm:p-6' : ''}`}>
       {Icon && <Rings className="night-rings absolute -top-8 -right-6 -z-10 size-44" />}
       <div className="flex min-w-0 items-center gap-4">
         {Icon && (
