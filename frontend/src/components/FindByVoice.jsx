@@ -7,8 +7,10 @@ import { drawnCircle, readMyCircle, saveMyCircle } from '../utils/myCircle.js';
 import SwapCircle from './SwapCircle.jsx';
 import VoiceInput from './VoiceInput.jsx';
 
-const LEG = 0.4; // seconds for one line
+const LEG = 0.3; // seconds for one line
 const EXAMPLES = ['I can teach guitar and I want to learn cooking', 'मुझे गिटार आता है, कुकिंग सीखनी है'];
+// 'looking', 'found' or 'none', for the circle.
+const circleState = ({ state, counts }) => (state === 'loading' ? 'looking' : state === 'done' && counts.swaps + counts.circles > 0 ? 'found' : 'none');
 const joined = (names) => names.map(sayName).join(' and ');
 
 // The first sentence that names both skills, or else the most likely one.
@@ -190,8 +192,8 @@ export default function FindByVoice({ user, pick }) {
           )}
         </div>
 
-        <div ref={answer} className="card accent-line is-circle min-w-0 self-center p-6 text-center">
-          <SwapCircle key={search?.id} people={drawnCircle(search?.skills)} drawing={Boolean(search)} leg={LEG} className="mx-auto w-full max-w-80" />
+        <div ref={answer} className="card accent-line is-circle min-w-0 self-center overflow-hidden p-6 text-center">
+          <SwapCircle key={search?.id} people={drawnCircle(search?.skills)} search={search ? circleState(search) : undefined} drawing={Boolean(search)} leg={LEG} delay={0.2} className="mx-auto w-full max-w-80 overflow-visible" />
           <div role="status" className="mx-auto mt-4 max-w-md">
             {search
               ? <Result search={search} user={user} isNew={isNew} onRetry={() => find(search.skills)} />

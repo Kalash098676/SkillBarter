@@ -794,7 +794,7 @@
 }
 
 /* MotionButton.jsx */
-[data-paused] :is(.strip-track, .traveller, .scene-ripples),
+[data-paused] :is(.strip-track, .traveller, .scene-ripples, .radar, .shimmer, .wave, .nudge, .pulse-dot),
 [data-paused] .aurora::before,
 [data-paused] .aurora::after { animation-play-state: paused; }
 
@@ -803,6 +803,26 @@
 .badge-in { animation: badge 200ms var(--ease-out); }
 /* A fast answer shows no placeholder at all. */
 .skeleton { animation: fade 200ms 150ms backwards; }
+
+/* The search of FindByVoice.jsx: rings from "You" while the two places wait. */
+@keyframes radar {
+  from { opacity: 0.55; transform: scale(1); }
+  to { opacity: 0; transform: scale(4.2); }
+}
+.radar {
+  opacity: 0;
+  fill: none;
+  stroke: var(--color-brand);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  animation: radar 1800ms ease-out var(--delay) infinite;
+}
+@keyframes shimmer {
+  50% { opacity: 0.45; }
+}
+.shimmer { animation: shimmer 1100ms ease-in-out var(--delay) infinite; }
+.slide-person { animation: slide 380ms var(--ease-out) var(--delay) backwards; }
+.open-line { stroke-dasharray: 0.045 0.04; opacity: 0.6; }
 
 /* The lines of SwapCircle.jsx, one after another. */
 .draw-line {

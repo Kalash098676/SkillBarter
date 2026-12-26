@@ -6,6 +6,8 @@ import { useState } from 'react';
 // With `drawing` the lines are drawn once, one after another. `leg` is the
 // time for one line and `delay` the time before the first, both in seconds.
 // With `hasTraveller` a dot then keeps going around a circle of three.
+// With `search` it shows a search by the first person: 'looking' sends out rings,
+// 'none' leaves the lines dashed, and 'found' lets the others slide in.
 // With `isLiving` the people pop in first, and useSkillRound.js can move them.
 // Pointing at a person, or tapping them, highlights the skill they teach and its
 // arrow. Everything is also written next to the circle.
@@ -53,14 +55,18 @@ function describe(people) {
     .join('. ');
 }
 
-export default function SwapCircle({ people, drawing = false, hasTraveller = false, isLiving = false, leg = 0.45, delay = 0, active, onActive, className = '' }) {
+export default function SwapCircle({ people, drawing = false, hasTraveller = false, isLiving = false, search, leg = 0.45, delay = 0, active, onActive, className = '' }) {
   const { viewBox, nodes, lines, loop } = SHAPES[people.length];
   const [own, setOwn] = useState(null);
   // The person pointed at. A card can share it with the list next to the circle.
   const shown = active === undefined ? own : active;
   const setShown = onActive ?? setOwn;
+  const isOpen = search === 'looking' || search === 'none';
   return (
     <svg viewBox={viewBox} role="img" aria-label={describe(people) || 'Three people in a circle'} className={className}>
+      {search === 'looking' && [0, 1, 2].map((i) => (
+        <circle key={i} cx={nodes[0][0]} cy={nodes[0][1]} r={NODE} className="radar" style={{ transformOrigin: `${nodes[0][0]}px ${nodes[0][1]}px`, '--delay': `${i * 600}ms` }} />
+      ))}
       {lines.map(({ path, end, turn }, i) => (
         <g
           key={i}
@@ -70,8 +76,8 @@ export default function SwapCircle({ people, drawing = false, hasTraveller = fal
           className={`circle-part ${COLORS[i].line} ${shown !== null && shown !== i ? 'opacity-25' : ''}`}
           style={{ '--leg': `${leg}s`, '--delay': `${delay + i * leg}s` }}
         >
-          <path data-line d={path} pathLength="1" className={drawing ? 'draw-line' : ''} />
-          <path d="M-7-5 0 0-7 5" strokeLinecap="round" transform={`translate(${end}) rotate(${turn})`} className={drawing ? 'draw-head' : ''} />
+          <path data-line d={path} pathLength="1" className={isOpen ? 'open-line' : drawing ? 'draw-line' : ''} />
+          <path d="M-7-5 0 0-7 5" strokeLinecap="round" transform={`translate(${end}) rotate(${turn})`} className={isOpen ? 'opacity-40' : drawing ? 'draw-head' : ''} />
         </g>
       ))}
       {hasTraveller && loop && (
@@ -83,6 +89,8 @@ export default function SwapCircle({ people, drawing = false, hasTraveller = fal
           <g
             key={i}
             textAnchor="middle"
+            className={i > 0 && search === 'looking' ? 'shimmer' : i > 0 && search === 'found' ? 'slide-person' : undefined}
+            style={{ '--from': i === 1 ? '36px' : '-36px', '--delay': `${(i - 1) * 90}ms` }}
             onPointerEnter={(event) => event.pointerType === 'mouse' && setShown(i)}
             onPointerLeave={(event) => event.pointerType === 'mouse' && setShown(null)}
             onPointerUp={(event) => event.pointerType !== 'mouse' && setShown(shown === i ? null : i)}
