@@ -14,9 +14,12 @@ export function RequireLogin() {
   return user ? <Outlet /> : <Navigate to="/login" replace state={{ from: pathname }} />;
 }
 
-// The forms are shown at once, without waiting for the login check.
+// The forms are shown at once, without waiting for the login check. Somebody who
+// still has to confirm the email gets that step first.
 export function GuestOnly() {
   const { user } = useAuth();
   const { state } = useLocation();
-  return user ? <Navigate to={state?.from ?? '/dashboard'} replace /> : <Outlet />;
+  if (!user) return <Outlet />;
+  const next = state?.from ?? '/dashboard';
+  return user.emailVerified ? <Navigate to={next} replace /> : <Navigate to="/verify-email" replace state={{ from: next === '/verify-email' ? '/dashboard' : next }} />;
 }

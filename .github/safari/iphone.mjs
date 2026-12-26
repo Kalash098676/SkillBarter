@@ -22,8 +22,8 @@ try {
   const tap = (where, name) => where.getByRole('button', { name, exact: true }).first().tap();
   step = 'sign up'; const ME = 'sahil@example.com'; await go(s, 'register');
   for (const [label, text] of [['Name', 'Sahil Rao'], ['Email', ME], ['City', 'Agra'], ['Password', PASSWORD]]) await s.getByLabel(label, { exact: true }).fill(text);
-  await s.locator('button[type=submit]').tap(); await s.waitForURL('**/dashboard');
-  await s.getByLabel('Code', { exact: true }).fill((await mailTo(ME, /your code to confirm/i)).text.match(/\d{6}/)[0]); await tap(s, 'Confirm email'); await s.getByText('Email confirmed').waitFor(); r.ok(true, 'sign up and email code');
+  await s.locator('button[type=submit]').tap(); await s.waitForURL('**/verify-email');
+  await s.getByLabel('Code', { exact: true }).fill((await mailTo(ME, /your code to confirm/i)).text.match(/\d{6}/)[0]); await s.getByText('Email confirmed').waitFor(); await s.getByRole('link', { name: 'Continue' }).tap(); await s.waitForURL('**/dashboard'); r.ok(true, 'sign up and email code');
   step = 'log in'; await go(t, 'login'); await t.getByLabel('Email').fill('tara@example.com'); await t.getByLabel('Password', { exact: true }).fill(PASSWORD); await t.locator('button[type=submit]').tap(); await t.waitForURL('**/dashboard'); r.ok(true, 'log in');
   step = 'profile'; await go(s, 'profile'); const part = (title) => s.locator('section', { has: s.getByRole('heading', { name: title, exact: true }) }).last();
   await tap(part('I can teach'), 'French'); await tap(part('I want to learn'), 'Gardening'); await tap(part('Languages'), 'Hindi'); for (const hour of ['6 pm', '7 pm', '8 pm']) await tap(s, hour);

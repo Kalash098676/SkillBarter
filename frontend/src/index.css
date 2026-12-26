@@ -489,6 +489,12 @@
       @apply border-ink;
     }
   }
+  .code-input {
+    @apply h-16 w-full text-center text-3xl font-semibold tabular-nums;
+    letter-spacing: 0.35em;
+    text-indent: 0.35em; /* the space after the last digit, so the code is in the middle */
+    &::placeholder { color: var(--color-line); }
+  }
   .link {
     @apply font-semibold text-brand underline decoration-1 underline-offset-4 hover:decoration-2;
   }
