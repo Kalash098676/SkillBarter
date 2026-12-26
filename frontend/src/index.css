@@ -271,7 +271,67 @@
     --color-line: rgb(255 255 255 / 0.4);
     --color-danger: #ffd9d3;
   }
-  .page-glow { background: linear-gradient(to bottom, var(--tone-soft), var(--color-mist) 30rem); }
+  .page-glow { background: color-mix(in srgb, var(--tone-soft) 65%, var(--color-mist)); }
+  /* Behind a whole page: colour in the corners, dots, and ripples like those of
+     the Ripple Tree. The glows are light versions of the page colours. */
+  .scene {
+    --glow-1: #7fd6b8;
+    --glow-2: var(--color-night-teal);
+    @apply pointer-events-none fixed inset-0 -z-10 overflow-hidden;
+    background:
+      radial-gradient(60rem 38rem at 0 0, color-mix(in srgb, var(--glow-1) 42%, transparent), transparent 70%),
+      radial-gradient(52rem 40rem at 100% 100%, color-mix(in srgb, var(--glow-2) 42%, transparent), transparent 70%),
+      radial-gradient(36rem 26rem at 100% 0, color-mix(in srgb, var(--color-night-sun) 30%, transparent), transparent 70%);
+    animation: fade 600ms ease-out;
+  }
+  .tone-coral > .scene { --glow-1: var(--color-night-coral); --glow-2: #bdb0f2; }
+  .tone-sun > .scene { --glow-1: var(--color-night-sun); --glow-2: var(--color-night-coral); }
+  .tone-teal > .scene { --glow-1: var(--color-night-teal); --glow-2: #bdb0f2; }
+  .tone-fitness > .scene { --glow-1: #f7b09a; --glow-2: var(--color-night-sun); }
+  .tone-career > .scene { --glow-1: #bdb0f2; --glow-2: var(--color-night-teal); }
+  .scene-dots,
+  .dotted::before {
+    @apply pointer-events-none absolute inset-0;
+    content: '';
+    background: radial-gradient(circle, color-mix(in srgb, var(--tone, var(--color-brand)) 26%, transparent) 1.2px, transparent 1.6px) 0 0 / 26px 26px;
+    mask-image: linear-gradient(115deg, black, transparent 38%, transparent 62%, black);
+  }
+  .dotted { @apply relative isolate; }
+  .dotted::before { @apply -z-10; }
+  .scene-ripples {
+    @apply absolute -bottom-72 -left-72 size-[44rem];
+    stroke: var(--tone);
+    stroke-width: 2;
+    circle {
+      transform-origin: center;
+      animation: ripple-in 900ms var(--ease-out) var(--delay) backwards;
+    }
+  }
+  .scene.is-dark {
+    @apply absolute;
+    background:
+      radial-gradient(46rem 34rem at 0 0, color-mix(in srgb, var(--color-teal) 75%, transparent), transparent 70%),
+      radial-gradient(46rem 34rem at 100% 100%, color-mix(in srgb, var(--color-coral) 70%, transparent), transparent 70%),
+      radial-gradient(34rem 26rem at 100% 0, color-mix(in srgb, var(--color-brand) 90%, transparent), transparent 70%),
+      var(--color-night);
+    .scene-dots { --tone: white; }
+    .scene-ripples {
+      @apply inset-0 m-auto size-[70rem] max-w-none;
+      left: 50%;
+      margin-left: -35rem;
+      top: 50%;
+      margin-top: -35rem;
+      stroke: rgb(255 255 255 / 0.4);
+      animation: breathe 9s ease-in-out infinite;
+    }
+  }
+  .scene-tile { @apply absolute hidden xl:block; }
+  /* The icon of the page once more, large and faint, on its band. */
+  .band-icon {
+    @apply absolute -bottom-8 left-1/2 -z-10 size-36 max-sm:hidden;
+    opacity: 0.13;
+    animation: bob 10s ease-in-out infinite;
+  }
   .tone-glow { background: radial-gradient(circle at 50% 0, var(--tone-soft), white 70%); }
   .night-glow {
     background:
@@ -300,10 +360,12 @@
       background: radial-gradient(circle, var(--cloud), transparent 65%);
       animation: cloud 18s ease-in-out infinite;
     }
-    &::before { --cloud: color-mix(in srgb, var(--color-teal) 16%, transparent); top: -10rem; left: -8rem; }
-    &::after { --cloud: color-mix(in srgb, var(--color-sun) 18%, transparent); right: -8rem; bottom: -12rem; animation-delay: -9s; }
-    &.is-warm::before { --cloud: color-mix(in srgb, var(--color-fitness) 14%, transparent); }
-    &.is-warm::after { --cloud: color-mix(in srgb, var(--color-career) 16%, transparent); }
+    &::before { --cloud: color-mix(in srgb, #7fd6b8 45%, transparent); top: -10rem; left: -8rem; }
+    &::after { --cloud: color-mix(in srgb, var(--color-night-sun) 38%, transparent); right: -8rem; bottom: -12rem; animation-delay: -9s; }
+    &.is-sunny::before { --cloud: color-mix(in srgb, var(--color-night-sun) 40%, transparent); }
+    &.is-sunny::after { --cloud: color-mix(in srgb, var(--color-night-coral) 35%, transparent); }
+    &.is-warm::before { --cloud: color-mix(in srgb, var(--color-night-coral) 34%, transparent); }
+    &.is-warm::after { --cloud: color-mix(in srgb, #bdb0f2 42%, transparent); }
   }
   .add-skill {
     @apply flex min-h-12 w-full items-center gap-3 rounded-xl border-2 border-dashed px-4 py-2 text-left;
@@ -593,6 +655,12 @@
   0%, 60% { transform: translateX(-110%); }
   100% { transform: translateX(320%); }
 }
+@keyframes breathe {
+  50% { transform: scale(1.12); }
+}
+@keyframes ripple-in {
+  from { opacity: 0; transform: scale(0.5); }
+}
 @keyframes bob {
   50% { transform: translateY(-12px) rotate(5deg); }
 }
@@ -819,6 +887,8 @@
 @media (max-width: 63.99rem), (hover: none) {
   .float-tile,
   .float-icon,
+  .band-icon,
+  .scene.is-dark .scene-ripples,
   .drift,
   .wave:not(:first-child),
   .tone-band::after {
@@ -827,6 +897,12 @@
   .aurora::before,
   .aurora::after {
     display: none;
+  }
+  /* The same colours, but painted once. */
+  .aurora {
+    background-image:
+      radial-gradient(circle at 0 0, color-mix(in srgb, #7fd6b8 38%, transparent), transparent 22rem),
+      radial-gradient(circle at 100% 100%, color-mix(in srgb, var(--color-night-sun) 34%, transparent), transparent 24rem);
   }
 }
 

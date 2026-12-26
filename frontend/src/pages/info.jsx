@@ -1,6 +1,9 @@
 // The three text pages of the footer, downloaded together.
 import { useEffect } from 'react';
 import { Link } from 'react-router';
+import ExampleCircle from '../components/ExampleCircle.jsx';
+import PageScene from '../components/PageScene.jsx';
+import Rings from '../components/Rings.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
 import SiteHeader from '../components/SiteHeader.jsx';
 import { usePageTitle } from '../hooks/usePageTitle.js';
@@ -11,18 +14,25 @@ const EMAIL = 'kalashtyagi23339@gmail.com';
 
 const EmailLink = () => <a href={`mailto:${EMAIL}`} className="link break-words">{EMAIL}</a>;
 
-function InfoPage({ title, children }) {
+function InfoPage({ title, tone = 'brand', aside, children }) {
   usePageTitle(title);
   // The braces matter: scrollTo returns a promise in new browsers, and an effect
   // may only return a function.
   useEffect(() => { window.scrollTo(0, 0); }, []);
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className={`tone-${tone} page-glow isolate flex min-h-dvh flex-col`}>
+      <PageScene />
       <SiteHeader />
-      <main className="page-in mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:py-14">
-        <div className="grid max-w-[65ch] gap-4 [&_h2]:mt-4 [&_h2]:text-xl [&_ul]:grid [&_ul]:list-disc [&_ul]:gap-2 [&_ul]:pl-5">
+      <main className="page-steps mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:py-12">
+        <header className="tone-band isolate mb-6 overflow-hidden rounded-xl px-5 py-8 sm:px-8 sm:py-10">
+          <Rings className="night-rings drift absolute -top-10 -right-8 -z-10 size-56" />
           <h1 className="text-2xl sm:text-3xl">{title}</h1>
+        </header>
+        <div className={aside ? 'grid items-start gap-6 lg:grid-cols-[1fr_22rem]' : ''}>
+        <div className="card grid min-w-0 gap-4 p-5 sm:p-8 *:max-w-[65ch] [&_h2]:mt-4 [&_h2]:text-xl [&_ul]:grid [&_ul]:list-disc [&_ul]:gap-2 [&_ul]:pl-5 [&>h2:first-child]:mt-0">
           {children}
+        </div>
+        {aside}
         </div>
       </main>
       <SiteFooter />
@@ -32,7 +42,7 @@ function InfoPage({ title, children }) {
 
 export function About() {
   return (
-    <InfoPage title="About SkillCircle">
+    <InfoPage title="About SkillCircle" aside={<ExampleCircle />}>
       <p>
         SkillCircle helps adults learn from each other online without paying. You list what you can teach and what you
         want to learn, and it looks for people who fit.
@@ -59,7 +69,7 @@ export function About() {
 // whenever the text changes.
 export function Privacy() {
   return (
-    <InfoPage title="Privacy">
+    <InfoPage title="Privacy" tone="teal">
       <p>This page explains what SkillCircle stores about you, who can see it, and which other services are involved.</p>
       <p className="text-sm text-ink-soft">Last changed on 26 December 2026</p>
       <h2>Who is responsible</h2>
@@ -107,7 +117,7 @@ export function Privacy() {
 
 export function Contact() {
   return (
-    <InfoPage title="Contact">
+    <InfoPage title="Contact" tone="career">
       <h2>Write to us</h2>
       <p>For any question, write to {OWNER} at <EmailLink />.</p>
       <h2>A problem with a member or a class</h2>

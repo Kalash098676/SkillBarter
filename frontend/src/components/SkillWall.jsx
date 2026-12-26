@@ -17,7 +17,7 @@ const isWide = (name) => name === 'Tech';
 // Every skill in the colour of its category. Choosing one fills in the search below.
 export default function SkillWall({ user, onPick }) {
   return (
-    <section className="bg-white">
+    <section className="dotted bg-white">
       <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">
         <Reveal>
           <h2 className="heading-line text-2xl sm:text-3xl">What do you want to learn?</h2>

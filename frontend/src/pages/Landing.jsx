@@ -1,9 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowRightIcon, GiftIcon, GraduationCapIcon, HandCoinsIcon, MicrophoneIcon } from '@phosphor-icons/react';
 import { Link, useLocation } from 'react-router';
-import notesSmall from '../assets/class-notes-480.webp';
-import notesLarge from '../assets/class-notes-960.webp';
-import notesWide from '../assets/class-notes-1400.webp';
 import talkSmall from '../assets/class-talk-480.webp';
 import talkLarge from '../assets/class-talk-960.webp';
 import talkWide from '../assets/class-talk-1400.webp';
@@ -11,6 +8,7 @@ import AppTour from '../components/AppTour.jsx';
 import ClassPhotos from '../components/ClassPhotos.jsx';
 import Clip from '../components/Clip.jsx';
 import FloatingSkills from '../components/FloatingSkills.jsx';
+import PageScene from '../components/PageScene.jsx';
 import ExampleCircle from '../components/ExampleCircle.jsx';
 import Reveal from '../components/Reveal.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
@@ -34,11 +32,7 @@ const credits = [
 function LastCall({ user }) {
   return (
     <section className="relative isolate bg-night text-white">
-      <div className="absolute inset-0 -z-10">
-        <Clip name="circle" photo={{ src: notesWide, srcSet: `${notesSmall} 480w, ${notesLarge} 960w, ${notesWide} 1400w` }} sizes={BEHIND_TEXT}>
-          <div className="absolute inset-0 bg-night/75" />
-        </Clip>
-      </div>
+      <PageScene isDark />
       <Reveal className="pointer-events-none mx-auto grid max-w-6xl justify-items-center gap-6 px-4 py-24 text-center *:pointer-events-auto sm:py-32">
         <h2 className="max-w-2xl text-2xl sm:text-3xl">Somebody wants to learn what you already know.</h2>
         <Link to={user ? '/matches' : '/register'} className="btn btn-light min-h-12 px-5">
