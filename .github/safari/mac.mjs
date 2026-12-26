@@ -1,7 +1,7 @@
 // One member goes through the app in real Safari. The other person answers
 // through the API, because only one Safari can be driven at a time.
 import { createRequire } from 'node:module';
-import { PAGES, PASSWORD, U, WIDE, mailTo, report, startApp, wait } from './app.mjs';
+import { PAGES, PASSWORD, U, WIDE, mailTo, report, requests, startApp, wait } from './app.mjs';
 
 const need = createRequire(`${process.env.TOOLS ?? process.cwd()}/`);
 const { Builder, By, until } = need('selenium-webdriver');
@@ -152,7 +152,25 @@ try {
     const now = await js(`return { path: location.pathname, from: history.state?.usr?.from, letters: [...document.querySelectorAll('input')].map((one) => one.value.length), log: window.__log, page: document.body.innerText.replace(/\\s*\\n+\\s*/g, ' | ').slice(0, 200) }`);
     r.info(`log in: ${JSON.stringify(now)}`); throw error;
   });
-  await d.navigate().refresh(); await see('Hi, Sahil'); r.ok(true, 'log in again and stay logged in after a reload');
+  // A reload right after the login failed once here and never in Chrome, so do it
+  // several times, and say what the page and the server did when it fails.
+  const ROUNDS = 8; let stayed = 0;
+  for (let round = 1; round <= ROUNDS; round += 1) {
+    if (round > 1) {
+      await press(button('Log out')); await at('/login');
+      for (const [label, text] of [['Email', ME], ['Password', PASSWORD]]) await (await find(field(label))).sendKeys(text);
+      await press("//button[@type='submit']"); await at('/dashboard');
+    }
+    const from = requests.length;
+    await d.navigate().refresh();
+    if (await see('Hi, Sahil').then(() => true, () => false)) { stayed += 1; continue; }
+    const now = await js(`return { path: location.pathname, ready: document.readyState, reloaded: sessionStorage.getItem('skillcircle:reloaded'), files: performance.getEntriesByType('resource').map((one) => one.name.split('/').pop().slice(0, 24) + ' ' + (one.responseStatus ?? '')), html: document.getElementById('root')?.innerHTML.length, page: document.body.innerText.replace(/\\s*\\n+\\s*/g, ' | ').slice(0, 200) }`).catch((error) => String(error.message));
+    r.info(`reload ${round}: ${JSON.stringify(now)}; server: ${requests.slice(from).join(', ') || 'nothing'}`);
+    await d.navigate().refresh(); const isBack = await see('Hi, Sahil').then(() => true, () => false);
+    r.info(`reload ${round}: a second reload ${isBack ? 'shows the dashboard' : 'does not help'}`);
+    if (!isBack) break;
+  }
+  r.ok(stayed === ROUNDS, `log in again and stay logged in after a reload, ${stayed} of ${ROUNDS} times`);
 
   // Last, so that a problem there does not touch the rest: a real call between
   // this Safari and a Chrome, both with a test camera.

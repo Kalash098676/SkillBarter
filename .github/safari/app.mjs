@@ -8,6 +8,8 @@ export const U = `http://localhost:${PORT}/`;
 export const PASSWORD = 'longenough1';
 export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export const mails = [];
+// What the server got and answered: "GET /api/auth/me 200 cookie". No values.
+export const requests = [];
 
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (url, options) => {
@@ -52,7 +54,12 @@ export async function startApp() {
   const api = createApp();
   const site = express();
   const dist = fileURLToPath(new URL('frontend/dist', ROOT));
-  site.use((req, res, next) => (req.url.startsWith('/api') ? api(req, res) : next()));
+  site.use((req, res, next) => {
+    if (!req.url.startsWith('/api')) return next();
+    const line = `${req.method} ${req.url} ${/sc_token=./.test(req.headers.cookie ?? '') ? 'cookie' : 'no cookie'}`;
+    res.on('close', () => requests.push(`${line} ${res.writableFinished ? res.statusCode : 'cut off'}`));
+    return api(req, res);
+  });
   site.use(express.static(dist, { index: false }));
   site.get('/{*path}', (_req, res) => res.sendFile('index.html', { root: dist }));
   const server = await new Promise((resolve) => { const s = site.listen(PORT, () => resolve(s)); });
