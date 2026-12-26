@@ -33,6 +33,7 @@ function Conversation({ id }) {
   const { data, error, reload, refresh } = useApi(`/chats/${id}`);
   const { busy, error: sendError, run } = useAction();
   const [text, setText] = useState('');
+  const [isReporting, setReporting] = useState(false);
   const listRef = useRef(null);
   usePolling(refresh, 4_000);
   usePageTitle(data ? `Chat with ${data.person.name}` : 'Chat');
@@ -118,7 +119,9 @@ function Conversation({ id }) {
           <p className="border-t border-line p-4 text-center text-ink-soft">{closedReason(data)}</p>
         )}
       </section>
-      {!data.person.isDeleted && <div className="mt-1"><ReportMember userId={id} name={data.person.name} /></div>}
+      {!data.person.isDeleted && (isReporting
+        ? <ReportMember userId={id} name={data.person.name} onClose={() => setReporting(false)} />
+        : <button type="button" className="btn btn-plain -ml-2 text-sm" onClick={() => setReporting(true)}>Report {data.person.name}</button>)}
     </>
   );
 }

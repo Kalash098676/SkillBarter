@@ -92,9 +92,9 @@ try {
   step = 'accept'; const swap = await app.models.Swap.findOne(); await app.tara('POST', `swaps/${swap._id}/accept`);
   await mailTo(ME, /See your classes/); await open('swaps'); await see('Booked for'); r.ok(true, 'accepted swap shows the booked classes');
 
-  step = 'classes'; await open('classes'); const join = `//article[contains(., 'Gardening')]//a[normalize-space()='Join video call']`;
-  const link = await (await find(join)).getAttribute('href'); r.ok(link.startsWith('https://meet.ffmuc.net/'), 'class card has the call link'); await see('No login needed');
-  await press(`//article[contains(., 'Gardening')]${button('Change time')}`); await find(`//article[contains(., 'Gardening')]//*[@role='group']`); r.ok(true, 'change time opens');
+  step = 'classes'; await open('classes'); const card = `//article[contains(., 'Gardening')]`; const join = `${card}//a[normalize-space()='Join video call']`;
+  const link = await (await find(`${card}//a[normalize-space()='Video link']`)).getAttribute('href'); r.ok(link.startsWith('https://meet.ffmuc.net/'), 'class card has the call link');
+  await press(`${card}//button[@aria-haspopup='menu']`); await press(`${card}${button('Change time')}`); await find(`${card}//*[@role='group']`); r.ok(true, 'change time opens from the menu');
 
   step = 'chat'; await open('chats'); await press(`//main//a[contains(@href, '/chats/')]`);
   const box = await find(`//textarea[@aria-label='Message']`); await box.sendKeys('Hello from Safari\n'); await see('Hello from Safari');
@@ -113,8 +113,8 @@ try {
   }
 
   await d.manage().window().setRect({ width: 1280, height: 860, x: 0, y: 0 });
-  step = 'call tab'; await open('classes'); const home = await d.getWindowHandle(); await press(join);
-  await d.wait(async () => (await d.getAllWindowHandles()).length === 2, 10000); r.ok(true, 'Join video call opens a new tab');
+  step = 'call tab'; await app.models.Session.updateMany({}, { startTime: new Date(Date.now() + 10 * 60_000) }); await open('classes'); await see('No login needed'); const home = await d.getWindowHandle(); await press(join);
+  await d.wait(async () => (await d.getAllWindowHandles()).length === 2, 10000); r.ok(true, 'Join video call is there 10 minutes before the class, and opens a new tab');
   await d.switchTo().window((await d.getAllWindowHandles()).find((one) => one !== home)); await d.close(); await d.switchTo().window(home);
 
   step = 'finish class'; await app.endClasses(); await open('classes'); await wait(1000);

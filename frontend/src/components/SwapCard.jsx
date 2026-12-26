@@ -6,6 +6,7 @@ import { useAction } from '../hooks/useAction.js';
 import { toPeople } from '../utils/people.js';
 import { formatDayTime } from '../utils/time.js';
 import { pointAt } from '../utils/pointAt.js';
+import ActionMenu from './ActionMenu.jsx';
 import BookingForm from './BookingForm.jsx';
 import Burst from './Burst.jsx';
 import ReportMember from './ReportMember.jsx';
@@ -59,6 +60,8 @@ export default function SwapCard({ swap, myId, isJustActive, onChange }) {
   const { busy, error, run } = useAction();
   const { ask } = usePopup();
   const [isBooking, setIsBooking] = useState(false);
+  const [reported, setReported] = useState(null); // the member a report is written about
+  const menu = useRef(null);
   const [active, setActive] = useState(null); // the teacher pointed at
 
   const isMe = (id) => id === myId;
@@ -83,6 +86,19 @@ export default function SwapCard({ swap, myId, isJustActive, onChange }) {
 
   const myClass = swap.links.find((link) => isMe(link.student));
   const canBook = swap.status === 'active' && myClass && !myClass.session;
+  const hasLinks = swap.status === 'active' && swap.links.some((link) => link.session?.status === 'booked' && (isMe(link.teacher) || isMe(link.student)));
+  const chats = ['pending', 'active', 'completed'].includes(swap.status)
+    ? reachable.map((member) => ({ label: `Message ${member.name.split(' ')[0]}`, to: `/chats/${member.id}` }))
+    : [];
+  // One main button and one other one. Everything else is in the menu.
+  const isAnswering = needsMe || (isBooking && canBook);
+  const more = [
+    ...(isAnswering ? chats : []),
+    ...(hasLinks && canBook ? [{ label: 'See video links', to: '/classes' }] : []),
+    ...(swap.status === 'active' ? [{ label: 'End swap', onSelect: end, isRisky: true }] : []),
+    ...(swap.status === 'pending' && isSender ? [{ label: 'Withdraw request', onSelect: end, isRisky: true }] : []),
+    ...reachable.map((member) => ({ label: `Report ${member.name}`, onSelect: () => setReported(member) })),
+  ];
 
   return (
     <article ref={card} className={`card card-lift accent-line scroll-mt-20 scroll-mb-24 p-5 sm:p-6 ${ACCENT[swap.status] ?? (swap.type === 'circle' ? 'is-circle' : 'is-pair')}`}>
@@ -142,23 +158,13 @@ export default function SwapCard({ swap, myId, isJustActive, onChange }) {
             {isBooking ? 'Close' : 'Choose a time'}
           </button>
         )}
-        {swap.status === 'active' && swap.links.some((link) => link.session?.status === 'booked' && (isMe(link.teacher) || isMe(link.student))) && (
-          <Link to="/classes" className={`btn ${canBook ? 'btn-quiet' : 'btn-primary'}`}>See video links</Link>
-        )}
-        {['pending', 'active', 'completed'].includes(swap.status) &&
-          reachable.map((member) => (
-            <Link key={member.id} to={`/chats/${member.id}`} className="btn btn-quiet">Message {member.name.split(' ')[0]}</Link>
-          ))}
-        {(swap.status === 'active' || (swap.status === 'pending' && isSender)) && (
-          <button type="button" className="btn btn-plain" disabled={busy} onClick={end}>
-            {swap.status === 'active' ? 'End swap' : 'Withdraw request'}
-          </button>
-        )}
+        {hasLinks && !canBook && <Link to="/classes" className="btn btn-primary">See video links</Link>}
+        {!isAnswering && chats.length === 1 && <Link to={chats[0].to} className="btn btn-quiet">{chats[0].label}</Link>}
+        {!isAnswering && chats.length > 1 && <ActionMenu isMain text="Message" hint="someone in this circle" items={chats.map(({ label, to }) => ({ label: label.replace('Message ', ''), to }))} />}
+        {more.length > 0 && <ActionMenu ref={menu} items={more} disabled={busy} />}
       </div>
       {error && <p role="alert" className="mt-3 text-danger">{error}</p>}
-      <div className="mt-3 flex flex-wrap gap-x-5">
-        {reachable.map((member) => <ReportMember key={member.id} userId={member.id} name={member.name} />)}
-      </div>
+      {reported && <ReportMember key={reported.id} userId={reported.id} name={reported.name} onClose={() => { setReported(null); menu.current?.focus(); }} />}
     </article>
   );
 }

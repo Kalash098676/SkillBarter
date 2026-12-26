@@ -356,6 +356,14 @@
   }
   /* For actions that matter less than the buttons next to them. */
   .btn-plain { @apply border-transparent px-2 text-ink-soft underline-offset-4 enabled:hover:text-ink enabled:hover:underline; }
+  /* ActionMenu.jsx */
+  .menu {
+    @apply absolute top-full mt-1 grid w-max max-w-[min(18rem,80vw)] min-w-48 scroll-mt-20 scroll-mb-24 rounded-xl border border-line bg-white p-1.5 shadow-float;
+    animation: rise 160ms var(--ease-out);
+  }
+  .menu-item { @apply flex min-h-11 w-full items-center rounded-lg px-3 py-2 text-left font-semibold break-words transition-colors hover:bg-mist focus-visible:bg-mist focus-visible:-outline-offset-2; }
+  /* The open menu lies over the cards that follow. */
+  .card-lift:has([role='menu']) { @apply z-20; }
   .chat-log {
     background:
       radial-gradient(circle, color-mix(in srgb, var(--tone) 16%, transparent) 1.2px, transparent 1.6px) 0 0 / 26px 26px,

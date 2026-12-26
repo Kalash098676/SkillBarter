@@ -23,6 +23,9 @@ export function dayLabel(value, now = Date.now()) {
 // For lists with little space: the time today, otherwise the day.
 export const formatRecent = (value, now = Date.now()) => (dayKey(value) === dayKey(now) ? formatTime(value) : dayLabel(value, now));
 
+// The call is the main action from 15 minutes before a class until its end.
+export const canJoin = ({ startTime, endTime }, now = Date.now()) => now >= new Date(startTime) - 15 * 60_000 && now < new Date(endTime);
+
 // How long until a class starts, in one unit. now: milliseconds.
 export function startsIn(value, now = Date.now()) {
   const minutes = Math.max(1, Math.ceil((new Date(value) - now) / 60_000));

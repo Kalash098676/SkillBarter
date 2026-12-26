@@ -3,27 +3,21 @@ import { api } from '../api/client.js';
 import { useAction } from '../hooks/useAction.js';
 import ReasonForm from './ReasonForm.jsx';
 
-export default function ReportMember({ userId, name }) {
-  const [state, setState] = useState('closed'); // closed | open | sent
+// Opened from the menu of a card. onClose: closed without sending.
+export default function ReportMember({ userId, name, onClose }) {
+  const [isSent, setSent] = useState(false);
   const { busy, error, run } = useAction();
 
-  if (state === 'sent') return <p role="status" className="text-sm text-ink-soft">Report about {name} sent. An admin will review it.</p>;
-  if (state === 'closed') {
-    return (
-      <button type="button" className="min-h-11 text-sm text-ink-soft underline underline-offset-4 hover:text-ink" onClick={() => setState('open')}>
-        Report {name}
-      </button>
-    );
-  }
+  if (isSent) return <p role="status" className="mt-4 text-ink-soft">Report about {name} sent. An admin will review it.</p>;
   return (
     <ReasonForm
       label={`Why are you reporting ${name}?`}
       note="Only admins can see this."
       busy={busy}
       error={error}
-      onClose={() => setState('closed')}
+      onClose={onClose}
       onSend={async (reason) => {
-        if (await run(() => api.post(`/users/${userId}/report`, { reason }))) setState('sent');
+        if (await run(() => api.post(`/users/${userId}/report`, { reason }))) setSent(true);
       }}
     />
   );
