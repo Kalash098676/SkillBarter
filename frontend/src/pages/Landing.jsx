@@ -10,6 +10,7 @@ import talkWide from '../assets/class-talk-1400.webp';
 import AppTour from '../components/AppTour.jsx';
 import ClassPhotos from '../components/ClassPhotos.jsx';
 import Clip from '../components/Clip.jsx';
+import FloatingSkills from '../components/FloatingSkills.jsx';
 import ExampleCircle from '../components/ExampleCircle.jsx';
 import Reveal from '../components/Reveal.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
@@ -76,27 +77,28 @@ export default function Landing() {
                 <span className="rise block">Teach what you know. </span>
                 <span className="rise block" style={{ '--delay': '180ms' }}>Learn what you don’t.</span>
               </h1>
-              <p className="mt-4 max-w-lg text-lg">
+              <p className="rise mt-4 max-w-lg text-lg" style={{ '--delay': '320ms' }}>
                 SkillCircle finds the people who make a fair swap possible, even when it takes three. No money changes hands.
               </p>
-              <div className="mt-6 flex flex-wrap gap-3">
+              <div className="rise mt-6 flex flex-wrap gap-3" style={{ '--delay': '440ms' }}>
                 <Link to={user ? '/dashboard' : '/register'} className="btn btn-light min-h-12 px-5">{user ? 'Go to your dashboard' : 'Create account'}<ArrowRightIcon className="size-5" aria-hidden="true" /></Link>
                 <a href="#speak" className="btn btn-outline min-h-12 px-5"><MicrophoneIcon className="size-5" aria-hidden="true" />Find a match by voice</a>
               </div>
             </div>
-            <div className="mx-auto w-full max-w-md min-w-0">
+            <div className="rise relative mx-auto w-full max-w-md min-w-0" style={{ '--delay': '120ms' }}>
               <ExampleCircle />
+              <FloatingSkills />
             </div>
           </div>
         </section>
 
         <SkillStrip />
-        <div className="bg-tint-green"><Reveal><AppTour /></Reveal></div>
+        <div className="aurora bg-tint-green"><Reveal><AppTour /></Reveal></div>
         <SkillWall user={user} onPick={(want) => setPick({ want })} />
         <Reveal><FindByVoice user={user} pick={pick} /></Reveal>
         <section className="relative isolate overflow-hidden bg-night text-white">
           <Reveal className="mx-auto grid max-w-6xl gap-x-16 gap-y-8 px-4 py-14 sm:py-20 lg:grid-cols-[1fr_1.6fr] lg:items-center">
-            <Rings className="night-rings absolute -bottom-28 -left-32 -z-10 size-64 max-sm:hidden" />
+            <Rings className="night-rings drift absolute -bottom-28 -left-32 -z-10 size-64 max-sm:hidden" />
             <div>
               <h2 className="text-2xl sm:text-3xl">No match yet? Use a credit.</h2>
               <p className="mt-2 max-w-lg text-night-soft">
@@ -106,7 +108,7 @@ export default function Landing() {
             <ul className="grid gap-4 sm:grid-cols-3">
               {credits.map(({ icon: Icon, amount, text, color }) => (
                 <li key={amount} className={`night-card ${color}`}>
-                  <Icon weight="fill" className="size-8" aria-hidden="true" />
+                  <Icon weight="fill" className="float-icon size-8" aria-hidden="true" />
                   <p className="mt-4 text-xl font-semibold tabular-nums">{amount}</p>
                   <p className="mt-1 text-night-soft">{text}</p>
                 </li>

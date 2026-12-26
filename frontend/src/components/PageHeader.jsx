@@ -10,7 +10,7 @@ export default function PageHeader({ title, action, icon: Icon, tone = 'brand', 
       {Icon && <Rings className="night-rings drift absolute -top-8 -right-6 -z-10 size-44" />}
       <div className="flex min-w-0 items-center gap-4">
         {Icon && (
-          <span className="badge-in grid size-12 shrink-0 place-items-center rounded-xl bg-white text-(--tone)">
+          <span className="header-icon grid size-12 shrink-0 place-items-center rounded-xl bg-white text-(--tone)">
             <Icon weight="fill" className="size-6" aria-hidden="true" />
           </span>
         )}

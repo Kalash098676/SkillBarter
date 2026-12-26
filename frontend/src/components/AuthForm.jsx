@@ -30,8 +30,8 @@ export default function AuthForm({ title, intro, notice, fields, submitLabel, bu
       <form onSubmit={handleSubmit} noValidate className="mt-6 grid gap-5">
         {notice && !message && <p role="status" className="rounded-lg bg-brand-soft px-4 py-3">{notice}</p>}
         {message && <p role="alert" className="rounded-lg bg-danger-soft px-4 py-3 text-danger">{message}</p>}
-        {fields.map((field) => (
-          <FormField key={field.name} error={errors[field.name]} {...field} />
+        {fields.map((field, i) => (
+          <div key={field.name} className="rise" style={{ '--delay': `${100 + i * 60}ms` }}><FormField error={errors[field.name]} {...field} /></div>
         ))}
         <button type="submit" className="btn btn-primary" disabled={busy}>
           {busy ? busyLabel : submitLabel}

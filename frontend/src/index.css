@@ -246,8 +246,23 @@
 
   /* The band at the top of a page, in the colour of that page. */
   .tone-band {
+    @apply relative;
     color: white;
     background: linear-gradient(110deg, var(--tone), color-mix(in srgb, var(--tone) 62%, var(--color-night)));
+  }
+  /* A soft light that passes over the band now and then. */
+  .tone-band::after {
+    @apply pointer-events-none absolute inset-y-0 left-0 w-1/3;
+    content: '';
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.16), transparent);
+    transform: translateX(-110%);
+  }
+  .tone-band::after { animation: sheen 9s ease-in-out 1s infinite; }
+  /* The same on a button. It is a background, so it never leaves the button. */
+  .btn-primary::before {
+    @apply pointer-events-none absolute inset-0 rounded-[inherit];
+    content: '';
+    background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.22), transparent) -80% 0 / 45% 100% no-repeat;
   }
   /* The same words and links on a dark background. */
   .on-dark {
@@ -270,6 +285,26 @@
     border-color: color-mix(in srgb, var(--tone) 22%, transparent);
   }
   .tone-panel .skill-tag { background: white; }
+  .float-tile {
+    @apply grid size-12 place-items-center rounded-xl bg-white shadow-float;
+    color: var(--cat);
+    animation: bob var(--time) ease-in-out var(--delay) infinite;
+  }
+  /* Two soft clouds of colour that move slowly behind a section. */
+  .aurora {
+    @apply relative isolate overflow-hidden;
+    &::before,
+    &::after {
+      @apply pointer-events-none absolute -z-10 size-[34rem] rounded-full;
+      content: '';
+      background: radial-gradient(circle, var(--cloud), transparent 65%);
+      animation: cloud 18s ease-in-out infinite;
+    }
+    &::before { --cloud: color-mix(in srgb, var(--color-teal) 16%, transparent); top: -10rem; left: -8rem; }
+    &::after { --cloud: color-mix(in srgb, var(--color-sun) 18%, transparent); right: -8rem; bottom: -12rem; animation-delay: -9s; }
+    &.is-warm::before { --cloud: color-mix(in srgb, var(--color-fitness) 14%, transparent); }
+    &.is-warm::after { --cloud: color-mix(in srgb, var(--color-career) 16%, transparent); }
+  }
   .add-skill {
     @apply flex min-h-12 w-full items-center gap-3 rounded-xl border-2 border-dashed px-4 py-2 text-left;
     border-color: color-mix(in srgb, var(--tone) 45%, transparent);
@@ -459,6 +494,10 @@
       > .row-arrow { transform: translateX(4px); }
     }
     .chip:hover:not(:disabled) { transform: translateY(-1px); }
+    .stat:hover .stat-icon > svg,
+    .wall-card:hover .wall-icon > svg,
+    .card-lift:hover .skill-tile > svg { animation: wiggle 500ms ease-in-out; }
+    .night-card:hover .float-icon { animation-play-state: paused; }
     .add-skill:hover { background: var(--tone-soft); border-color: var(--tone); }
     .add-skill:hover > svg { transform: rotate(90deg); }
   }
@@ -523,6 +562,57 @@
 }
 @keyframes draw {
   from { stroke-dashoffset: 1; }
+}
+
+/* The parts of a page arrive one after another. */
+.page-steps > * {
+  animation: rise 380ms var(--ease-out) var(--step, 0ms) backwards;
+  &:nth-child(2) { --step: 70ms; }
+  &:nth-child(3) { --step: 140ms; }
+  &:nth-child(4) { --step: 210ms; }
+  &:nth-child(n + 5) { --step: 280ms; }
+}
+/* Cards below the screen come in while scrolling. Browsers without this simply
+   show them. Cards with an animation of their own are left alone. */
+@supports (animation-timeline: view()) {
+  .page-steps > * .card:not(.rise, .rise *) {
+    animation: come-in linear backwards;
+    animation-timeline: view();
+    animation-range: entry 0px entry 140px;
+  }
+}
+@keyframes come-in {
+  from { opacity: 0.2; transform: translateY(28px) scale(0.98); }
+}
+.header-icon { animation: pop 520ms var(--ease-out) 120ms backwards; }
+@keyframes pop {
+  0% { opacity: 0; transform: scale(0.4) rotate(-18deg); }
+  65% { opacity: 1; transform: scale(1.12) rotate(4deg); }
+}
+@keyframes sheen {
+  0%, 60% { transform: translateX(-110%); }
+  100% { transform: translateX(320%); }
+}
+@keyframes bob {
+  50% { transform: translateY(-12px) rotate(5deg); }
+}
+@keyframes cloud {
+  50% { transform: translate(5rem, 3rem) scale(1.15); }
+}
+@keyframes wiggle {
+  30% { transform: rotate(-10deg); }
+  70% { transform: rotate(8deg); }
+}
+.float-icon { animation: bob 6s ease-in-out infinite; }
+.night-card:nth-child(2) .float-icon { animation-delay: -2s; }
+.night-card:nth-child(3) .float-icon { animation-delay: -4s; }
+/* The icon of the page that was just opened in the phone tab bar. */
+.is-active .tab-icon > svg { animation: pop 420ms var(--ease-out); }
+@media (hover: hover) {
+  .btn-primary:hover:not(:disabled)::before { animation: sheen-once 700ms ease-out; }
+}
+@keyframes sheen-once {
+  to { background-position: 180% 0; }
 }
 
 @keyframes grow-up {

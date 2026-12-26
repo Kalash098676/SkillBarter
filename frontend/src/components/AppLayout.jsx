@@ -103,7 +103,7 @@ export default function AppLayout() {
       {/* Extra space at the bottom, so the phone tab bar never covers content. */}
       <main className="mx-auto max-w-5xl px-4 pt-6 pb-28 sm:pt-8 lg:pb-16">
         <VerifyBanner />
-        <div key={pathname} className="page-in"><Outlet /></div>
+        <div key={pathname} className="page-steps"><Outlet /></div>
       </main>
 
       <nav ref={bottom.list} aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-6 border-t border-line bg-white pb-[env(safe-area-inset-bottom)] lg:hidden">
