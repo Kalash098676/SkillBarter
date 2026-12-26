@@ -140,26 +140,31 @@ try {
   step = 'log in';
   await d.wait(() => js(`return document.readyState === 'complete' && Boolean(document.querySelector('input[type=password]')) && document.getAnimations().every((one) => one.playState !== 'running' || one.effect.getTiming().iterations === Infinity)`), 5000).catch(() => r.info('log in: the page did not come to rest in 5 s'));
   // Counts what the page really gets, to tell a lost click from a refused login.
-  await js(`window.__log = []; for (const type of ['click', 'submit']) document.addEventListener(type, (e) => __log.push(type + ' ' + e.target.tagName), true);
-    const real = window.fetch; window.fetch = async (...args) => { const res = await real(...args); __log.push(args[0] + ' ' + res.status); return res; };`);
-  for (const [label, text] of [['Email', ME], ['Password', PASSWORD]]) {
-    const input = await find(field(label)); await input.sendKeys(text);
-    const typed = await input.getAttribute('value');
-    if (typed !== text) { r.info(`log in: ${label} got ${typed.length} of ${text.length} letters, typed again`); await input.clear(); await input.sendKeys(text); }
-  }
-  await press("//button[@type='submit']");
-  await at('/dashboard').catch(async (error) => {
-    const now = await js(`return { path: location.pathname, from: history.state?.usr?.from, letters: [...document.querySelectorAll('input')].map((one) => one.value.length), log: window.__log, page: document.body.innerText.replace(/\\s*\\n+\\s*/g, ' | ').slice(0, 200) }`);
-    r.info(`log in: ${JSON.stringify(now)}`); throw error;
-  });
-  // A reload right after the login failed once here and never in Chrome, so do it
-  // several times, and say what the page and the server did when it fails.
+  const logIn = async (name) => {
+    const from = requests.length;
+    await js(`if (!window.__log) { for (const type of ['click', 'submit']) document.addEventListener(type, (e) => __log.push(type + ' ' + e.target.tagName), true);
+      const real = window.fetch; window.fetch = async (...args) => { const res = await real(...args); __log.push(args[0] + ' ' + res.status); return res; }; } window.__log = [];`);
+    for (const [label, text] of [['Email', ME], ['Password', PASSWORD]]) {
+      const input = await find(field(label)); await input.sendKeys(text);
+      const typed = await input.getAttribute('value');
+      if (typed !== text) { r.info(`${name}: ${label} got ${typed.length} of ${text.length} letters, typed again`); await input.clear(); await input.sendKeys(text); }
+    }
+    await press("//button[@type='submit']");
+    if (await at('/dashboard').then(() => true, () => false)) return true;
+    const now = await js(`const button = document.querySelector('[type=submit]'); return { path: location.pathname, from: history.state?.usr?.from, letters: [...document.querySelectorAll('input')].map((one) => one.value.length), button: button && button.innerText + (button.disabled ? ' (off)' : ''), log: window.__log, page: document.body.innerText.replace(/\\s*\\n+\\s*/g, ' | ').slice(0, 200) }`).catch((error) => String(error.message));
+    r.info(`${name}: ${JSON.stringify(now)}; server: ${requests.slice(from).join(', ') || 'nothing'}`);
+    return false;
+  };
+  // This failed a few times here and never in Chrome, so do it several times, and
+  // say what the page and the server did when it fails.
   const ROUNDS = 8; let stayed = 0;
   for (let round = 1; round <= ROUNDS; round += 1) {
-    if (round > 1) {
-      await press(button('Log out')); await at('/login');
-      for (const [label, text] of [['Email', ME], ['Password', PASSWORD]]) await (await find(field(label))).sendKeys(text);
-      await press("//button[@type='submit']"); await at('/dashboard');
+    // Later rounds log out without loading the page again, and type at once.
+    if (round > 1) { await press(button('Log out')); await at('/login'); }
+    if (!(await logIn(`log in ${round}`))) {
+      const again = await d.findElements(By.xpath("//button[@type='submit']")); if (again.length) await d.executeScript('arguments[0].click()', again[0]);
+      r.info(`log in ${round}: a click from inside the page ${await at('/dashboard').then(() => 'works', () => 'does not help')}`);
+      break;
     }
     const from = requests.length;
     await d.navigate().refresh();
