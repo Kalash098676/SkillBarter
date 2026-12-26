@@ -433,6 +433,12 @@
     background: var(--tone-soft);
     border-color: color-mix(in srgb, var(--tone) 22%, transparent);
   }
+  /* What has to be done next: the loudest thing on the dashboard. */
+  .todo {
+    @apply flex flex-wrap items-center gap-4 rounded-xl border-2 p-4 sm:p-5;
+    background: var(--tone-soft);
+    border-color: var(--tone);
+  }
   .stat-icon,
   .skill-tile {
     transition: background-color 220ms, color 220ms, transform 220ms var(--ease-out);

@@ -10,7 +10,7 @@ export default function WeekStrip({ sessions }) {
     return { date, count: open.filter((session) => dayKey(session.startTime) === dayKey(date)).length };
   });
   return (
-    <ol className="mb-4 grid grid-cols-7 gap-1 sm:gap-2" aria-label="Your next seven days">
+    <ol className="-mx-1 grid grid-cols-7 gap-0.5 sm:mx-0 sm:gap-2" aria-label="Your next seven days">
       {days.map(({ date, count }, i) => {
         const content = (
           <>

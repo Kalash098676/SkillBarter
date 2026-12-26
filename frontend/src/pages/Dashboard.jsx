@@ -1,4 +1,4 @@
-import { ArrowRightIcon, ArrowUpRightIcon, BellRingingIcon, CalendarCheckIcon, CaretRightIcon, CheckCircleIcon, CoinsIcon, SwapIcon } from '@phosphor-icons/react';
+import { ArrowRightIcon, ArrowUpRightIcon, BellRingingIcon, CalendarCheckIcon, CaretRightIcon, CheckCircleIcon, CoinsIcon, SwapIcon, UserIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
 import Clip from '../components/Clip.jsx';
 import CountUp from '../components/CountUp.jsx';
@@ -29,8 +29,9 @@ function SkillList({ title, skills, emptyText }) {
   );
 }
 
-// Requests waiting for an answer, and the next class.
-function NextUp({ userId, swaps, classes }) {
+// What this person has to do comes first and large, then the next class.
+// missing: what the profile still needs, see missingParts().
+function NextUp({ userId, swaps, classes, missing }) {
   if (swaps.error || classes.error) {
     return (
       <p role="alert" className="text-danger">
@@ -41,30 +42,66 @@ function NextUp({ userId, swaps, classes }) {
   }
   if (!swaps.data || !classes.data) return <Loading label="Loading your requests and classes" shape="list" />;
 
-  const waiting = swaps.data.swaps.filter((swap) => swap.status === 'pending' && !swap.acceptedBy.includes(userId)).length;
+  const waiting = swaps.data.swaps.filter((swap) => swap.status === 'pending' && !swap.acceptedBy.includes(userId));
+  const sender = waiting.length === 1 && waiting[0].members.find((member) => member.id === waiting[0].requestedBy);
   const booked = classes.data.sessions.filter((session) => session.status === 'booked');
   const toFinish = booked.filter((session) => session.role === 'student' && new Date(session.endTime) <= new Date()).length;
-  const next = booked.filter((session) => new Date(session.endTime) > new Date()).at(-1); // newest first, so last is soonest
+  const open = booked.filter((session) => new Date(session.endTime) > new Date());
+  const next = open.at(-1); // newest first, so last is soonest
 
-  const items = [
-    waiting > 0 && { to: '/swaps', icon: BellRingingIcon, color: 'bg-sun-soft text-sun', text: `${waiting} swap ${waiting === 1 ? 'request needs' : 'requests need'} your answer` },
-    toFinish > 0 && { to: '/classes', icon: CheckCircleIcon, color: 'bg-coral-soft text-coral', text: `${toFinish} finished ${toFinish === 1 ? 'class' : 'classes'} to mark complete` },
-    next && { to: '/classes', icon: CalendarCheckIcon, color: 'bg-teal-soft text-teal', text: `Next class: ${next.skill} with ${next.with.name}, ${formatDayTime(next.startTime)}` },
+  const tasks = [
+    waiting.length > 0 && {
+      to: '/swaps', tone: 'sun', icon: BellRingingIcon, action: 'Answer now',
+      title: `${waiting.length} swap ${waiting.length === 1 ? 'request needs' : 'requests need'} your answer`,
+      text: sender ? `${sender.name} is waiting for you to accept or decline.` : 'Nothing starts until you accept or decline.',
+    },
+    toFinish > 0 && {
+      to: '/classes', tone: 'coral', icon: CheckCircleIcon, action: 'Mark complete',
+      title: `${toFinish} finished ${toFinish === 1 ? 'class' : 'classes'} to mark complete`,
+      text: 'Then the teacher gets the credit.',
+    },
+    missing.length > 0 && {
+      to: '/profile', tone: 'brand', icon: UserIcon, action: 'Finish profile',
+      title: 'Finish your profile',
+      text: `Add ${new Intl.ListFormat('en').format(missing)}. Then you get matches.`,
+    },
   ].filter(Boolean);
-  if (items.length === 0) return <EmptyState>Nothing is waiting for you right now.</EmptyState>;
+  const [first, ...others] = tasks;
+  const rows = [
+    ...others,
+    next && { to: '/classes', tone: 'teal', icon: CalendarCheckIcon, title: `Next class: ${next.skill} with ${next.with.name}, ${formatDayTime(next.startTime)}` },
+  ].filter(Boolean);
+  if (!first && rows.length === 0) return <EmptyState>Nothing is waiting for you right now.</EmptyState>;
 
   return (
-    <ul>
-      {items.map((item) => (
-        <li key={item.text} className="border-t border-line first:border-0">
-          <Link to={item.to} className="row -mx-2 flex min-h-12 items-center justify-between gap-3 rounded-lg px-2 py-3 font-semibold">
-            <span className={`grid size-11 shrink-0 place-items-center rounded-lg ${item.color}`}><item.icon className="size-6" aria-hidden="true" /></span>
-            <span className="min-w-0 flex-1 break-words">{item.text}</span>
-            <CaretRightIcon className="row-arrow size-5 shrink-0 text-ink-soft" aria-hidden="true" />
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <>
+      {first && (
+        <div className={`tone-${first.tone} todo`}>
+          <span className="stat-icon size-12 shrink-0"><first.icon weight="fill" className="size-7" aria-hidden="true" /></span>
+          <div className="min-w-0 flex-1 basis-56">
+            <h3 className="text-xl break-words">{first.title}</h3>
+            <p className="mt-0.5 break-words">{first.text}</p>
+          </div>
+          <Link to={first.to} className="btn btn-primary max-sm:w-full">{first.action}<ArrowRightIcon className="size-5" aria-hidden="true" /></Link>
+        </div>
+      )}
+      <div className={`grid items-center gap-x-8 gap-y-4 empty:hidden ${first ? 'mt-4' : ''} ${rows.length > 0 && open.length > 0 ? 'lg:grid-cols-[3fr_2fr]' : ''}`}>
+        {rows.length > 0 && (
+          <ul className="min-w-0">
+            {rows.map((item) => (
+              <li key={item.title} className="border-t border-line first:border-0">
+                <Link to={item.to} className={`tone-${item.tone} row -mx-2 flex min-h-12 items-center justify-between gap-3 rounded-lg px-2 py-3 font-semibold`}>
+                  <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-(--tone-soft) text-(--tone)"><item.icon className="size-6" aria-hidden="true" /></span>
+                  <span className="min-w-0 flex-1 break-words">{item.title}</span>
+                  <CaretRightIcon className="row-arrow size-5 shrink-0 text-ink-soft" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        {open.length > 0 && <WeekStrip sessions={open} />}
+      </div>
+    </>
   );
 }
 
@@ -123,15 +160,10 @@ export default function Dashboard() {
         {missing.length === 0 && <Link to="/matches" className="btn btn-light">Find matches<ArrowRightIcon className="size-5" aria-hidden="true" /></Link>}
       </header>
 
-      {missing.length > 0 && (
-        <section className="card accent-line is-circle mb-4 flex flex-wrap items-center justify-between gap-4 p-5 sm:p-6">
-          <div>
-            <h2 className="text-xl">Finish your profile</h2>
-            <p className="mt-1 text-ink-soft">Add {new Intl.ListFormat('en').format(missing)}. Then you get matches.</p>
-          </div>
-          <Link to="/profile" className="btn btn-primary">Finish profile</Link>
-        </section>
-      )}
+      <section className="card rise mb-4 min-w-0 p-5 sm:p-6">
+        <h2 className="mb-3 text-xl">Next up</h2>
+        <NextUp userId={user.id} swaps={swaps} classes={classes} missing={missing} />
+      </section>
 
       <ul className="mb-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4" aria-label="Your numbers">
         <Stat to="/classes" tone="brand" icon={CoinsIcon} value={user.credits} label={user.credits === 1 ? 'credit' : 'credits'} hint={user.heldCredits > 0 ? `${user.heldCredits} more held` : '1 pays for 1 hour'} delay={0} />
@@ -140,29 +172,26 @@ export default function Dashboard() {
         <Stat to="/classes" tone="coral" icon={CheckCircleIcon} value={done} label={done === 1 ? 'class done' : 'classes done'} hint="Taught and taken" delay={180} />
       </ul>
 
-      <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
-        <section className="card rise min-w-0 p-5 sm:p-6" style={{ '--delay': '220ms' }}>
-          <h2 className="mb-3 text-xl">Next up</h2>
-          {classes.data && <WeekStrip sessions={classes.data.sessions} />}
-          <NextUp userId={user.id} swaps={swaps} classes={classes} />
-        </section>
-        <section className="card card-lift accent-line is-circle rise flex min-w-0 flex-col p-5 sm:p-6 lg:row-span-2" style={{ '--delay': '260ms' }}>
+      <div className="grid items-start gap-4 lg:grid-cols-[3fr_2fr]">
+        <section className="card card-lift accent-line is-circle rise flex min-w-0 flex-col p-5 sm:p-6" style={{ '--delay': '260ms' }}>
           <DashboardCircle userId={user.id} swaps={swaps} canMatch={missing.length === 0} />
         </section>
+        <div className="grid min-w-0 content-start gap-4 lg:order-first">
         <section className="card rise min-w-0 p-5 sm:p-6" style={{ '--delay': '300ms' }}>
           <h2 className="mb-4 text-xl">Your hours</h2>
           {classes.data ? <HoursChart sessions={classes.data.sessions} /> : classes.error ? <p className="text-ink-soft">Your hours did not load.</p> : <Loading label="Loading your hours" shape="list" />}
         </section>
-        <section className="card rise min-w-0 p-5 sm:p-6 lg:col-span-2" style={{ '--delay': '340ms' }}>
+        <section className="card rise min-w-0 p-5 sm:p-6" style={{ '--delay': '340ms' }}>
           <div className="mb-4 flex items-center justify-between gap-4">
             <h2 className="text-xl">Your skills</h2>
-            <Link to="/profile" state={{ edit: true }} className="link -my-2 inline-flex min-h-11 items-center">Edit</Link>
+            <Link to="/profile" state={{ edit: true }} className="link -my-2 -mr-2 inline-flex min-h-11 min-w-11 items-center justify-center">Edit</Link>
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
             <SkillList title="You teach" skills={user.teaches} emptyText="No teaching skills added yet." />
             <SkillList title="You want to learn" skills={user.wants} emptyText="No learning goals added yet." />
           </div>
         </section>
+        </div>
       </div>
     </>
   );
