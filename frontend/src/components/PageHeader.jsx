@@ -6,17 +6,17 @@ import Rings from './Rings.jsx';
 export default function PageHeader({ title, action, icon: Icon, tone = 'brand', children }) {
   usePageTitle(title);
   return (
-    <header className={`tone-${tone} mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 ${Icon ? 'relative isolate overflow-hidden rounded-xl bg-(--tone-soft) p-4 sm:p-6' : ''}`}>
-      {Icon && <Rings className="absolute -top-8 -right-6 -z-10 size-44 opacity-20 max-sm:hidden" />}
+    <header className={`tone-${tone} mb-6 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 ${Icon ? 'tone-band relative isolate overflow-hidden rounded-xl p-4 sm:p-6' : ''}`}>
+      {Icon && <Rings className="night-rings drift absolute -top-8 -right-6 -z-10 size-44" />}
       <div className="flex min-w-0 items-center gap-4">
         {Icon && (
-          <span className="badge-in grid size-12 shrink-0 place-items-center rounded-xl bg-(--tone) text-white">
+          <span className="badge-in grid size-12 shrink-0 place-items-center rounded-xl bg-white text-(--tone)">
             <Icon weight="fill" className="size-6" aria-hidden="true" />
           </span>
         )}
         <div className="min-w-0">
           <h1 className="text-2xl break-words sm:text-3xl">{title}</h1>
-          {children && <div className="mt-1 text-ink-soft">{children}</div>}
+          {children && <div className={`mt-1 text-ink-soft ${Icon ? 'on-dark' : ''}`}>{children}</div>}
         </div>
       </div>
       {action}

@@ -2,12 +2,13 @@ import { useEffect, useRef } from 'react';
 import { hierarchy, tree } from 'd3-hierarchy';
 
 const NODE = 26;
+const GROW = 0.35; // seconds until the next ring appears
 const MIN_RING_GAP = 100;
 const LABEL_SPACE = 100; // room each person needs along their ring
 const COLORS = [
-  { node: 'fill-coral-soft stroke-coral', letter: 'fill-coral' },
-  { node: 'fill-sun-soft stroke-sun', letter: 'fill-sun' },
-  { node: 'fill-teal-soft stroke-teal', letter: 'fill-teal' },
+  { node: 'fill-coral-soft stroke-coral', letter: 'fill-coral', line: 'stroke-coral' },
+  { node: 'fill-sun-soft stroke-sun', letter: 'fill-sun', line: 'stroke-sun' },
+  { node: 'fill-teal-soft stroke-teal', letter: 'fill-teal', line: 'stroke-teal' },
 ];
 const YOU = { node: 'fill-brand stroke-brand', letter: 'fill-white' };
 
@@ -16,7 +17,7 @@ const shorten = (text) => (text.length > 11 ? `${text.slice(0, 10)}…` : text);
 
 // D3 works out the positions, React draws them. The user is in the middle and
 // each ring is one step further away, like ripples in water. chosen is the
-// person to mark, onPick(id) runs when somebody is clicked. The list below the
+// person to mark, onPick(id) runs when somebody is clicked; an example has none. The list below the
 // picture does the same for keyboards and screen readers.
 export default function RippleTree({ data, skill, chosen, onPick }) {
   const root = hierarchy(data);
@@ -60,11 +61,15 @@ export default function RippleTree({ data, skill, chosen, onPick }) {
         // Never shrink so far that names become unreadable; scroll instead.
         style={{ maxWidth: width * 1.2, minWidth: width * 0.65 }}
       >
+        {/* Waves that leave the middle, one after another. */}
+        {root.height > 0 && [0, 1, 2].map((i) => (
+          <circle key={`wave-${i}`} r={root.height * gap + NODE} className="wave fill-none stroke-(--tone,var(--color-brand))" strokeWidth="2" style={{ '--delay': `${i * 2}s` }} aria-hidden="true" />
+        ))}
         {perRing.map((_, depth) => depth > 0 && (
           <circle key={depth} r={depth * gap} className="fill-none stroke-line" strokeWidth="1.5" strokeDasharray="3 6" />
         ))}
         {root.links().map((link) => (
-          <line key={link.target.data.id} x1={link.source.px} y1={link.source.py} x2={link.target.px} y2={link.target.py} className="stroke-field" strokeWidth="1.5" />
+          <path key={link.target.data.id} d={`M${link.source.px} ${link.source.py}L${link.target.px} ${link.target.py}`} pathLength="1" className={`draw-line ${COLORS[(link.target.depth - 1) % 3].line}`} strokeWidth="2" style={{ '--leg': `${GROW}s`, '--delay': `${(link.target.depth - 1) * GROW}s` }} />
         ))}
         {people.map((node) => {
           const { id, name } = node.data;
@@ -75,10 +80,11 @@ export default function RippleTree({ data, skill, chosen, onPick }) {
               key={id}
               transform={`translate(${node.px} ${node.py})`}
               textAnchor="middle"
-              className={`fill-ink ${isYou ? '' : 'cursor-pointer'}`}
-              onClick={isYou ? undefined : () => onPick(id)}
+              className={`fill-ink ${isYou || !onPick ? '' : 'cursor-pointer'}`}
+              onClick={isYou || !onPick ? undefined : () => onPick(id)}
             >
               <title>{name}</title>
+              <g className="tree-person" style={{ '--delay': `${node.depth * GROW}s` }}>
               <circle r={NODE} className={nodeColor} strokeWidth={id === chosen ? 4 : 1.5} />
               <text y="6" className={`text-[16px] font-semibold ${letter}`}>{isYou ? 'You' : initials(name)}</text>
               {node.depth > 0 && (
@@ -87,6 +93,7 @@ export default function RippleTree({ data, skill, chosen, onPick }) {
                   {shorten(name.split(' ')[0])}
                 </text>
               )}
+              </g>
             </g>
           );
         })}

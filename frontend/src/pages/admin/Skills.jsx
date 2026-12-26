@@ -83,7 +83,7 @@ export default function Skills() {
                   <SkillIcon name={skill.name} className="size-6 shrink-0 text-ink-soft" />
                   <div className="min-w-0 flex-1 basis-32">
                     <p className="font-semibold break-words">{skill.name}</p>
-                    <p className="text-sm text-ink-soft">{skill.category}, {skill.teachers} can teach, {skill.learners} want to learn</p>
+                    <p className="text-sm text-ink-soft">{skill.category}, {skill.teachers} can teach, {skill.learners} want to learn{skill.addedBy && `. Added by ${skill.addedBy}`}</p>
                   </div>
                   <div className="flex gap-2">
                     <button type="button" className="btn btn-quiet" aria-label={`Edit ${skill.name}`} onClick={() => setEditing(skill.id)}>Edit</button>

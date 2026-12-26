@@ -30,15 +30,15 @@ export async function getOverview(_req, res) {
 export async function listSkills(_req, res) {
   const count = (field) => User.aggregate([{ $unwind: `$${field}` }, { $group: { _id: `$${field}`, n: { $sum: 1 } } }]);
   const [skills, teaching, learning] = await Promise.all([
-    Skill.find().select('name category').sort({ category: 1, name: 1 }).lean(),
+    Skill.find().select('name category addedBy').sort({ category: 1, name: 1 }).populate('addedBy', 'name').lean(),
     count('teaches'),
     count('wants'),
   ]);
   const toMap = (rows) => new Map(rows.map((row) => [String(row._id), row.n]));
   const [teachers, learners] = [toMap(teaching), toMap(learning)];
   res.json({
-    skills: skills.map(({ _id, name, category }) => ({
-      id: String(_id), name, category, teachers: teachers.get(String(_id)) ?? 0, learners: learners.get(String(_id)) ?? 0,
+    skills: skills.map(({ _id, name, category, addedBy }) => ({
+      id: String(_id), name, category, addedBy: addedBy?.name ?? null, teachers: teachers.get(String(_id)) ?? 0, learners: learners.get(String(_id)) ?? 0,
     })),
   });
 }

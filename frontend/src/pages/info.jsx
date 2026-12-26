@@ -61,7 +61,7 @@ export function Privacy() {
   return (
     <InfoPage title="Privacy">
       <p>This page explains what SkillCircle stores about you, who can see it, and which other services are involved.</p>
-      <p className="text-sm text-ink-soft">Last changed on 25 December 2026</p>
+      <p className="text-sm text-ink-soft">Last changed on 26 December 2026</p>
       <h2>Who is responsible</h2>
       <p>{OWNER} runs SkillCircle and is responsible for your data. Write to <EmailLink /> with any question about it.</p>
       <h2>What is stored</h2>
@@ -74,6 +74,7 @@ export function Privacy() {
       <h2>What other members see</h2>
       <ul>
         <li>They can see your name, city, languages, skills, rating and reviews, and how many free hours you share with them. Your email address is never shown to them.</li>
+        <li>If you add a new skill to the list, every member can see the skill. Only admins see who added it.</li>
         <li>Chat messages are shown to the two people in the chat. Reports are shown to admins.</li>
       </ul>
       <h2>In your browser</h2>

@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { EmailToken, Message, Review, Session, Swap, User } from '../models/index.js';
+import { EmailToken, Message, Review, Session, Skill, Swap, User } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
 import { cancelFutureClasses } from './classes.js';
 
@@ -40,6 +40,8 @@ export async function deleteAccount(userId) {
     await Message.deleteMany({ from: userId }, options);
     await Review.deleteMany({ reviewee: userId }, options);
     await EmailToken.deleteMany({ user: userId }, options);
+    // Skills they added stay, because others may have chosen them, but without the name.
+    await Skill.updateMany({ addedBy: userId }, { $unset: { addedBy: 1 } }, options);
 
     // Last, because the cancelled classes just gave held credits back.
     await User.updateOne(

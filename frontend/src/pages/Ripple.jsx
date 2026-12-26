@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
-import { TreeStructureIcon } from '@phosphor-icons/react';
-import { Link } from 'react-router';
+import { StackIcon, StepsIcon, TreeStructureIcon, UsersThreeIcon } from '@phosphor-icons/react';
+import CountUp from '../components/CountUp.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import ChipPicker from '../components/ChipPicker.jsx';
+import RippleStart from '../components/RippleStart.jsx';
 import RippleTree from '../components/RippleTree.jsx';
 import SkillIcon, { categoryClass } from '../components/SkillIcon.jsx';
-import { EmptyPage, ErrorState, Loading } from '../components/States.jsx';
+import { ErrorState, Loading } from '../components/States.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import { usePopup } from '../context/PopupContext.jsx';
 import { useApi } from '../hooks/useApi.js';
@@ -61,7 +62,7 @@ function SkillTree({ skill }) {
 
   return (
     <section className="card overflow-hidden">
-      <div className="border-b border-line p-5 sm:p-6">
+      <div className="tone-glow border-b border-line p-5 sm:p-6">
         <h2 className="text-xl">{skill.name}</h2>
         <p className="text-ink-soft">Each ring is one step further away from you.</p>
         {arrivals.length > 0 && <p className="mt-1 font-semibold">New since your last visit: {list.format(arrivals.map(({ name }) => name))}</p>}
@@ -103,8 +104,19 @@ function SkillTree({ skill }) {
   );
 }
 
+function Fact({ icon: Icon, tone, value, label, delay }) {
+  return (
+    <li className={`tone-${tone} tone-panel rise`} style={{ '--delay': `${delay}ms` }}>
+      <Icon weight="fill" className="size-7 text-(--tone)" aria-hidden="true" />
+      <p className="mt-2 text-3xl leading-none font-semibold text-(--tone) tabular-nums"><CountUp value={value} /></p>
+      <p className="mt-1.5 text-sm font-semibold sm:text-base">{label}</p>
+    </li>
+  );
+}
+
 export default function Ripple() {
   const { data, error, reload } = useApi('/ripple');
+  const { user } = useAuth();
   const [chosen, setChosen] = useState('');
 
   const header = (
@@ -120,17 +132,21 @@ export default function Ripple() {
     return (
       <>
         {header}
-        <EmptyPage title="Your first ripple starts with one class" action={<Link to="/matches" className="btn btn-primary">Find someone to teach</Link>}>
-          When someone you taught passes the skill on, they and their students appear here.
-        </EmptyPage>
+        <RippleStart user={user} />
       </>
     );
   }
 
+  const deepest = Math.max(...data.skills.map((item) => toSteps(item.tree).length));
   const skill = data.skills.find((item) => item.id === chosen) ?? data.skills[0];
   return (
     <>
       {header}
+      <ul className="mb-4 grid grid-cols-3 gap-3 sm:gap-4" aria-label="Your numbers">
+        <Fact icon={UsersThreeIcon} tone="coral" value={data.totalPeople} label={data.totalPeople === 1 ? 'person reached' : 'people reached'} delay={0} />
+        <Fact icon={StackIcon} tone="sun" value={data.skills.length} label={data.skills.length === 1 ? 'skill passed on' : 'skills passed on'} delay={60} />
+        <Fact icon={StepsIcon} tone="teal" value={deepest} label={deepest === 1 ? 'step from you' : 'steps from you'} delay={120} />
+      </ul>
       {data.skills.length > 1 && (
         <div className="mb-4">
           <ChipPicker

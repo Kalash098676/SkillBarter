@@ -1,8 +1,21 @@
 import { z } from 'zod';
 import { LANGUAGES } from '../config/languages.js';
+import { CATEGORIES } from '../config/skills.js';
 import { city, name } from './auth.js';
 
 export const MAX_SKILLS = 10;
+
+// Every member sees the name, so it is only a short name: no links, no sentences.
+export const newSkillSchema = z.object({
+  name: z
+    .string('Enter the name of the skill')
+    .transform((value) => value.normalize('NFC').replace(/\s+/g, ' ').trim())
+    .pipe(z.string().min(2, 'Enter the name of the skill').max(30, 'Use up to 30 characters')
+      .regex(/^[\p{L}\p{M}\p{N} +#&/.'()-]+$/u, 'Use only letters, numbers and simple signs such as + or #')
+      .regex(/\p{L}/u, 'Enter the name of the skill')
+      .refine((value) => !/www\.|https?:|\/\/|\.(?:com|in|net|org|io|co)\b/i.test(value), 'Enter a skill, not a link')),
+  category: z.enum(CATEGORIES, 'Choose a category'),
+});
 
 const unique = (items) => [...new Set(items)];
 

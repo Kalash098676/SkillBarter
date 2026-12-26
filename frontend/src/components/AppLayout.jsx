@@ -72,7 +72,7 @@ export default function AppLayout() {
   }
 
   return (
-    <div className={`tone-${tone} min-h-dvh`}>
+    <div className={`tone-${tone} page-glow min-h-dvh`}>
       <ScrollRestoration />
       <header className="sticky top-0 z-20 border-b border-line bg-white">
         <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4">

@@ -1,3 +1,5 @@
+import { TECH_SKILLS } from '../src/config/skills.js';
+
 // Shared password for every sample account. For local testing only.
 export const SAMPLE_PASSWORD = 'Password123';
 
@@ -9,7 +11,7 @@ export const skills = [
   ['Yoga', 'Fitness'], ['Dance', 'Fitness'],
   ['Indian Cooking', 'Lifestyle'], ['Baking', 'Lifestyle'], ['Gardening', 'Lifestyle'],
   ['Public Speaking', 'Career'], ['Digital Marketing', 'Career'],
-].map(([name, category]) => ({ name, category }));
+].map(([name, category]) => ({ name, category })).concat(TECH_SKILLS);
 
 const SUN = 0, MON = 1, TUE = 2, WED = 3, THU = 4, FRI = 5, SAT = 6;
 

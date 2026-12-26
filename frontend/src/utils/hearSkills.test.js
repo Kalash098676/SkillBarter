@@ -45,3 +45,17 @@ for (const [sentence, teach, want] of cases) {
 test('skills without a clear role are still reported', () => {
   assert.deepEqual(hearSkills('guitar cooking').heard, ['Guitar', 'Indian Cooking']);
 });
+
+for (const [sentence, teach, want] of [
+  ['I can teach Java and I want to learn C++', 'Java', 'C++'],
+  ['mujhe JavaScript aata hai, machine learning seekhni hai', 'JavaScript', 'Machine Learning'],
+  ['I know SQL and want to learn UI/UX design', 'SQL', 'UI/UX Design'],
+  ['I want to learn AI and I can teach guitar', 'Guitar', 'Machine Learning'],
+  ['मुझे जावा आता है, डेटा साइंस सीखनी है', 'Java', 'Data Science'],
+  ['I teach DSA and want to learn app development', 'Data Structures', 'App Development'],
+]) {
+  test(sentence, () => {
+    const answer = hearSkills(sentence);
+    assert.deepEqual([answer.teach, answer.want], [teach, want]);
+  });
+}

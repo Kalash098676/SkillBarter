@@ -9,7 +9,7 @@ const wantsStill = () =>
 // A silent video that fills its parent, which sets the size. The picture below
 // it always stays, so nothing is missing before the video runs or if it fails.
 // name: one of clips.js. photo: { src, srcSet } if there is no video, or with
-// isFixed: true always.
+// isFixed: true always. Without a photo the box is simply dark until then.
 // isFirst: load at once, but after the picture. Others wait until they are near.
 // player: a ref to the video element. onTime: gets the time in seconds while it
 // runs. children stand above the picture.
@@ -53,7 +53,7 @@ export default function Clip({ name, photo, sizes = '100vw', alt = '', isFirst =
     player.current.play().catch(() => {}); // not allowed by the browser: the picture stays
   }, [isLoaded, isVisible, player]);
 
-  const picture = video && poster && !photo?.isFixed ? { src: poster } : { src: photo.src, srcSet: photo.srcSet };
+  const picture = video && poster && !photo?.isFixed ? { src: poster } : { src: photo?.src, srcSet: photo?.srcSet };
   return (
     <div ref={box} className="absolute inset-0 overflow-hidden bg-night">
       <img

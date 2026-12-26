@@ -244,6 +244,44 @@
   .tone-fitness { --tone: var(--color-fitness); --tone-soft: var(--color-fitness-soft); }
   .tone-career { --tone: var(--color-career); --tone-soft: var(--color-career-soft); }
 
+  /* The band at the top of a page, in the colour of that page. */
+  .tone-band {
+    color: white;
+    background: linear-gradient(110deg, var(--tone), color-mix(in srgb, var(--tone) 62%, var(--color-night)));
+  }
+  /* The same words and links on a dark background. */
+  .on-dark {
+    --color-ink-soft: rgb(255 255 255 / 0.88);
+    --color-brand: white;
+    --color-line: rgb(255 255 255 / 0.4);
+    --color-danger: #ffd9d3;
+  }
+  .page-glow { background: linear-gradient(to bottom, var(--tone-soft), var(--color-mist) 30rem); }
+  .tone-glow { background: radial-gradient(circle at 50% 0, var(--tone-soft), white 70%); }
+  .night-glow {
+    background:
+      radial-gradient(circle at 100% 0, color-mix(in srgb, var(--color-fitness) 60%, transparent), transparent 55%),
+      radial-gradient(circle at 0 100%, color-mix(in srgb, var(--color-brand) 80%, transparent), transparent 60%),
+      var(--color-night);
+  }
+  .tone-panel {
+    @apply rounded-xl border p-4 sm:p-5;
+    background: var(--tone-soft);
+    border-color: color-mix(in srgb, var(--tone) 22%, transparent);
+  }
+  .tone-panel .skill-tag { background: white; }
+  .add-skill {
+    @apply flex min-h-12 w-full items-center gap-3 rounded-xl border-2 border-dashed px-4 py-2 text-left;
+    border-color: color-mix(in srgb, var(--tone) 45%, transparent);
+    transition: background-color 180ms, border-color 180ms;
+    > svg { color: var(--tone); transition: transform 220ms var(--ease-out); }
+    &:is(:focus-visible, :active) { background: var(--tone-soft); border-color: var(--tone); }
+  }
+  .day-bar {
+    @apply block w-full origin-bottom rounded-lg;
+    background: linear-gradient(to top, var(--color-brand), var(--color-lifestyle));
+    animation: grow-up 600ms var(--ease-out) var(--delay) backwards;
+  }
   .avatar {
     @apply grid shrink-0 place-items-center rounded-full font-semibold;
     background: var(--cat-soft);
@@ -312,6 +350,8 @@
     background: var(--cat-soft);
     transition: transform 220ms var(--ease-out);
   }
+  .wall-list { @apply mt-3 grid gap-1; }
+  .is-wide .wall-list { @apply grid-cols-2 gap-x-6 sm:gap-x-8; }
   .wall-icon {
     @apply grid size-11 place-items-center rounded-lg text-white;
     background: var(--cat);
@@ -419,6 +459,8 @@
       > .row-arrow { transform: translateX(4px); }
     }
     .chip:hover:not(:disabled) { transform: translateY(-1px); }
+    .add-skill:hover { background: var(--tone-soft); border-color: var(--tone); }
+    .add-skill:hover > svg { transform: rotate(90deg); }
   }
   .skill-tile {
     @apply grid size-11 shrink-0 place-items-center rounded-lg;
@@ -477,6 +519,36 @@
   from { stroke-dashoffset: 1; }
 }
 
+@keyframes grow-up {
+  from { transform: scaleY(0); }
+}
+/* Slow movement of decoration only. */
+@keyframes drift {
+  50% { transform: translateY(6px) rotate(24deg); }
+}
+.drift { animation: drift 14s ease-in-out infinite; }
+@keyframes nudge {
+  50% { transform: translateX(6px); }
+}
+.nudge { animation: nudge 1.8s ease-in-out infinite; }
+
+/* RippleTree.jsx: waves from the middle, and people who appear ring by ring. */
+@keyframes wave {
+  from { opacity: 0.5; transform: scale(0.08); }
+  to { opacity: 0; transform: scale(1); }
+}
+.wave {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wave 6s ease-out var(--delay) infinite;
+}
+.tree-person {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: badge 320ms var(--ease-out) var(--delay) backwards;
+}
+
 @keyframes slide {
   from { opacity: 0; transform: translateX(var(--from)); }
 }
@@ -507,7 +579,7 @@
 }
 .strip-track {
   @apply flex w-max;
-  animation: strip 70s linear infinite;
+  animation: strip 110s linear infinite;
 }
 .strip-list {
   @apply flex gap-3 pr-3;

@@ -9,6 +9,18 @@ export const spokenSkills = [
   { name: 'Singing', say: 'singing', words: 'singing|sing|songs?|gaana gaana|gana gana|gaana|gaane|gana|सिंगिंग|गाना गाना|गाना|गाने|गायन|संगीत' },
   { name: 'Python', say: 'Python', words: 'python|पाइथन|पायथन' },
   { name: 'Web Development', say: 'web development', words: 'web development|web developer|web design(?:ing)?|websites?|coding|programming|वेब डेवलपमेंट|वेब डिजाइन(?:िंग)?|वेबसाइट|कोडिंग|प्रोग्रामिंग' },
+  { name: 'JavaScript', say: 'JavaScript', words: 'java ?script|js|react|node js|जावास्क्रिप्ट|जावा स्क्रिप्ट' },
+  { name: 'Java', say: 'Java', words: 'java|जावा' },
+  { name: 'C++', say: 'C plus plus', words: 'cpp|c plus plus|c programming|सी प्लस प्लस' },
+  { name: 'Data Structures', say: 'data structures', words: 'data structures?(?: and algorithms?)?|dsa|algorithms?|डेटा स्ट्रक्चर' },
+  { name: 'Data Science', say: 'data science', words: 'data science|data scientist|data analy(?:sis|tics)|डेटा साइंस' },
+  { name: 'Machine Learning', say: 'machine learning', words: 'machine learning|artificial intelligence|ai|ml|मशीन लर्निंग|एआई' },
+  { name: 'App Development', say: 'app development', words: '(?:mobile |android )?app development|android|mobile apps?|ऐप डेवलपमेंट|एप डेवलपमेंट' },
+  { name: 'SQL', say: 'SQL', words: 'my ?sql|sql|databases?|एसक्यूएल|डेटाबेस' },
+  { name: 'UI/UX Design', say: 'UI and UX design', words: 'ui ?ux(?: design(?:ing)?)?|(?:ui|ux) design(?:ing)?|figma|यूआई यूएक्स' },
+  { name: 'Cyber Security', say: 'cyber security', words: 'cyber ?security|(?:ethical )?hacking|साइबर सिक्योरिटी|हैकिंग' },
+  { name: 'Cloud Computing', say: 'cloud computing', words: 'cloud computing|cloud|aws|क्लाउड(?: कंप्यूटिंग)?' },
+  { name: 'Git and GitHub', say: 'Git and GitHub', words: 'git and git ?hub|git ?hub|git|गिटहब' },
   { name: 'Excel', say: 'Excel', words: 'excel|spreadsheets?|एक्सेल' },
   { name: 'Photography', say: 'photography', words: 'photography|photos?|फोटोग्राफी|फोटो' },
   { name: 'Video Editing', say: 'video editing', words: 'video editing|edit(?:ing)? videos?|editing|वीडियो एडिटिंग|विडियो एडिटिंग|एडिटिंग' },
@@ -56,9 +68,9 @@ const getPatterns = () => {
   return patterns;
 };
 
-// Lower case, no punctuation, and no nukta, because ड़ and ड are often mixed up.
+// Lower case, "C++" as a word, no punctuation, and no nukta, because ड़ and ड are often mixed up.
 const clean = (text) =>
-  text.toLowerCase().normalize('NFD').replaceAll('\u093c', '').normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
+  text.toLowerCase().replace(/\bc ?\+ ?\+/g, 'cpp').normalize('NFD').replaceAll('\u093c', '').normalize('NFC').replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ').trim();
 
 // Every match with its place in the text. A place is used once, by `better` first.
 function findAll(text, choices, better) {

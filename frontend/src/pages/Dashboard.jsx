@@ -1,9 +1,9 @@
 import { ArrowRightIcon, ArrowUpRightIcon, BellRingingIcon, CalendarCheckIcon, CaretRightIcon, CheckCircleIcon, CoinsIcon, SwapIcon } from '@phosphor-icons/react';
 import { Link } from 'react-router';
+import Clip from '../components/Clip.jsx';
 import CountUp from '../components/CountUp.jsx';
 import DashboardCircle from '../components/DashboardCircle.jsx';
 import HoursChart from '../components/HoursChart.jsx';
-import Rings from '../components/Rings.jsx';
 import { EmptyState, Loading } from '../components/States.jsx';
 import SkillTag from '../components/SkillTag.jsx';
 import WeekStrip from '../components/WeekStrip.jsx';
@@ -112,11 +112,13 @@ export default function Dashboard() {
 
   return (
     <>
-      <header className="relative isolate mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 overflow-hidden rounded-xl bg-night p-5 text-white sm:p-8">
-        <Rings className="night-rings absolute -top-16 -right-16 -z-10 size-44 max-[22rem]:hidden sm:-top-10 sm:right-56 sm:size-56" />
+      <header className="relative isolate mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 overflow-hidden rounded-xl bg-night p-5 text-white sm:min-h-44 sm:p-8">
+        <div className="absolute inset-0 -z-10">
+          <Clip name="hero" isFirst><div className="absolute inset-0 bg-night/70 sm:bg-transparent sm:bg-linear-to-r sm:from-night/90 sm:to-night/35" /></Clip>
+        </div>
         <div className="min-w-0">
           <h1 className="text-2xl break-words sm:text-3xl">Hi, {user.name.split(' ')[0]}</h1>
-          <p className="mt-1 text-night-soft">Teach an hour, learn an hour.</p>
+          <p className="mt-1">Teach an hour, learn an hour.</p>
         </div>
         {missing.length === 0 && <Link to="/matches" className="btn btn-light">Find matches<ArrowRightIcon className="size-5" aria-hidden="true" /></Link>}
       </header>
@@ -154,7 +156,7 @@ export default function Dashboard() {
         <section className="card rise min-w-0 p-5 sm:p-6 lg:col-span-2" style={{ '--delay': '340ms' }}>
           <div className="mb-4 flex items-center justify-between gap-4">
             <h2 className="text-xl">Your skills</h2>
-            <Link to="/profile" className="link -my-2 inline-flex min-h-11 items-center">Edit</Link>
+            <Link to="/profile" state={{ edit: true }} className="link -my-2 inline-flex min-h-11 items-center">Edit</Link>
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
             <SkillList title="You teach" skills={user.teaches} emptyText="No teaching skills added yet." />

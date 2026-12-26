@@ -1,7 +1,8 @@
 import {
-  BrowserIcon, CakeIcon, CameraIcon, ChatsCircleIcon, CookingPotIcon, DiscoBallIcon, FilePyIcon, FilmSlateIcon, GuitarIcon,
+  BrainIcon, BrowserIcon, CakeIcon, CameraIcon, ChartLineIcon, ChatsCircleIcon, CloudIcon, CoffeeIcon, CookingPotIcon, DatabaseIcon,
+  DeviceMobileIcon, DiscoBallIcon, FileCppIcon, FileJsIcon, FilePyIcon, FilmSlateIcon, GitBranchIcon, GuitarIcon, LayoutIcon,
   MegaphoneIcon, MicrophoneStageIcon, PaletteIcon, PencilLineIcon, PersonSimpleTaiChiIcon, PianoKeysIcon, PlantIcon,
-  PresentationIcon, SparkleIcon, TableIcon, TextAaIcon, TranslateIcon,
+  PresentationIcon, ShieldCheckIcon, SparkleIcon, TableIcon, TextAaIcon, TranslateIcon, TreeStructureIcon,
 } from '@phosphor-icons/react';
 
 // First match wins. Admins can add any skill, so these look for a word inside
@@ -11,6 +12,18 @@ const ICONS = [
   [/keyboard|piano/, PianoKeysIcon, 'music'],
   [/sing/, MicrophoneStageIcon, 'music'],
   [/python/, FilePyIcon, 'tech'],
+  [/javascript/, FileJsIcon, 'tech'],
+  [/java/, CoffeeIcon, 'tech'],
+  [/c\+\+/, FileCppIcon, 'tech'],
+  [/data struct|algorithm/, TreeStructureIcon, 'tech'],
+  [/data sci|data anal/, ChartLineIcon, 'tech'],
+  [/machine learn|artificial/, BrainIcon, 'tech'],
+  [/app dev|android/, DeviceMobileIcon, 'tech'],
+  [/sql|database/, DatabaseIcon, 'tech'],
+  [/ui\/ux/, LayoutIcon, 'tech'],
+  [/cyber/, ShieldCheckIcon, 'tech'],
+  [/cloud/, CloudIcon, 'tech'],
+  [/github/, GitBranchIcon, 'tech'],
   [/web|program|coding/, BrowserIcon, 'tech'],
   [/excel|sheet/, TableIcon, 'tech'],
   [/photo/, CameraIcon, 'creative'],
