@@ -1,3 +1,6 @@
+import { useId, useState } from 'react';
+import { MagnifyingGlassIcon } from '@phosphor-icons/react';
+import { findSkills } from '../utils/findSkills.js';
 import AddSkill from './AddSkill.jsx';
 import ChipPicker from './ChipPicker.jsx';
 import SkillIcon, { categoryClass } from './SkillIcon.jsx';
@@ -7,8 +10,13 @@ const MANY = 8; // a longer list gets the whole width
 // blocked: skills already chosen in the other list (teach vs learn).
 // onNew(skill): a skill that was not in the list before.
 export default function SkillPicker({ skills, categories, selected, blocked, blockedReason, max, onToggle, onNew, fresh, color }) {
+  const id = useId();
+  const [text, setText] = useState('');
+  // One letter is not a search yet.
+  const isSearch = text.trim().length > 1;
+  const shown = isSearch ? findSkills(text, skills) : skills;
   const byCategory = new Map();
-  for (const skill of skills) {
+  for (const skill of shown) {
     byCategory.set(skill.category, [...(byCategory.get(skill.category) ?? []), skill]);
   }
   const isFull = selected.length >= max;
@@ -31,6 +39,22 @@ export default function SkillPicker({ skills, categories, selected, blocked, blo
 
   return (
     <>
+    <div className="relative mb-5 max-w-sm">
+      <label htmlFor={id} className="sr-only">Search skills</label>
+      <MagnifyingGlassIcon className="pointer-events-none absolute top-3 left-3 size-5 text-ink-soft" aria-hidden="true" />
+      <input
+        id={id}
+        type="search"
+        autoComplete="off"
+        placeholder="Search skills"
+        className="input w-full pl-10"
+        value={text}
+        onChange={(event) => setText(event.target.value)}
+        onKeyDown={(event) => { if (event.key === 'Enter') event.preventDefault(); }} // would send the profile form
+      />
+      <p role="status" className="sr-only">{isSearch && `${shown.length} ${shown.length === 1 ? 'skill' : 'skills'} found`}</p>
+    </div>
+    {isSearch && shown.length === 0 && <p>No skill fits “{text.trim()}”. Try another word, or add it below.</p>}
     <div className="grid grid-flow-dense gap-x-8 gap-y-5 sm:grid-cols-2">
       {[...byCategory].map(([category, items]) => (
         <div key={category} className={items.length > MANY ? 'sm:col-span-2' : ''}>

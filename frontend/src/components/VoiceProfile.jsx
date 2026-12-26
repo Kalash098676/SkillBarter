@@ -17,7 +17,8 @@ const amount = (heard) => heard.teaches.length + heard.wants.length + heard.lang
 // Fills in the profile form from a sentence. It only selects options: the
 // member checks them and presses Save.
 // onHeard(heard) changes the form and returns { added, skipped }.
-export default function VoiceProfile({ onHeard, onUndo, canUndo }) {
+// isSetup: the form is split into steps, so new choices may be on another one.
+export default function VoiceProfile({ onHeard, onUndo, canUndo, isSetup = false }) {
   const [result, setResult] = useState(null);
   const [answer, setAnswer] = useState(null);
 
@@ -56,7 +57,7 @@ export default function VoiceProfile({ onHeard, onUndo, canUndo }) {
             <div className="rise mt-3 grid gap-1 rounded-lg bg-brand-soft px-4 py-3">
               {answer.lines.map((line) => <p key={line} className="font-semibold">{line}</p>)}
               {answer.questions.map((line) => <p key={line}>{line}</p>)}
-              {answer.lines.length > 0 && <p className="text-sm">New choices are marked “New” below. Check them, then press Save profile.</p>}
+              {answer.lines.length > 0 && <p className="text-sm">New choices are marked “New” {isSetup ? 'in the steps above' : 'below'}. Check them, then press Save profile.</p>}
               {answer.lines.length > 0 && canUndo && (
                 <button type="button" className="link min-h-11 justify-self-start" onClick={() => { onUndo(); setAnswer(null); setResult(null); }}>Undo this</button>
               )}

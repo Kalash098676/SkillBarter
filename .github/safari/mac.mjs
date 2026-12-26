@@ -83,8 +83,8 @@ try {
 
   step = 'profile'; await open('profile');
   const section = (title) => `//section[.//h2[normalize-space()='${title}']]`;
-  await press(`${section('I can teach')}${button('French')}`); await press(`${section('I want to learn')}${button('Gardening')}`);
-  await press(`${section('Languages')}${button('Hindi')}`); for (const hour of ['6 pm', '7 pm', '8 pm']) await press(button(hour));
+  await press(button('Next')); await press(`${section('I can teach')}${button('French')}`); await press(button('Next')); await press(`${section('I want to learn')}${button('Gardening')}`);
+  await press(button('Next')); await press(`${section('Languages')}${button('Hindi')}`); for (const hour of ['6 pm', '7 pm', '8 pm']) await press(button(hour));
   await press(button('Save profile')); await at('/matches'); r.ok(true, 'profile saves and opens the matches');
 
   step = 'request'; await press(`//article[contains(., 'Tara Bose')]${button('Request this swap')}`); await see('Request sent');

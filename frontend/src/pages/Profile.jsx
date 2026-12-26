@@ -8,6 +8,7 @@ import FormField from '../components/FormField.jsx';
 import PageHeader from '../components/PageHeader.jsx';
 import ProfileCard from '../components/ProfileCard.jsx';
 import Reviews from '../components/Reviews.jsx';
+import SetupSteps from '../components/SetupSteps.jsx';
 import SkillPicker from '../components/SkillPicker.jsx';
 import VoiceProfile from '../components/VoiceProfile.jsx';
 import { EmptyState, ErrorState, Loading } from '../components/States.jsx';
@@ -74,13 +75,21 @@ function addHeard(form, heard, options) {
   return { next, fresh, answer: { added: { ...names, languages: fresh.languages, slots: fresh.availability }, skipped } };
 }
 
+// The steps of a new profile, with the fields that each of them fills in.
+const STEPS = [
+  { title: 'About you', fields: ['name', 'city'] },
+  { title: 'I can teach', fields: ['teaches'] },
+  { title: 'I want to learn', fields: ['wants'] },
+  { title: 'Languages and free time', fields: ['languages', 'availability'] },
+];
+
 function Section({ title, icon: Icon, tone, hint, error, children }) {
   return (
     <section className={`tone-${tone} card accent-line p-5 [--accent:var(--tone)] sm:p-6`}>
       <div className="flex items-center gap-4">
         <span className="stat-icon shrink-0"><Icon weight="fill" className="size-6" aria-hidden="true" /></span>
         <div className="min-w-0">
-          <h2 className="text-xl">{title}</h2>
+          <h2 tabIndex={-1} className="text-xl outline-none">{title}</h2>
           {hint && <p className="text-ink-soft">{hint}</p>}
         </div>
       </div>
@@ -90,8 +99,12 @@ function Section({ title, icon: Icon, tone, hint, error, children }) {
   );
 }
 
-// onClose: back to the finished profile. Undefined while it is not finished.
+// onClose: back to the finished profile. Undefined while it is not finished:
+// then the form comes in steps, and is still saved as one.
 function ProfileForm({ options: given, onClose }) {
+  const isSetup = !onClose;
+  const [step, setStep] = useState(0);
+  const formRef = useRef(null);
   const { user, saveProfile } = useAuth();
   const navigate = useNavigate();
   const { ask } = usePopup();
@@ -150,6 +163,18 @@ function ProfileForm({ options: given, onClose }) {
     setForm(voice.before);
     setVoice((old) => ({ count: old.count + 1, fresh: NOTHING_NEW, before: null }));
   }
+  const shows = (i) => !isSetup || step === i;
+  const isLastStep = !isSetup || step === STEPS.length - 1;
+  function openStep(next) {
+    setStep(next);
+    // Keyboards and screen readers go on at the new step.
+    requestAnimationFrame(() => {
+      formRef.current?.scrollIntoView({ block: 'start' });
+      formRef.current?.querySelector('[data-step] h2')?.focus({ preventScroll: true });
+    });
+  }
+  // The second half of a double click on "Next" must not skip a step or save.
+  const onlyOnce = (event) => { if (isSetup && event.detail > 1) event.preventDefault(); };
   const toggle = (field) => (value) => change(field, toggled(form[field], value));
 
   const addToList = (skill) => {
@@ -162,6 +187,7 @@ function ProfileForm({ options: given, onClose }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (!isLastStep) return openStep(step + 1);
     if (isSaving || !isDirty) return;
     setStatus({ type: 'saving', message: '' });
     setErrors({});
@@ -177,54 +203,64 @@ function ProfileForm({ options: given, onClose }) {
       setStart(toForm(saved));
       setVoice((old) => ({ count: old.count, fresh: NOTHING_NEW, before: null }));
       const missing = saved.teaches.length === 0 ? 'teach' : 'want to learn';
+      if (isSetup) openStep(saved.teaches.length === 0 ? 1 : 2);
       setStatus({ type: 'saved', message: `Profile saved. Add a skill you ${missing} to get matches.` });
     } catch (err) {
-      setErrors(err.fields ?? {});
+      const fields = err.fields ?? {};
+      setErrors(fields);
+      const wrong = STEPS.findIndex((one) => one.fields.some((name) => fields[name]));
+      if (isSetup && wrong !== -1 && wrong !== step) openStep(wrong);
       setStatus({ type: 'error', message: err.message });
     }
   }
 
+  const voiceInput = <VoiceProfile onHeard={handleHeard} onUndo={undoVoice} canUndo={Boolean(voice.before)} isSetup={isSetup} />;
   const skillProps = { skills: options.skills, categories: options.categories, max: options.maxSkills, onNew: addToList };
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
+    <form ref={formRef} onSubmit={handleSubmit} noValidate className="scroll-mt-20">
       {/* Disabled while saving, so no click is lost when the saved copy comes back. */}
       <fieldset disabled={isSaving} className="grid min-w-0 gap-4">
+        {isSetup && <SetupSteps steps={STEPS.map(({ title, fields }) => ({ title, isDone: fields.every((name) => form[name].length > 0) }))} current={step} onOpen={openStep} />}
         {isPrefilled && (
           <p className="rounded-lg bg-brand-soft px-4 py-3">
-            Your two skills from the front page are already chosen below. Add when you are free, then save.
+            Your two skills from the front page are already chosen{isSetup ? '' : ' below'}. Add when you are free, then save.
           </p>
         )}
-        <VoiceProfile onHeard={handleHeard} onUndo={undoVoice} canUndo={Boolean(voice.before)} />
-        <Section title="About you" icon={IdentificationCardIcon} tone="brand">
+        {!isSetup && voiceInput}
+        <div data-step className="contents">
+        {shows(0) && <Section title="About you" icon={IdentificationCardIcon} tone="brand">
           <div className="grid gap-5 sm:grid-cols-2">
             <FormField label="Name" autoComplete="name" value={form.name} error={errors.name} onChange={(e) => change('name', e.target.value)} />
             <FormField label="City" autoComplete="address-level2" value={form.city} error={errors.city} onChange={(e) => change('city', e.target.value)} />
           </div>
-        </Section>
+        </Section>}
 
-        {options.skills.length === 0 ? (
+        {options.skills.length === 0 ? (shows(1) || shows(2)) && (
           <Section title="Skills" icon={GraduationCapIcon} tone="coral">
             <EmptyState>There are no skills to choose from yet. Please check back soon.</EmptyState>
           </Section>
         ) : (
           <>
-            <Section title="I can teach" icon={GraduationCapIcon} tone="coral" hint={`${form.teaches.length} of ${options.maxSkills} chosen`} error={errors.teaches}>
+            {shows(1) && <Section title="I can teach" icon={GraduationCapIcon} tone="coral" hint={`${form.teaches.length} of ${options.maxSkills} chosen`} error={errors.teaches}>
               <SkillPicker {...skillProps} selected={form.teaches} blocked={form.wants} blockedReason="Already in “I want to learn”" fresh={voice.fresh.teaches} onToggle={toggle('teaches')} color="coral" />
-            </Section>
-            <Section title="I want to learn" icon={BookOpenIcon} tone="teal" hint={`${form.wants.length} of ${options.maxSkills} chosen`} error={errors.wants}>
+            </Section>}
+            {shows(2) && <Section title="I want to learn" icon={BookOpenIcon} tone="teal" hint={`${form.wants.length} of ${options.maxSkills} chosen`} error={errors.wants}>
               <SkillPicker {...skillProps} selected={form.wants} blocked={form.teaches} blockedReason="Already in “I can teach”" fresh={voice.fresh.wants} onToggle={toggle('wants')} color="teal" />
-            </Section>
+            </Section>}
           </>
         )}
 
-        <Section title="Languages" icon={TranslateIcon} tone="sun" hint="Choose the ones you can hold a class in." error={errors.languages}>
+        {shows(3) && <Section title="Languages" icon={TranslateIcon} tone="sun" hint="Choose the ones you can hold a class in." error={errors.languages}>
           <ChipPicker label="Languages" options={options.languages.map((value) => ({ value, label: value }))} selected={form.languages} fresh={voice.fresh.languages} onToggle={toggle('languages')} />
-        </Section>
+        </Section>}
 
-        <Section title="When are you free?" icon={ClockIcon} tone="fitness" hint="Pick a day, then the hours a class could start. Times are in IST." error={errors.availability}>
+        {shows(3) && <Section title="When are you free?" icon={ClockIcon} tone="fitness" hint="Pick a day, then the hours a class could start. Times are in IST." error={errors.availability}>
           <AvailabilityPicker key={voice.count} fresh={voice.fresh.availability} slots={form.availability} onChange={(slots) => change('availability', slots)} />
-        </Section>
+        </Section>}
+        </div>
+        {/* Below the step, so that a phone shows the step itself first. */}
+        {isSetup && voiceInput}
       </fieldset>
 
       <div className="sticky bottom-20 z-10 lg:bottom-3 mt-4 flex items-center justify-between gap-4 rounded-xl border border-line bg-white py-2 pr-2 pl-4 shadow-float">
@@ -233,9 +269,10 @@ function ProfileForm({ options: given, onClose }) {
         </p>
         <div className="flex shrink-0 gap-2">
           {onClose && <button type="button" className="btn btn-quiet" onClick={close} disabled={isSaving}>Cancel</button>}
-          <button type="submit" className="btn btn-primary" disabled={!isDirty || isSaving}>
-            {isSaving ? 'Saving' : 'Save profile'}
-          </button>
+          {isSetup && step > 0 && <button type="button" className="btn btn-quiet" onClick={() => openStep(step - 1)} disabled={isSaving}>Back</button>}
+          {isLastStep
+            ? <button key="save" type="submit" onClick={onlyOnce} className="btn btn-primary" disabled={!isDirty || isSaving}>{isSaving ? 'Saving' : 'Save profile'}</button>
+            : <button key="next" type="submit" onClick={onlyOnce} className="btn btn-primary">Next</button>}
         </div>
       </div>
     </form>

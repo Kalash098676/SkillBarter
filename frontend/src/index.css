@@ -396,6 +396,17 @@
     > svg { color: var(--tone); transition: transform 220ms var(--ease-out); }
     &:is(:focus-visible, :active) { background: var(--tone-soft); border-color: var(--tone); }
   }
+  /* A step of SetupSteps.jsx: its bar is full once the step is filled in. */
+  .setup-step {
+    @apply grid min-h-14 w-full content-start gap-2 rounded-lg p-1 text-left text-xs leading-tight text-ink-soft transition-colors hover:text-ink sm:text-sm;
+    &[aria-current] { @apply font-semibold text-ink; }
+  }
+  .setup-bar {
+    @apply block h-1.5 rounded-full bg-line;
+    transition: background-color 220ms;
+    &[data-done] { @apply bg-brand; }
+    [aria-current] > & { @apply outline-2 outline-offset-2 outline-brand; }
+  }
   .day-bar {
     @apply block w-full origin-bottom rounded-lg;
     background: linear-gradient(to top, var(--color-brand), var(--color-lifestyle));

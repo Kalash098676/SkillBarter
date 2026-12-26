@@ -26,7 +26,7 @@ try {
   await s.getByLabel('Code', { exact: true }).fill((await mailTo(ME, /your code to confirm/i)).text.match(/\d{6}/)[0]); await s.getByText('Email confirmed').waitFor(); await s.getByRole('link', { name: 'Continue' }).tap(); await s.waitForURL('**/dashboard'); r.ok(true, 'sign up and email code');
   step = 'log in'; await go(t, 'login'); await t.getByLabel('Email').fill('tara@example.com'); await t.getByLabel('Password', { exact: true }).fill(PASSWORD); await t.locator('button[type=submit]').tap(); await t.waitForURL('**/dashboard'); r.ok(true, 'log in');
   step = 'profile'; await go(s, 'profile'); const part = (title) => s.locator('section', { has: s.getByRole('heading', { name: title, exact: true }) }).last();
-  await tap(part('I can teach'), 'French'); await tap(part('I want to learn'), 'Gardening'); await tap(part('Languages'), 'Hindi'); for (const hour of ['6 pm', '7 pm', '8 pm']) await tap(s, hour);
+  await tap(s, 'Next'); await tap(part('I can teach'), 'French'); await tap(s, 'Next'); await tap(part('I want to learn'), 'Gardening'); await tap(s, 'Next'); await tap(part('Languages'), 'Hindi'); for (const hour of ['6 pm', '7 pm', '8 pm']) await tap(s, hour);
   await tap(s, 'Save profile'); await s.waitForURL('**/matches'); r.ok(true, 'profile saved');
   step = 'request'; await tap(s.locator('article', { hasText: 'Tara Bose' }).first(), 'Request this swap'); await s.getByText('Request sent').waitFor(); r.ok(true, 'request sent');
   step = 'accept'; await go(t, 'swaps'); await tap(t, 'Accept'); await t.getByText('Booked for').first().waitFor(); r.ok(true, 'accepted, classes booked');
