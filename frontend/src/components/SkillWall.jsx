@@ -25,7 +25,7 @@ export default function SkillWall({ user, onPick }) {
         </Reveal>
         <ul className="mt-8 grid grid-flow-dense grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {groups.map(({ name, color, skills }, i) => (
-            <Reveal as="li" key={name} delay={(i % 4) * 80} className={isWide(name) ? 'col-span-2 lg:row-span-2' : ''}>
+            <Reveal as="li" key={name} delay={(i % 4) * 90} className={`wall-in ${isWide(name) ? 'col-span-2 lg:row-span-2' : ''}`}>
               <div className={`wall-card ${color} ${isWide(name) ? 'is-wide' : ''}`}>
                 <h3 className="flex flex-wrap items-center gap-x-3 gap-y-2 text-lg">
                   <span className="wall-icon"><SkillIcon name={skills[0].name} className="size-6" /></span>
@@ -44,7 +44,7 @@ export default function SkillWall({ user, onPick }) {
               </div>
             </Reveal>
           ))}
-          <Reveal as="li" delay={240} className="col-span-2">
+          <Reveal as="li" delay={270} className="wall-in col-span-2">
             <div className="night-glow flex h-full flex-col justify-between gap-6 rounded-xl p-3 text-white sm:p-5">
               <div>
                 <h3 className="text-lg">Good at one of these?</h3>

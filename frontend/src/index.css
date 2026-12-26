@@ -455,7 +455,7 @@
   .wall-card {
     @apply h-full rounded-xl p-3 sm:p-5;
     background: var(--cat-soft);
-    transition: transform 220ms var(--ease-out);
+    transition: transform 260ms var(--ease-out), box-shadow 260ms;
   }
   .wall-list { @apply mt-3 grid gap-1; }
   .is-wide .wall-list { @apply grid-cols-2 gap-x-6 sm:gap-x-8; }
@@ -541,8 +541,11 @@
       transform: scale(1.06);
     }
     .tour-step:not([aria-current]):hover { @apply bg-white/70; }
-    .wall-card:hover { transform: translateY(-3px); }
-    .wall-card:hover .wall-icon { transform: scale(1.08); }
+    .wall-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 14px 28px -12px color-mix(in srgb, var(--cat) 45%, transparent);
+    }
+    .wall-card:hover .wall-icon { transform: translate(3px, -2px) scale(1.08); }
     .wall-skill:hover {
       background: var(--cat);
       color: white;
@@ -828,6 +831,17 @@
     opacity: 0;
     transform: translateY(12px);
     transition: none;
+  }
+}
+
+/* The cards of SkillWall.jsx come further, and their icon pops in after them. */
+.wall-in {
+  transition: opacity 360ms ease-out var(--delay), transform 480ms var(--ease-out) var(--delay);
+  .wall-icon { animation: pop 480ms var(--ease-out) calc(var(--delay) + 140ms) backwards; }
+  &[data-waiting] {
+    transform: translateY(32px) scale(0.95);
+    transition: none;
+    .wall-icon { animation: none; }
   }
 }
 
